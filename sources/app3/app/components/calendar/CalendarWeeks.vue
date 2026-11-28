@@ -36,7 +36,7 @@ const kind = (week: CalendarWeek) => (week.current ? (week.weekend ? 'thisWeeken
             <small class="block text-[0.8125rem] text-muted">
               <NuxtLink :to="localePath(gamedayCompetitionPath(item.entry))" class="hover:underline" data-testid="calendar-competition">{{ item.entry.competition.display_title }}</NuxtLink>
               <template v-if="item.ownDates">, <span data-testid="entry-dates">{{ shortEventDates(item.entry.start, item.entry.end, language) }}</span></template>
-              <template v-if="item.entry.event"> · <NuxtLink :to="localePath(`/events/${item.entry.event.id}`)" class="underline" data-testid="calendar-event">{{ $t('calendar.event', { event: item.entry.event.libelle }) }}</NuxtLink></template>
+              <template v-if="item.entry.event"> · <NuxtLink :to="localePath(`/events/${item.entry.event.id}`)" :title="$t('results.eventLinkTitle', { event: item.entry.event.libelle })" class="kpi-event-link" data-testid="calendar-event">{{ $t('calendar.event', { event: item.entry.event.libelle }) }}</NuxtLink></template>
             </small>
           </span>
           <CalendarSectionBadge :section="entrySection(item.entry)" class="self-start" />

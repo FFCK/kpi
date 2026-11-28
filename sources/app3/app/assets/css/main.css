@@ -33,6 +33,23 @@
     background-color: var(--color-white);
     padding: 0.25rem;
   }
+  /* Inline link to an event: highlighted in the navy of the event banner, so it reads as "an event". */
+  .kpi-event-link {
+    border-radius: 0.25rem;
+    background-color: var(--color-navy);
+    padding: 0.0625rem 0.375rem;
+    color: var(--color-white);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    text-decoration: none;
+  }
+  .kpi-event-link:hover {
+    background-color: var(--color-kpi-blue-700);
+  }
+  /* 700 is a light tone in the dark theme: white text needs the 900 one (kpi-theme.css). */
+  .dark .kpi-event-link:hover {
+    background-color: var(--color-kpi-blue-900);
+  }
   .kpi-prose {
     line-height: 1.7;
   }

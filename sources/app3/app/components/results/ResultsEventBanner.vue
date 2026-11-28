@@ -44,7 +44,7 @@ const where = computed(() => (props.main
     <p v-if="others.length" class="text-sm" data-testid="other-events">
       {{ $t(main ? 'results.alsoInEvents' : 'results.events') }}
       <template v-for="(event, index) in others" :key="event.id">
-        <NuxtLink :to="localePath(`/events/${event.id}`)" class="underline">{{ event.libelle }}</NuxtLink><template v-if="index < others.length - 1">, </template>
+        <NuxtLink :to="localePath(`/events/${event.id}`)" :title="$t('results.eventLinkTitle', { event: event.libelle })" class="kpi-event-link">{{ event.libelle }}</NuxtLink><template v-if="index < others.length - 1">, </template>
       </template>
     </p>
   </div>

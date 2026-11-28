@@ -128,6 +128,7 @@
     "partOfEvent": "{scope} is part of the event",
     "seeEvent": "See the event",
     "alsoInEvents": "Also in:",
+    "eventLinkTitle": "Event: {event}",
     "events": "Played during:",
     "competitions": "Competitions",
     "allCompetitions": "All",
@@ -417,6 +418,7 @@
     "pageDescription": "Honours and roster of the canoe polo team {team}.",
     "clubLine": "Team of {club}",
     "honoursSince": "Honours since {season}",
+    "bestRank": { "label": "Best ranking" },
     "tally": {
       "1": {
         "label": "titles",

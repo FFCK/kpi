@@ -129,8 +129,38 @@ make docker_dev_up
 make media_status
 ```
 
-Pour disposer des médias de prod : copier le stockage (rsync depuis le VPS), puis
-`make media_sync_from src=<dossier copié>`.
+### 3.5 Base et médias de prod en dev ou en préprod : `make sync_from_prod`
+
+Une seule commande remplace la base **et** les médias de l'environnement par ceux de la prod
+(détail en tête de `scripts/sync-from-prod.sh`) :
+
+1. copie de sécurité de la base actuelle (`docker/backups/sync/`, 3 dernières gardées) ;
+2. base supprimée, recréée, puis rechargée depuis le dernier dump nocturne
+   (`/data/backups/kpi/daily`). Les `DEFINER` des vues sont retirés : le compte MariaDB de la prod
+   n'existe pas ailleurs ;
+3. migrations que la prod n'a pas encore : fichiers `SQL/migrations/*.sql` **ajoutés** entre le
+   commit déployé en prod et `HEAD` (ceux de votre branche compris), puis migrations Doctrine ;
+4. médias de la prod en **miroir** (`rsync --delete` : les uploads locaux disparaissent, comme la
+   base locale), puis `media_status`.
+
+⌨️ **Dev**, une fois pour toutes : un alias SSH vers le VPS dans `~/.ssh/config`, et dans `docker/.env` :
+
+```ini
+PROD_SYNC_SSH=kpi-vps
+```
+
+Puis `make sync_from_prod` (récapitulatif, puis confirmation `YES`). Options : `yes=1`,
+`dump=<fichier>`, `db=0`, `media=0`, `migrations=0`. Le dump téléchargé est gardé dans
+`docker/backups/prod/` (3 derniers) ; les médias ne transfèrent que les différences.
+
+🖥 **Préprod** : `make sync-preprod` dans vps-manager, qui fournit les chemins de la prod
+(`PROD_SYNC_SSH` reste vide).
+
+Prérequis : `rsync` sur le VPS (`sudo apt install rsync`). Garde-fous : refus si le dépôt, les
+conteneurs ou le stockage médias sont ceux de la prod.
+
+> ⚠️ Ce sont des données personnelles (photos de joueurs et d'arbitres, comptes) : à garder sur un
+> poste chiffré, hors des copies partagées.
 
 ### 3.4 Uploads égarés dans `sources/api2/public/img/`
 
@@ -197,6 +227,7 @@ rsync -a "<stockage>.restore-<date>/data/media/" "<stockage>/"
 | `make media_init` | Migre `sources/img/<dossiers>` → stockage (arbre de travail puis historique Git ; n'écrase ni ne supprime rien ; ajoute les images par défaut de `scripts/media/defaults/`) |
 | `make media_status` | Nombre de fichiers par dossier + vérification des montages dans `kpi`, `api2`, `event-cache-worker` |
 | `make media_sync_from src=…` | Copie un autre stockage dans celui-ci (ex. prod → préprod) |
+| `make sync_from_prod` | Base **et** médias de la prod dans cet environnement, migrations en attente comprises (§3.5) |
 | `make media_backup` | Backup restic + rétention |
 | `make media_backup_list` | Liste des instantanés |
 | `make media_backup_check` | Vérification d'intégrité (5 % des données relues) |

@@ -70,7 +70,7 @@ api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
-media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore \
+media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore sync_from_prod \
 docker_networks_create docker_networks_list docker_networks_clean favicons_generate \
 wt_new wt_list wt_sync wt_rm pr_push pr_create pr_web pr_status pr_checks pr_close pr_merge \
 last_merge_sha preprod_rollback release release_tag feature version \
@@ -1114,6 +1114,13 @@ media_backup_check: ## Vérifie l'intégrité du dépôt restic (lit 5% des donn
 
 media_restore: ## Restaure À CÔTÉ du stockage (usage: make media_restore snapshot=latest [path=img/logo/x.png])
 	@scripts/media/media.sh restore "$(or $(snapshot),latest)" "$(path)"
+
+# Préprod ou dev = copie de la prod : dernier dump nocturne, migrations SQL/Doctrine que la prod
+# n'a pas encore, médias en miroir. Sur le VPS : `make sync-preprod` (vps-manager). En dev :
+# PROD_SYNC_SSH=<hôte ssh> dans docker/.env. Détail en tête de scripts/sync-from-prod.sh.
+sync_from_prod: ## Base + médias depuis la prod (préprod ou dev). Options : yes=1 dump=<fichier> db=0 media=0 migrations=0
+	@SYNC_YES="$(yes)" SYNC_DUMP="$(dump)" SYNC_DB="$(or $(db),1)" SYNC_MEDIA="$(or $(media),1)" \
+		SYNC_MIGRATIONS="$(or $(migrations),1)" scripts/sync-from-prod.sh
 
 wordpress_backup: ## Crée une sauvegarde du dossier WordPress
 	@echo "Création d'une sauvegarde de WordPress..."

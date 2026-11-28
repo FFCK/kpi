@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { clubCity, clubMarkers, clubWebsite, committeeName, directionsUrl, isPlaceholderTeam, titleCase, type ClubSummary } from '../../app/utils/clubs'
 import { decadeAnchors, medalist, seasonAnchor, seasonFinals, teamKey, titleHolder, type History, type HistoryCompetition, type PodiumEntry } from '../../app/utils/history'
 import { searchApiPath, searchHits, searchKinds, searchQuery, searchSections, type SearchResults } from '../../app/utils/search'
-import { honoursBySeason, medalTally, playerName, selectedRoster, type TeamHonour } from '../../app/utils/teams'
+import { bestHonour, honoursBySeason, medalTally, playerName, selectedRoster, type TeamHonour } from '../../app/utils/teams'
 
 describe('team page (PAGE_TEAM.md)', () => {
   const seasons = [
@@ -21,6 +21,13 @@ describe('team page (PAGE_TEAM.md)', () => {
   it('TEA-08: medals of final rounds only, by colour', () => {
     const honour = (medal: 1 | 2 | 3 | null, final: boolean): TeamHonour => ({ season: '2999', competition: { code: 'X', display_title: 'X', group: null }, rank: medal ?? 5, medal, final_round: final })
     expect(medalTally([honour(1, true), honour(1, true), honour(2, true), honour(1, false), honour(null, true)])).toEqual({ 1: 2, 2: 1, 3: 0 })
+  })
+
+  it('TEA-08: without podium, the best rank, among final rounds first', () => {
+    const honour = (rank: number, final: boolean): TeamHonour => ({ season: '2999', competition: { code: 'X', display_title: 'X', group: null }, rank, medal: null, final_round: final })
+    expect(bestHonour([honour(7, true), honour(5, true), honour(2, false)])?.rank).toBe(5)
+    expect(bestHonour([honour(4, false), honour(3, false)])?.rank).toBe(3)
+    expect(bestHonour([])).toBeNull()
   })
 
   it('players are written « NOM Prénom »', () => {

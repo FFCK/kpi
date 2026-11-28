@@ -31,6 +31,13 @@ export function medalTally(honours: readonly TeamHonour[]): Record<1 | 2 | 3, nu
   return tally
 }
 
+/** Best rank of a team without any podium (TEA-08): among final rounds when there are some, else among all rounds. */
+export function bestHonour(honours: readonly TeamHonour[]): TeamHonour | null {
+  const finals = honours.filter(honour => honour.final_round)
+  const pool = finals.length ? finals : honours
+  return pool.reduce<TeamHonour | null>((best, honour) => (!best || honour.rank < best.rank ? honour : best), null)
+}
+
 /** Honours grouped by season, in api2 order (most recent season first): one season heading per group (TEA-07). */
 export function honoursBySeason(honours: readonly TeamHonour[]): { season: string, honours: TeamHonour[] }[] {
   const groups: { season: string, honours: TeamHonour[] }[] = []
