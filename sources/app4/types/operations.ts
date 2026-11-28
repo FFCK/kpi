@@ -81,6 +81,31 @@ export interface TeamAutocomplete {
   label: string
 }
 
+// Probable duplicate teams (same name)
+export interface TeamDuplicate {
+  numero: number
+  libelle: string
+  codeClub: string | null
+  club: string | null
+  competitions: number
+}
+
+export interface TeamDuplicateGroup {
+  name: string
+  kind: 'same_club' | 'other_club'
+  teams: TeamDuplicate[]
+}
+
+// Team never entered in a competition (cleanup candidate)
+export interface UnengagedTeam {
+  numero: number
+  libelle: string
+  codeClub: string | null
+  club: string | null
+  placeholder: boolean
+  clubCodeInName: boolean
+}
+
 // Club autocomplete result
 export interface ClubAutocomplete {
   numero: string

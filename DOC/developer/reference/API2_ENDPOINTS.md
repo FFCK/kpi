@@ -755,6 +755,9 @@ POST   /admin/operations/players/merge                        Merge two players
 POST   /admin/operations/players/auto-merge                   Auto-merge non-federal players
 GET    /admin/operations/autocomplete/players                 Search players autocomplete
 POST   /admin/operations/teams/rename                         Rename team
+GET    /admin/operations/teams/duplicates                      Probable duplicate teams (same name; kind=same_club|other_club)
+GET    /admin/operations/teams/unengaged                       Teams without any competition entry (placeholder flag)
+POST   /admin/operations/teams/bulk-delete                    Delete teams without entry (whole batch refused otherwise)
 POST   /admin/operations/teams/merge                          Merge two teams
 POST   /admin/operations/teams/move                           Move team to another club
 GET    /admin/operations/autocomplete/teams                   Search teams autocomplete

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TeamAutocomplete, ClubAutocomplete } from '~/types/operations'
+import type { TeamAutocomplete, ClubAutocomplete, TeamDuplicateGroup, TeamDuplicate, UnengagedTeam } from '~/types/operations'
 
 const { t } = useI18n()
 const api = useApi()
@@ -29,6 +29,96 @@ const showMergeSourceDropdown = ref(false)
 const showMergeTargetDropdown = ref(false)
 
 // Move state
+const duplicateKind = ref<'all' | 'same_club' | 'other_club'>('all')
+const duplicateGroups = ref<TeamDuplicateGroup[]>([])
+const duplicatesSearched = ref(false)
+const duplicatesLoading = ref(false)
+
+const searchDuplicates = async () => {
+  duplicatesLoading.value = true
+  try {
+    duplicateGroups.value = await api.get<TeamDuplicateGroup[]>(
+      '/admin/operations/teams/duplicates',
+      duplicateKind.value === 'all' ? {} : { kind: duplicateKind.value }
+    )
+    duplicatesSearched.value = true
+  } catch {
+    toast.add({ title: t('common.error'), description: t('operations.teams.duplicates_error'), color: 'error', duration: 3000 })
+  } finally {
+    duplicatesLoading.value = false
+  }
+}
+
+const toAutocomplete = (team: TeamDuplicate): TeamAutocomplete => ({
+  numero: team.numero,
+  libelle: team.libelle,
+  codeClub: team.codeClub,
+  club: team.club,
+  label: `${team.libelle} (${team.numero}) - ${team.club ?? ''}`
+})
+
+// Pre-fills the merge form: `target` is kept, `source` is deleted.
+const prepareMerge = (source: TeamDuplicate, target: TeamDuplicate) => {
+  selectedMergeSource.value = toAutocomplete(source)
+  selectedMergeTarget.value = toAutocomplete(target)
+  mergeSourceSearch.value = selectedMergeSource.value.label
+  mergeTargetSearch.value = selectedMergeTarget.value.label
+  showMergeSourceDropdown.value = false
+  showMergeTargetDropdown.value = false
+  openMergeModal()
+}
+
+const unengagedTeams = ref<UnengagedTeam[]>([])
+const unengagedLoaded = ref(false)
+const unengagedLoading = ref(false)
+const unengagedFilter = ref<'all' | 'placeholder' | 'clubCode'>('placeholder')
+const selectedUnengaged = ref<number[]>([])
+const confirmDeleteModal = ref(false)
+
+const visibleUnengaged = computed(() => {
+  if (unengagedFilter.value === 'placeholder') return unengagedTeams.value.filter(team => team.placeholder)
+  if (unengagedFilter.value === 'clubCode') return unengagedTeams.value.filter(team => team.clubCodeInName)
+  return unengagedTeams.value
+})
+
+const loadUnengaged = async () => {
+  unengagedLoading.value = true
+  try {
+    unengagedTeams.value = await api.get<UnengagedTeam[]>('/admin/operations/teams/unengaged')
+    selectedUnengaged.value = []
+    unengagedLoaded.value = true
+  } catch {
+    toast.add({ title: t('common.error'), description: t('operations.teams.unengaged_load_error'), color: 'error', duration: 3000 })
+  } finally {
+    unengagedLoading.value = false
+  }
+}
+
+watch(unengagedFilter, () => { selectedUnengaged.value = [] })
+
+const toggleAllUnengaged = () => {
+  selectedUnengaged.value = selectedUnengaged.value.length === visibleUnengaged.value.length
+    ? []
+    : visibleUnengaged.value.map(team => team.numero)
+}
+
+const confirmDeleteUnengaged = async () => {
+  loading.value = true
+  try {
+    const { deleted } = await api.post<{ deleted: number }>('/admin/operations/teams/bulk-delete', {
+      teamIds: selectedUnengaged.value
+    })
+    toast.add({ title: t('common.success'), description: t('operations.teams.unengaged_success', { count: deleted }), color: 'success', duration: 3000 })
+    unengagedTeams.value = unengagedTeams.value.filter(team => !selectedUnengaged.value.includes(team.numero))
+    selectedUnengaged.value = []
+    confirmDeleteModal.value = false
+  } catch {
+    toast.add({ title: t('common.error'), description: t('operations.teams.unengaged_error'), color: 'error', duration: 3000 })
+  } finally {
+    loading.value = false
+  }
+}
+
 const moveTeamSearch = ref('')
 const moveClubSearch = ref('')
 const moveTeamResults = ref<TeamAutocomplete[]>([])
@@ -267,6 +357,10 @@ const confirmMerge = async () => {
       color: 'success',
       duration: 3000
     })
+    const mergedSourceId = selectedMergeSource.value.numero
+    duplicateGroups.value = duplicateGroups.value
+      .map(g => ({ ...g, teams: g.teams.filter(team => team.numero !== mergedSourceId) }))
+      .filter(g => g.teams.length > 1)
     confirmMergeModal.value = false
     mergeSourceSearch.value = ''
     mergeTargetSearch.value = ''
@@ -331,6 +425,7 @@ const confirmMove = async () => {
             { id: 'rename', label: t('operations.teams.rename'), icon: 'i-heroicons-pencil' },
             { id: 'merge', label: t('operations.teams.merge'), icon: 'i-heroicons-arrows-right-left' },
             { id: 'move', label: t('operations.teams.move'), icon: 'i-heroicons-arrow-right-circle' },
+            { id: 'unengaged', label: t('operations.teams.unengaged'), icon: 'i-heroicons-trash' },
             { id: 'locks', label: t('operations.import_export.locks_title'), icon: 'i-heroicons-lock-closed' },
           ]"
           :key="tab.id"
@@ -475,6 +570,73 @@ const confirmMove = async () => {
       >
         {{ t('operations.teams.merge_button') }}
       </button>
+
+      <!-- Probable duplicates -->
+      <div class="mt-8 border-t border-header-200 dark:border-header-700 pt-6">
+        <h3 class="text-base font-semibold text-header-900 dark:text-header-50 mb-3">
+          {{ t('operations.teams.duplicates_title') }}
+        </h3>
+        <div class="flex flex-wrap items-center gap-3">
+          <select
+            v-model="duplicateKind"
+            class="px-3 py-2 border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 rounded-lg"
+          >
+            <option value="all">{{ t('operations.teams.duplicates_kind_all') }}</option>
+            <option value="same_club">{{ t('operations.teams.duplicates_kind_same_club') }}</option>
+            <option value="other_club">{{ t('operations.teams.duplicates_kind_other_club') }}</option>
+          </select>
+          <button
+            :disabled="duplicatesLoading"
+            class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+            @click="searchDuplicates"
+          >
+            <UIcon :name="duplicatesLoading ? 'i-heroicons-arrow-path' : 'i-heroicons-magnifying-glass'" :class="['w-4 h-4', duplicatesLoading && 'animate-spin']" />
+            {{ t('operations.teams.duplicates_search') }}
+          </button>
+        </div>
+
+        <p v-if="duplicatesSearched && duplicateGroups.length === 0" class="mt-4 text-sm text-header-600 dark:text-header-300">
+          {{ t('operations.teams.duplicates_none') }}
+        </p>
+
+        <ul v-if="duplicateGroups.length > 0" class="mt-4 space-y-3">
+          <li
+            v-for="group in duplicateGroups"
+            :key="group.name + group.teams.map(team => team.numero).join('-')"
+            class="border border-header-200 dark:border-header-700 rounded-lg p-3"
+          >
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-medium text-header-900 dark:text-header-50">{{ group.name }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-header-100 dark:bg-header-800 text-header-700 dark:text-header-200">
+                {{ t(`operations.teams.duplicates_kind_${group.kind}`) }} · {{ t('operations.teams.duplicates_group_count', { count: group.teams.length }) }}
+              </span>
+            </div>
+            <ul class="divide-y divide-header-100 dark:divide-header-800">
+              <li v-for="team in group.teams" :key="team.numero" class="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div class="text-header-900 dark:text-header-50">
+                  <span class="font-mono text-header-600 dark:text-header-300">#{{ team.numero }}</span>
+                  {{ team.libelle }}
+                  <span class="text-header-600 dark:text-header-300">
+                    — {{ team.club ?? t('operations.teams.duplicates_no_club') }} · {{ t('operations.teams.duplicates_competitions', { count: team.competitions }) }}
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <template v-for="other in group.teams" :key="other.numero">
+                    <button
+                      v-if="other.numero !== team.numero"
+                      class="px-2 py-1 text-xs border border-primary-500 text-primary-700 dark:text-primary-300 rounded hover:bg-primary-50 dark:hover:bg-primary-950"
+                      :title="t('operations.teams.duplicates_merge_into')"
+                      @click="prepareMerge(other, team)"
+                    >
+                      {{ t('operations.teams.duplicates_keep') }} #{{ team.numero }} ← #{{ other.numero }}
+                    </button>
+                  </template>
+                </div>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <!-- Move team -->
@@ -550,6 +712,74 @@ const confirmMove = async () => {
       </button>
     </section>
 
+    <!-- Teams without entries -->
+    <section v-if="activeSubTab === 'unengaged'">
+      <p class="text-sm text-header-900 dark:text-header-50 mb-4">
+        {{ t('operations.teams.unengaged_description') }}
+      </p>
+      <div class="flex flex-wrap items-center gap-4">
+        <button
+          :disabled="unengagedLoading"
+          class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          @click="loadUnengaged"
+        >
+          <UIcon :name="unengagedLoading ? 'i-heroicons-arrow-path' : 'i-heroicons-magnifying-glass'" :class="['w-4 h-4', unengagedLoading && 'animate-spin']" />
+          {{ t('operations.teams.unengaged_load') }}
+        </button>
+        <select
+          v-model="unengagedFilter"
+          class="px-3 py-2 border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 rounded-lg"
+        >
+          <option value="placeholder">{{ t('operations.teams.unengaged_filter_placeholder') }}</option>
+          <option value="clubCode">{{ t('operations.teams.unengaged_filter_club_code') }}</option>
+          <option value="all">{{ t('operations.teams.unengaged_filter_all') }}</option>
+        </select>
+      </div>
+
+      <p v-if="unengagedLoaded && visibleUnengaged.length === 0" class="mt-4 text-sm text-header-600 dark:text-header-300">
+        {{ t('operations.teams.unengaged_none') }}
+      </p>
+
+      <div v-if="visibleUnengaged.length > 0" class="mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+          <label class="flex items-center gap-2 text-sm font-medium text-header-900 dark:text-header-50">
+            <input
+              type="checkbox"
+              class="rounded"
+              :checked="selectedUnengaged.length === visibleUnengaged.length"
+              @change="toggleAllUnengaged"
+            >
+            {{ t('operations.teams.unengaged_select_all', { count: visibleUnengaged.length }) }}
+          </label>
+          <button
+            :disabled="selectedUnengaged.length === 0 || loading"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            @click="confirmDeleteModal = true"
+          >
+            {{ t('operations.teams.unengaged_delete_button', { count: selectedUnengaged.length }) }}
+          </button>
+        </div>
+        <ul class="divide-y divide-header-100 dark:divide-header-800 border border-header-200 dark:border-header-700 rounded-lg">
+          <li v-for="team in visibleUnengaged" :key="team.numero" class="px-3 py-2 text-sm">
+            <label class="flex flex-wrap items-center gap-2 cursor-pointer text-header-900 dark:text-header-50">
+              <input v-model="selectedUnengaged" type="checkbox" :value="team.numero" class="rounded">
+              <span class="font-mono text-header-600 dark:text-header-300">#{{ team.numero }}</span>
+              {{ team.libelle }}
+              <span class="text-header-600 dark:text-header-300">— {{ team.club ?? team.codeClub ?? t('operations.teams.duplicates_no_club') }}</span>
+              <span
+                v-if="team.placeholder"
+                class="text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200"
+              >{{ t('operations.teams.unengaged_placeholder_badge') }}</span>
+              <span
+                v-if="team.clubCodeInName"
+                class="text-xs px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200"
+              >{{ t('operations.teams.unengaged_club_code_badge') }}</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- Competition locks -->
     <section v-if="activeSubTab === 'locks'">
       <p class="text-sm text-header-900 dark:text-header-50 mb-4">
@@ -598,6 +828,17 @@ const confirmMove = async () => {
       :loading="loading"
       @close="confirmMoveModal = false"
       @confirm="confirmMove"
+    />
+
+    <AdminConfirmModal
+      :open="confirmDeleteModal"
+      :title="t('operations.teams.unengaged_confirm', { count: selectedUnengaged.length })"
+      :message="t('operations.teams.unengaged_confirm_message')"
+      :confirm-text="t('common.delete')"
+      :cancel-text="t('common.cancel')"
+      :loading="loading"
+      @close="confirmDeleteModal = false"
+      @confirm="confirmDeleteUnengaged"
     />
 
     <AdminConfirmModal

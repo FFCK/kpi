@@ -11,6 +11,7 @@ use App\Service\NotificationService;
 use App\Service\PceImportService;
 use App\Service\PlayerMergeService;
 use App\Service\SeasonOperationsService;
+use App\Service\TeamDuplicateGrouper;
 use App\Service\TeamOperationsService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
@@ -676,6 +677,51 @@ class AdminOperationsController extends AbstractController
             $this->teamService->renameTeam($teamId, $newName);
             $this->logActionForEvent('Rename Equipe', null, "ID $teamId => $newName");
             return $this->json(['message' => 'Team renamed successfully']);
+        } catch (\Exception $e) {
+            return $this->json(['message' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+    }
+
+    /**
+     * List groups of probable duplicate teams (same name), to ease merging.
+     * `kind` = same_club | other_club (omitted: both).
+     */
+    #[Route('/teams/duplicates', name: 'admin_operations_teams_duplicates', methods: ['GET'])]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    public function teamDuplicates(Request $request): JsonResponse
+    {
+        $kind = $request->query->get('kind');
+        if ($kind !== null && !in_array($kind, [TeamDuplicateGrouper::SAME_CLUB, TeamDuplicateGrouper::OTHER_CLUB], true)) {
+            return $this->json(['message' => 'Invalid kind'], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $this->json($this->teamService->findDuplicates($kind));
+    }
+
+    /**
+     * Teams without any competition entry (cleanup candidates).
+     */
+    #[Route('/teams/unengaged', name: 'admin_operations_teams_unengaged', methods: ['GET'])]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    public function unengagedTeams(): JsonResponse
+    {
+        return $this->json($this->teamService->findUnengaged());
+    }
+
+    /**
+     * Delete teams without any competition entry (refused if one is entered somewhere).
+     */
+    #[Route('/teams/bulk-delete', name: 'admin_operations_teams_bulk_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    public function bulkDeleteTeams(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $ids = is_array($data['teamIds'] ?? null) ? $data['teamIds'] : [];
+
+        try {
+            $deleted = $this->teamService->deleteUnengaged($ids);
+            $this->logActionForEvent('Suppression Equipes', null, implode(',', array_map('intval', $ids)));
+            return $this->json(['deleted' => $deleted]);
         } catch (\Exception $e) {
             return $this->json(['message' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }

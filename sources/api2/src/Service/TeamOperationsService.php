@@ -58,6 +58,90 @@ class TeamOperationsService
     }
 
     /**
+     * Find teams that look like duplicates (same name, same or different club).
+     *
+     * @param string|null $kind TeamDuplicateGrouper::SAME_CLUB, OTHER_CLUB, or null for both
+     * @return list<array{name:string, kind:string, teams:list<array>}>
+     */
+    public function findDuplicates(?string $kind = null): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT e.Numero, e.Libelle, e.Code_club, c.Libelle AS Club,
+                    (SELECT COUNT(*) FROM kp_competition_equipe ce WHERE ce.Numero = e.Numero) AS Competitions
+             FROM kp_equipe e
+             LEFT JOIN kp_club c ON c.Code = e.Code_club
+             WHERE e.Libelle <> ''"
+        );
+
+        $groups = TeamDuplicateGrouper::group(array_map(static fn (array $r): array => [
+            'numero' => (int) $r['Numero'],
+            'libelle' => $r['Libelle'],
+            'codeClub' => $r['Code_club'],
+            'club' => $r['Club'],
+            'competitions' => (int) $r['Competitions'],
+        ], $rows));
+
+        return $kind === null
+            ? $groups
+            : array_values(array_filter($groups, static fn (array $g): bool => $g['kind'] === $kind));
+    }
+
+    /**
+     * Teams never entered in any competition, placeholder-looking names first.
+     *
+     * @return list<array{numero:int, libelle:string, codeClub:?string, club:?string, placeholder:bool, clubCodeInName:bool}>
+     */
+    public function findUnengaged(): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT e.Numero, e.Libelle, e.Code_club, c.Libelle AS Club
+             FROM kp_equipe e
+             LEFT JOIN kp_club c ON c.Code = e.Code_club
+             WHERE NOT EXISTS (SELECT 1 FROM kp_competition_equipe ce WHERE ce.Numero = e.Numero)"
+        );
+
+        $teams = array_map(static fn (array $r): array => [
+            'numero' => (int) $r['Numero'],
+            'libelle' => $r['Libelle'],
+            'codeClub' => $r['Code_club'],
+            'club' => $r['Club'],
+            'placeholder' => PlaceholderTeamName::matches($r['Libelle']),
+            'clubCodeInName' => ClubCodeInTeamName::matches($r['Libelle'], $r['Code_club']),
+        ], $rows);
+
+        usort($teams, static fn (array $a, array $b): int => [!$a['placeholder'], !$a['clubCodeInName'], $a['codeClub'], $a['libelle']] <=> [!$b['placeholder'], !$b['clubCodeInName'], $b['codeClub'], $b['libelle']]);
+
+        return $teams;
+    }
+
+    /**
+     * Delete teams that have no competition entry. Refuses the whole batch (nothing deleted)
+     * if one of them is entered somewhere.
+     *
+     * @param list<int> $teamIds
+     * @return int number of deleted teams
+     * @throws \Exception
+     */
+    public function deleteUnengaged(array $teamIds): int
+    {
+        $teamIds = array_values(array_unique(array_filter(array_map('intval', $teamIds), static fn (int $id): bool => $id > 0)));
+        if ($teamIds === []) {
+            throw new \Exception('No team selected');
+        }
+
+        $in = implode(',', array_fill(0, count($teamIds), '?'));
+        $engaged = $this->connection->fetchFirstColumn(
+            "SELECT DISTINCT Numero FROM kp_competition_equipe WHERE Numero IN ($in)",
+            $teamIds
+        );
+        if ($engaged !== []) {
+            throw new \Exception('Teams entered in a competition cannot be deleted: ' . implode(', ', $engaged));
+        }
+
+        return (int) $this->connection->executeStatement("DELETE FROM kp_equipe WHERE Numero IN ($in)", $teamIds);
+    }
+
+    /**
      * Merge two teams (source into target)
      *
      * Updates all references to source team to point to target team,

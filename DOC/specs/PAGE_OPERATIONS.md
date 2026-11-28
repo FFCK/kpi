@@ -158,6 +158,27 @@ Page d'administration système regroupant les opérations sensibles réservées 
 | `kp_competition_equipe_joueur` | Transfert vers équipe cible |
 | `kp_competition_equipe` | DELETE source |
 
+**Recherche de doublons (aide à la fusion)** — `GET /admin/operations/teams/duplicates?kind=same_club|other_club` (profil 1) :
+- Critères d'acceptation : (1) deux équipes de même nom (casse, accents et ponctuation ignorés) forment un groupe ;
+  (2) groupe `same_club` si toutes ont le même club, sinon `other_club` ; (3) un nom unique ne produit aucun groupe ;
+  (4) dans un groupe, l'équipe la plus engagée en compétition est listée en premier ; (5) `kind` invalide → 400.
+- UI : onglet « Fusionner des équipes », bloc « Doublons probables » ; le bouton « Conserver #A ← #B » pré-remplit
+  source/cible et ouvre la confirmation de fusion.
+- Tests : `tests/Unit/Service/TeamDuplicateGrouperTest.php`.
+
+**Équipes sans engagement (nettoyage)** — `GET /admin/operations/teams/unengaged`, `POST /admin/operations/teams/bulk-delete`
+`{teamIds:[…]}` (profil 1) :
+- Critères d'acceptation : (1) la liste ne contient que des équipes absentes de `kp_competition_equipe` ;
+  (2) un nom de place de tableau (« (1er Poule A) », « 2eme Poule B », « Vainqueur match 41 ») est marqué
+  `placeholder` et listé en premier ; (2 bis) un nom qui commence par un code club (« 3512 - Acigné VII »,
+  « 44CD - … », « CR04 … ») est marqué `clubCodeInName` (résidu d'import, souvent un doublon) ; (3) la suppression en lot est refusée en bloc (400, rien supprimé) si une
+  des équipes a un engagement ; (4) sélection vide → 400.
+- Pourquoi c'est sûr : `kp_equipe.Numero` n'est référencé par clé étrangère que par `kp_competition_equipe` ;
+  matchs, joueurs et contrôles pointent vers `kp_competition_equipe.Id`.
+- UI : sous-onglet « Équipes sans engagement » (filtre Noms fictifs (défaut) / Code club dans le nom / Toutes, badges par ligne, sélection,
+  suppression avec confirmation).
+- Tests : `PlaceholderTeamNameTest`, `ClubCodeInTeamNameTest` (unit), `AdminTeamsBulkDeleteTest` (integration).
+
 ---
 
 ### 7. Changer une équipe de club
