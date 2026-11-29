@@ -94,3 +94,13 @@ une fenêtre modale.
 - **ADM-CMS-07** — L'export produit un fichier avec une ligne par inscription et une colonne par champ.
 - **ADM-CMS-08** — Le menu se construit sur trois niveaux au plus, chaque niveau visuellement distinct ; tous les
   libellés de l'écran sont traduits (FR / EN).
+- **ADM-CMS-09** — Quand le curseur est dans un tableau, une barre « Tableau » propose : ligne avant / après,
+  colonne avant / après, supprimer la ligne, la colonne ou le tableau, fusionner / scinder les cellules, activer ou
+  retirer la ligne d'en-tête. Hors d'un tableau, elle n'apparaît pas.
+- **ADM-CMS-10** — Quand une image est sélectionnée, une barre « Image » propose une largeur parmi une liste fixe
+  (taille d'origine, 100, 150, 200, 300, 450, 600 px). Elle s'écrit dans l'attribut `width` (entier, conservé par le
+  filtre d'api2) ; « taille d'origine » le retire. La hauteur n'est jamais écrite : le rapport est conservé.
+- **ADM-CMS-11** — Le bouton « Source HTML » bascule entre l'éditeur visuel et une zone de texte contenant le HTML
+  du corps (adresses de médias relatives, comme stockées). **Appliquer** remplace le contenu de l'éditeur ;
+  **Annuler** revient sans rien changer. Le HTML collé n'est pas fiable : le filtre d'api2 le nettoie à
+  l'enregistrement (balises et attributs hors liste blanche retirés), et c'est le HTML nettoyé qui est publié.

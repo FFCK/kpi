@@ -1327,7 +1327,7 @@ version: ## Affiche les versions actuelles de chaque brique + le dernier tag de 
 			| grep -oE "<meta[^>]*app-version[^>]*>" | head -1 | grep -oE "$$semver"); \
 		printf "  %s  api2 %-8s app2 %-8s app3 %-8s app4 %s\n" "$$name" "$${api2:-?}" "$${app2:-?}" "$${app3:-?}" "$${app4:-?}"; \
 		case "$$name" in pré*) k=pre ;; *) k=prod ;; esac; \
-		for b in api2 app2 app3 app4; do eval "$${k}_$$b=\$$b"; done; \
+		for b in api2 app2 app3 app4; do eval "$${k}_$$b=\$$$$b"; done; \
 	done; \
 	echo "  (? = injoignable, ou build antérieur à la balise app-version)"; \
 	echo; \

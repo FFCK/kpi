@@ -110,6 +110,17 @@ export function mediaSrc(url: string, legacyBaseUrl: string): string {
   return url.startsWith('/') ? `${legacyBaseUrl.replace(/\/$/, '')}${url}` : url
 }
 
+/** Body images shown by the editor: `/media/…` paths are served by the legacy host, not by app4 (display only). */
+export function absolutizeBodyMedia(html: string, legacyBaseUrl: string): string {
+  return html.replace(/(<img\b[^>]*?\ssrc=")(\/media\/)/g, `$1${legacyBaseUrl.replace(/\/$/, '')}$2`)
+}
+
+/** Reverse of {@link absolutizeBodyMedia}: the stored body keeps the host-independent `/media/…` paths. */
+export function relativizeBodyMedia(html: string, legacyBaseUrl: string): string {
+  const base = legacyBaseUrl.replace(/\/$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return html.replace(new RegExp(`(<img\\b[^>]*?\\ssrc=")${base}(/media/)`, 'g'), '$1$2')
+}
+
 /** SQL date-time (`YYYY-MM-DD HH:MM:SS`) → value of an `<input type="datetime-local">`. */
 export function toDateTimeLocal(sql: string | null | undefined): string {
   return sql ? sql.replace(' ', 'T').slice(0, 16) : ''
@@ -130,3 +141,6 @@ export function validationErrors(error: unknown): Record<string, string> {
 export function draftStorageKey(kind: 'article' | 'page', id: number | 'new'): string {
   return `kpi-cms-draft-${kind}-${id}`
 }
+
+/** Widths offered for an image of a body (px, written in the `width` attribute that the api2 filter keeps, ADM-CMS-10). */
+export const IMAGE_WIDTHS = [100, 150, 200, 300, 450, 600] as const

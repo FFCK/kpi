@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canAdministerContent, canEditContent, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
-  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, moveItem, previewUrl, slugify, statusColor, toDateTimeLocal, validationErrors,
+  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
 describe('editorial rights', () => {
@@ -76,6 +76,13 @@ describe('preview and drafts', () => {
   it('CMS-04: media addresses point to the legacy host that serves /media/content', () => {
     expect(mediaSrc('/media/content/2026/10/a.jpg?v=1', 'https://kpi.localhost/')).toBe('https://kpi.localhost/media/content/2026/10/a.jpg?v=1')
     expect(mediaSrc('https://cdn.example/a.jpg', 'https://kpi.localhost')).toBe('https://cdn.example/a.jpg')
+  })
+
+  it('CMS-04: the editor shows body images from the legacy host but saves them as /media paths', () => {
+    const stored = '<p>a</p><img src="/media/content/a.jpg" alt=""><a href="/media/content/b.pdf">b</a><img src="https://cdn.example/c.png">'
+    const shown = absolutizeBodyMedia(stored, 'https://kpi.localhost/')
+    expect(shown).toBe('<p>a</p><img src="https://kpi.localhost/media/content/a.jpg" alt=""><a href="/media/content/b.pdf">b</a><img src="https://cdn.example/c.png">')
+    expect(relativizeBodyMedia(shown, 'https://kpi.localhost/')).toBe(stored)
   })
 
   it('badges and local draft keys', () => {

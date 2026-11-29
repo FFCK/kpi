@@ -42,6 +42,14 @@ public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique �
 Le site public est mis à jour **immédiatement** à chaque publication. Un brouillon est sauvegardé automatiquement dans
 le navigateur toutes les 30 secondes et proposé à la réouverture.
 
+## Tableaux, images et source HTML dans l'éditeur
+
+- **Tableau** : dans un tableau, une seconde barre apparaît (ligne ou colonne avant / après, supprimer la ligne, la
+  colonne ou le tableau, fusionner / scinder les cellules, ligne d'en-tête).
+- **Image** : cliquez sur une image pour choisir sa largeur (100 à 600 px, ou taille d'origine) ; la hauteur suit.
+- **Source HTML** (dernier bouton de la barre) : affiche le HTML du contenu pour le copier, le coller ou le corriger,
+  puis **Appliquer**. Ce qui n'est pas autorisé (styles, scripts, balises inconnues) est retiré à l'enregistrement.
+
 ## Pages
 
 Mêmes outils que les articles, sans catégories ni signature, avec une **page parente** : l'adresse suit
