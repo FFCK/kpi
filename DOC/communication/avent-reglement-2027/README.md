@@ -7,6 +7,7 @@ la page de la discipline **publie d'abord** la règle, les comptes KPI **relaien
 
 - Textes prêts à publier : [TEXTES.md](TEXTES.md)
 - Visuels : [gabarit.html](gabarit.html) (mise en page) et [posts.js](posts.js) (contenu des 25 cases)
+- Relais des comptes KPI (cases 3, 15 et 17) : [relais-kpi/RELAIS_KPI.md](relais-kpi/RELAIS_KPI.md)
 
 ## Charte (distincte de la communication KPI)
 
