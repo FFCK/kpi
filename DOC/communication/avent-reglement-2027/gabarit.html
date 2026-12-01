@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Avent du règlement 2027-2030</title>
+<!--
+  Gabarit des posts « Calendrier de l'avent du règlement 2027-2030 » (page Facebook de la discipline).
+  Charte CNA, volontairement distincte de la communication KPI (pas de bleu, pas de fond sombre, pas de capture).
+  Une <section class="post"> = un visuel 1080×1350. Export : README.md de ce dossier.
+  Servir la RACINE du dépôt (les polices viennent de sources/kpi-layer).
+-->
+<style>
+  @font-face { font-family: Raleway; src: url("../../../sources/kpi-layer/public/fonts/raleway/raleway-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: Raleway; src: url("../../../sources/kpi-layer/public/fonts/raleway/raleway-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-024F, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF; }
+  @font-face { font-family: "Agency FB"; src: url("../../../sources/kpi-layer/public/fonts/agency-fb/agencyfb.ttf") format("truetype"); }
+
+  :root {
+    /* Couleurs du logo CNA */
+    --orange: #f15a2a;
+    --encre: #242021;
+    --papier: #f6f1e8;
+    --papier-fonce: #ebe3d6;
+    --gris: #8a8380;
+    /* Les quatre cartons du règlement 2027-2030 */
+    --carton-vert: #2e9e4f;
+    --carton-jaune: #f4c20d;
+    --carton-rouge: #d7262e;
+    --carton-noir: #111;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #777; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; padding: 40px; }
+
+  .post {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--papier); color: var(--encre);
+    font-family: Raleway, system-ui, sans-serif;
+    display: flex; flex-direction: column; padding: 70px 80px 64px;
+  }
+  /* Liseré orange en haut : signature de la série */
+  .post::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 18px; background: var(--orange); }
+
+  /* En-tête : logo CNA + nom de la série */
+  .entete { display: flex; justify-content: space-between; align-items: center; }
+  .entete img { height: 160px; }
+  .serie { text-align: right; font-family: "Agency FB", Raleway, sans-serif; line-height: .95; }
+  .serie small { display: block; font-family: Raleway, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
+  .serie strong { font-size: 76px; font-weight: 700; }
+
+  /* La case du calendrier et le titre */
+  .une { display: flex; gap: 52px; align-items: center; margin-top: 56px; }
+  .case {
+    flex: none; width: 330px; height: 380px; border-radius: 28px; background: #fff; overflow: hidden;
+    border: 6px solid var(--encre); box-shadow: 14px 14px 0 var(--orange);
+    display: flex; flex-direction: column; text-align: center;
+  }
+  .case .mois { background: var(--encre); color: #fff; font-weight: 800; font-size: 32px; letter-spacing: .2em; padding: 16px 0 14px; }
+  .case .jour { flex: 1; display: grid; place-items: center; font-family: "Agency FB", Raleway, sans-serif; font-weight: 700; font-size: 270px; line-height: 1; color: var(--orange); }
+  .case .jour.deux-chiffres { font-size: 240px; }
+
+  .titre { flex: 1; min-width: 0; }
+  .theme {
+    display: inline-block; border: 4px solid var(--encre); border-radius: 40px;
+    font-size: 26px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 8px 24px;
+  }
+  h1 { font-family: "Agency FB", Raleway, sans-serif; font-weight: 700; font-size: 104px; line-height: .96; margin-top: 22px; text-transform: uppercase; }
+  h1 em { font-style: normal; color: var(--orange); }
+
+  /* Corps : un chapeau et 2 à 3 points, OU un bloc Avant / 2027 */
+  .corps { flex: 1; min-height: 0; margin-top: 62px; display: flex; flex-direction: column; gap: 34px; }
+  .chapeau { font-size: 44px; font-weight: 600; line-height: 1.3; }
+  .chapeau b { color: var(--orange); font-weight: 800; }
+  .points { list-style: none; display: flex; flex-direction: column; gap: 22px; }
+  .points li { position: relative; padding-left: 52px; font-size: 38px; font-weight: 500; line-height: 1.3; }
+  .points li::before { content: ""; position: absolute; left: 0; top: 14px; width: 24px; height: 24px; background: var(--orange); border-radius: 4px; transform: rotate(8deg); }
+  .points b { font-weight: 800; }
+
+  .avant-apres { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .avant-apres div { border-radius: 22px; padding: 28px 32px; font-size: 36px; font-weight: 600; line-height: 1.28; }
+  .avant-apres h2 { font-size: 26px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 12px; }
+  .avant-apres .avant { background: var(--papier-fonce); color: var(--gris); }
+  .avant-apres .avant p { text-decoration: line-through; text-decoration-thickness: 3px; }
+  .avant-apres .apres { background: var(--encre); color: #fff; }
+  .avant-apres .apres h2 { color: var(--orange); }
+
+  /* Pied de page : les 4 cartons + compteur + mention de finalisation */
+  footer { border-top: 4px solid var(--encre); padding-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .pied { display: flex; align-items: center; justify-content: space-between; }
+  .cartons { display: flex; gap: 14px; }
+  .cartons i { width: 40px; height: 58px; border-radius: 6px; transform: rotate(-6deg); }
+  .cartons i:nth-child(1) { background: var(--carton-vert); }
+  .cartons i:nth-child(2) { background: var(--carton-jaune); transform: rotate(3deg); }
+  .cartons i:nth-child(3) { background: var(--carton-rouge); transform: rotate(-2deg); }
+  .cartons i:nth-child(4) { background: var(--carton-noir); transform: rotate(7deg); }
+  .compteur { font-family: "Agency FB", Raleway, sans-serif; font-size: 52px; font-weight: 700; }
+  .compteur span { color: var(--orange); }
+  .hashtag { font-size: 32px; font-weight: 800; }
+  .mention { font-size: 24px; font-weight: 600; color: var(--gris); }
+
+  /* Variante : case du carton noir (cases 15, 19, 20, 22) */
+  .post.noir .case { box-shadow: 14px 14px 0 var(--carton-noir); }
+  .post.noir .case .jour { color: var(--carton-noir); }
+
+  /* Case 25 : grille récapitulative des 24 cases */
+  .recap { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
+  .recap li { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .recap span { flex: none; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+                background: var(--orange); color: #fff; font-family: "Agency FB", Raleway, sans-serif; font-size: 30px; }
+  .recap li.noir span { background: var(--carton-noir); }
+  .recap-post .une { margin-top: 36px; }
+  .recap-post .case { width: 240px; height: 270px; }
+  .recap-post .case .mois { font-size: 26px; padding: 12px 0 10px; }
+  .recap-post .case .jour.deux-chiffres { font-size: 170px; }
+  .recap-post .corps { margin-top: 40px; gap: 26px; }
+  .recap-post .chapeau { font-size: 32px; }
+  .recap-post .recap { gap: 10px 18px; }
+  .recap-post .recap li { font-size: 22px; }
+  .recap-post .recap span { width: 40px; height: 40px; font-size: 26px; }
+</style>
+</head>
+<body>
+<!-- Les 25 visuels sont générés depuis posts.js : modifier le contenu là-bas, la mise en page ici. -->
+<template id="modele">
+<section class="post">
+  <div class="entete">
+    <img src="assets/logo-cna.png" alt="CNA kayak-polo">
+    <div class="serie"><small>Règlement sportif</small><strong>2027 — 2030</strong></div>
+  </div>
+  <div class="une">
+    <div class="case"><div class="mois">DÉCEMBRE</div><div class="jour"></div></div>
+    <div class="titre"><span class="theme"></span><h1></h1></div>
+  </div>
+  <div class="corps"></div>
+  <footer>
+    <div class="pied">
+      <div class="cartons"><i></i><i></i><i></i><i></i></div>
+      <div class="compteur">CASE <span></span> / 25</div>
+      <div class="hashtag">#Règlement2027</div>
+    </div>
+    <p class="mention">Règlement en cours de finalisation · extraits officiels avant les premiers matchs</p>
+  </footer>
+</section>
+</template>
+<script src="posts.js"></script>
+<script>
+  const echapper = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const gras = (t) => echapper(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  // Espace insécable avant « : ! ? » (typographie française), puis *mot* → orange
+  const orange = (t) => echapper(t).replace(/ ([:!?])/g, '\u00a0$1').replace(/\*(.+?)\*/g, '<em>$1</em>')
+  const TITRE_HAUTEUR_MAX = 320
+
+  function corps(p) {
+    let html = ''
+    if (p.chapeau) html += `<p class="chapeau">${gras(p.chapeau)}</p>`
+    if (p.avant) html += `<div class="avant-apres"><div class="avant"><h2>Avant</h2><p>${echapper(p.avant)}</p></div><div class="apres"><h2>2027</h2><p>${echapper(p.apres)}</p></div></div>`
+    if (p.points) html += `<ul class="points">${p.points.map((t) => `<li>${gras(t)}</li>`).join('')}</ul>`
+    if (p.recap) html += `<ol class="recap">${Object.entries(RECAP).map(([n, t]) => `<li class="${POSTS[n - 1].noir ? 'noir' : ''}"><span>${n}</span>${echapper(t)}</li>`).join('')}</ol>`
+    return html
+  }
+
+  const modele = document.getElementById('modele')
+  for (const p of POSTS) {
+    const post = modele.content.firstElementChild.cloneNode(true)
+    post.id = `case-${String(p.n).padStart(2, '0')}`
+    if (p.noir) post.classList.add('noir')
+    if (p.recap) post.classList.add('recap-post')
+    const jour = post.querySelector('.jour')
+    jour.textContent = p.n
+    if (p.n >= 10) jour.classList.add('deux-chiffres')
+    post.querySelector('.theme').textContent = p.theme
+    post.querySelector('h1').innerHTML = orange(p.titre)
+    post.querySelector('.corps').innerHTML = corps(p)
+    post.querySelector('.compteur span').textContent = p.n
+    document.body.append(post)
+  }
+
+  // Titre trop long : on réduit la taille jusqu'à ce qu'il tienne à côté de la case.
+  document.fonts.ready.then(() => {
+    for (const h1 of document.querySelectorAll('h1')) {
+      let taille = 104
+      while ((h1.offsetHeight > TITRE_HAUTEUR_MAX || h1.scrollWidth > h1.clientWidth) && taille > 56) h1.style.fontSize = `${(taille -= 4)}px`
+    }
+    document.body.dataset.pret = 'oui'
+  })
+</script>
+</body>
+</html>
