@@ -71,21 +71,21 @@
                 <th colspan="6" class="pdf-sheet__team-head"><span class="pdf-sheet__badge"{% if sheet.team_b.badge %} style="{{ sheet.team_b.badge }}"{% endif %}>99</span>{{ l['scoresheet.team'] }} B: {{ sheet.team_b.name }}{% if sheet.team_b.colour %} ({{ sheet.team_b.colour }}){% endif %}</th>
             </tr>
             <tr>
-                <th class="pdf-sheet__card--green">{{ l['scoresheet.card_green'] }}</th><th class="pdf-sheet__card--yellow">{{ l['scoresheet.card_yellow'] }}</th><th class="pdf-sheet__card--red">{{ l['scoresheet.card_red'] }}</th><th class="pdf-sheet__card--definitive">{{ l['scoresheet.definitive'] }}</th>
+                <th class="pdf-sheet__card--green">{{ l['scoresheet.card_green'] }}</th><th class="pdf-sheet__card--yellow">{{ l['scoresheet.card_yellow'] }}</th><th class="pdf-sheet__card--red">{{ l['scoresheet.card_red'] }}</th><th class="pdf-sheet__card--black">{{ l['scoresheet.card_black'] }}</th>
                 <th>{{ l['scoresheet.number'] }} ({{ l['scoresheet.card_reason'] }})</th><th>{{ l['scoresheet.goal'] }}</th>
                 <th>+ {{ l['scoresheet.time'] }}</th>
                 <th>{{ l['scoresheet.goal'] }}</th><th>{{ l['scoresheet.number'] }} ({{ l['scoresheet.card_reason'] }})</th>
-                <th class="pdf-sheet__card--green">{{ l['scoresheet.card_green'] }}</th><th class="pdf-sheet__card--yellow">{{ l['scoresheet.card_yellow'] }}</th><th class="pdf-sheet__card--red">{{ l['scoresheet.card_red'] }}</th><th class="pdf-sheet__card--definitive">{{ l['scoresheet.definitive'] }}</th>
+                <th class="pdf-sheet__card--green">{{ l['scoresheet.card_green'] }}</th><th class="pdf-sheet__card--yellow">{{ l['scoresheet.card_yellow'] }}</th><th class="pdf-sheet__card--red">{{ l['scoresheet.card_red'] }}</th><th class="pdf-sheet__card--black">{{ l['scoresheet.card_black'] }}</th>
             </tr>
         </thead>
         <tbody>
             {% for event in lines %}
                 <tr{% if event.period_start|default(false) %} class="pdf-sheet__period-start"{% endif %}>
-                    <td class="pdf-sheet__card pdf-sheet__card--green">{{ event.a_green|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--yellow">{{ event.a_yellow|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--red">{{ event.a_red|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--definitive">{{ event.a_definitive|default('') }}</td>
+                    <td class="pdf-sheet__card pdf-sheet__card--green">{{ event.a_green|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--yellow">{{ event.a_yellow|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--red">{{ event.a_red|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--black">{{ event.a_black|default('') }}</td>
                     <td>{{ event.a_player|default('') }}</td><td class="pdf-sheet__card">{{ event.a_goal|default('') }}</td>
                     <td class="pdf-sheet__time">{{ event.time|default('') }}</td>
                     <td class="pdf-sheet__card">{{ event.b_goal|default('') }}</td><td>{{ event.b_player|default('') }}</td>
-                    <td class="pdf-sheet__card pdf-sheet__card--green">{{ event.b_green|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--yellow">{{ event.b_yellow|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--red">{{ event.b_red|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--definitive">{{ event.b_definitive|default('') }}</td>
+                    <td class="pdf-sheet__card pdf-sheet__card--green">{{ event.b_green|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--yellow">{{ event.b_yellow|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--red">{{ event.b_red|default('') }}</td><td class="pdf-sheet__card pdf-sheet__card--black">{{ event.b_black|default('') }}</td>
                 </tr>
             {% endfor %}
         </tbody>

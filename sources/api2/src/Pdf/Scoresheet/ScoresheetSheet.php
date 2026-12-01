@@ -27,8 +27,8 @@ final class ScoresheetSheet
     /** Not appointed yet. */
     private const NO_REFEREE = '-1';
 
-    /** Card columns of the event grid; D (definitive red, future black card) has its own. */
-    private const CARD_COLUMNS = ['V' => 'green', 'J' => 'yellow', 'R' => 'red', 'D' => 'definitive'];
+    /** Card columns of the event grid, by fact code; D is the black card (FEATURE_CARTON_NOIR.md). */
+    private const CARD_COLUMNS = ['V' => 'green', 'J' => 'yellow', 'R' => 'red', 'D' => 'black'];
 
     private const GOAL = 'B';
     private const FIRST_PERIOD = 'M1';

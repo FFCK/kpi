@@ -70,6 +70,8 @@ Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :
 [PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon).
+Carton noir et carton rouge simple (règlement 2027) sur toutes les surfaces non legacy :
+[FEATURE_CARTON_NOIR.md](specs/FEATURE_CARTON_NOIR.md).
 
 Scoring live (chantier en cours, cf. [le plan](developer/in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md)) :
 [PAGE_SCORING.md](specs/PAGE_SCORING.md) (console de saisie) et

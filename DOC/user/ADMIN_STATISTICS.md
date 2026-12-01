@@ -15,10 +15,10 @@
 | **Performance** | Buteurs | Classement des meilleurs buteurs individuels |
 | | Attaque | Équipes par buts marqués |
 | | Défense | Équipes par buts encaissés (moins = mieux) |
-| **Discipline** | Cartons (joueurs) | Cartons par joueur : vert, jaune, rouge, rouge définitif |
+| **Discipline** | Cartons (joueurs) | Cartons par joueur : vert, jaune, rouge, noir |
 | | Cartons (équipes) | Cartons par équipe |
 | | Cartons (compétitions) | Synthèse par compétition |
-| | Fairplay (joueurs) | Score fairplay individuel (moins = mieux) |
+| | Fairplay (joueurs) | Score fairplay individuel (moins = mieux) : vert 1 point, jaune 2, rouge 4, noir 4. Le barème est fixé par saison dans le catalogue des règles (PDF « Barème fair-play ») |
 | | Fairplay (équipes) | Score fairplay par équipe |
 | **Arbitrage** | Arbitrage (arbitres) | Matchs arbitrés par personne |
 | | Arbitrage (équipes) | Matchs arbitrés par équipe |

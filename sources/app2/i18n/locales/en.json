@@ -262,6 +262,12 @@
     "Refresh": "Refresh",
     "Back": "Back",
     "Goal": "Goal",
+    "Card": {
+      "V": "Green card",
+      "J": "Yellow card",
+      "R": "Red card",
+      "D": "Black card"
+    },
     "Reason": {
       "r_pad": "Paddle",
       "r_kt": "Tackle",

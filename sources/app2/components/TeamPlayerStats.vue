@@ -9,19 +9,16 @@
             <svg class="inline-block h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" role="img" :aria-label="t('Stats.Goals')" v-html="GOAL_ICON_SVG" />
           </th>
           <th class="py-2 px-2 border-b text-center">
-            <div class="inline-block bg-green-500 w-6 h-8 transform -rotate-12 rounded-sm"></div>
+            <GameEventIcon type="V" size="lg" />
           </th>
           <th class="py-2 px-2 border-b text-center">
-            <div class="inline-block bg-yellow-400 w-6 h-8 transform -rotate-12 rounded-sm"></div>
+            <GameEventIcon type="J" size="lg" />
           </th>
           <th class="py-2 px-2 border-b text-center">
-            <div class="relative inline-block">
-              <div class="absolute bg-yellow-400 w-6 h-8 rounded-sm transform -rotate-3 translate-x-0.5 translate-y-0.5"></div>
-              <div class="relative bg-red-500 w-6 h-8 rounded-sm transform -rotate-12"></div>
-            </div>
+            <GameEventIcon type="R" size="lg" />
           </th>
           <th class="py-2 px-2 border-b text-center">
-            <div class="flex items-center justify-center bg-red-500 w-6 h-8 transform -rotate-12 rounded-sm text-white font-bold text-xs">E</div>
+            <GameEventIcon type="D" size="lg" />
           </th>
           <th v-if="hasMedals" class="hidden sm:table-cell py-2 px-3 border-b text-left">{{ t('Stats.Medals') }}</th>
         </tr>
@@ -59,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import GameEventIcon from '~/components/GameEventIcon.vue'
 import { formatNom, formatPrenom } from '~/utils/nameFormat'
 import { GOAL_ICON_SVG } from '~/utils/goalIcon'
 import { playerKey, type MedalItem } from '~/utils/medals'

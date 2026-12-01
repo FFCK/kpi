@@ -26,6 +26,7 @@ ce que KPI contrôle réellement.
 | `age-categories` | Catégories d'âge | `src/AgeCategory/AgeCategoryRule.php`, table `kp_categorie` | oui (années de naissance) |
 | `scoring` | Règles de jeu du scoring | `src/Scoring/ScoringRules.php` | non |
 | `card-suspensions` | Cumuls de cartons et suspensions | `src/Discipline/SuspensionCatalog.php` ([FEATURE_CARD_SUSPENSIONS.md](FEATURE_CARD_SUSPENSIONS.md)) | oui (version en vigueur pour la saison) |
+| `fair-play` | Barème fair-play des statistiques | `src/Discipline/FairPlayRules.php` ([FEATURE_CARTON_NOIR.md](FEATURE_CARTON_NOIR.md) § 6.2) | oui (version en vigueur pour la saison) |
 | `medals` | Médailles et seuils | `src/MatchMedals/Catalog/MedalCatalog.php`, `config/packages/match_medals.yaml`, tables `kp_medal_catalog`, `kp_medal_season` | oui (seuils figés au calcul de la saison) |
 | `equipment` | Contrôle équipement | `src/Scrutineering/EquipmentRules.php` | non |
 | `pdf-documents` | Documents PDF | `src/Pdf/PdfCatalog.php` | non |
@@ -71,6 +72,7 @@ dans l'ordre du § 2.
 | Catégories d'âge | Table `kp_categorie` : code, libellé, âges, **années de naissance pour la saison** (déduites de la règle) ; bornes de plausibilité ; dates conventionnelles « inconnue » |
 | Règles de jeu du scoring | Enchaînement des périodes par type de match ; durées et pauses par défaut ; codes affichés ; cartons (chrono de pénalité, levée anticipée, retour du joueur) ; matrice de progression des cartons ; pénalités simultanées par équipe ; machine d'états du shot-clock |
 | Cumuls de cartons et suspensions | Version en vigueur pour la saison (« aucune version » avant la première saison couverte) ; sections couvertes ; règles dans l'ordre de départage : cartons comptés, compté sur (match, journée, saison), seuil, redéclenchement, matchs de suspension, jury d'appel |
+| Barème fair-play des statistiques | Version en vigueur pour la saison ; principe (somme des points, moins = mieux) ; points par carton (vert, jaune, rouge, noir) |
 | Médailles et seuils | Version des règles ; seuils de la saison (copie figée si la saison a été calculée, sinon seuils en vigueur) ; éléments actifs du catalogue (code, nom, type, famille, explication rendue avec les seuils) |
 | Contrôle équipement | Paramètres contrôlés et valeur maximale ; signification des états |
 | Documents PDF | Pour chaque document : rôle minimal admin, options soumises à un rôle, version publique |

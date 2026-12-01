@@ -82,10 +82,10 @@ Barre blanche affichant les parametres actuels :
 | Buteurs | Buteurs | Non | Classement des meilleurs buteurs individuels |
 | Attaque | Attaque | Non | Classement des equipes par buts marques |
 | Defense | Defense | Non | Classement des equipes par buts encaisses |
-| Cartons | Cartons (joueurs) | Non | Cartons par joueur (vert, jaune, rouge, rouge def.) |
+| Cartons | Cartons (joueurs) | Non | Cartons par joueur (vert, jaune, rouge, noir) |
 | CartonsEquipe | Cartons (equipes) | Non | Cartons par equipe |
 | CartonsCompetition | Cartons (competitions) | Non | Synthese par competition |
-| Fairplay | Fairplay (joueurs) | Non | Score fairplay individuel |
+| Fairplay | Fairplay (joueurs) | Non | Score fairplay individuel : somme des points des cartons selon le barème de la saison (catalogue `FairPlayRules`, actuellement V = 1, J = 2, R = 4, N = 4), moins = mieux |
 | FairplayEquipe | Fairplay (equipes) | Non | Score fairplay par equipe |
 | Arbitrage | Arbitrage (arbitres) | Non | Matchs arbitres par personne |
 | ArbitrageEquipe | Arbitrage (equipes) | Non | Matchs arbitres par equipe |

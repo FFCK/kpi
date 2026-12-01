@@ -405,7 +405,7 @@
       "green": "Cartons verts",
       "yellow": "Cartons jaunes",
       "red": "Cartons rouges",
-      "redFinal": "Rouges définitifs"
+      "black": "Cartons noirs"
     },
     "roster": "Composition",
     "rosterCaption": "Composition de {team} — {competition} {season}",

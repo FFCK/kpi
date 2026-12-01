@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\RuleCatalog;
 
 use App\AgeCategory\AgeCategoryRuleDescriber;
+use App\Discipline\FairPlayRulesDescriber;
 use App\Discipline\SuspensionCatalog;
 use App\Discipline\SuspensionCatalogDescriber;
 use App\Eligibility\PlayerEligibilityRules;
@@ -35,6 +36,7 @@ final class RuleCatalogDescribersTest extends TestCase
         yield 'age-categories' => [new AgeCategoryRuleDescriber(new FfckAgeCategoryTable()), 'age-categories'];
         yield 'scoring' => [new ScoringRulesDescriber(), 'scoring'];
         yield 'card-suspensions' => [new SuspensionCatalogDescriber(), 'card-suspensions'];
+        yield 'fair-play' => [new FairPlayRulesDescriber(), 'fair-play'];
         yield 'equipment' => [new EquipmentRulesDescriber(), 'equipment'];
         yield 'pdf-documents' => [new PdfCatalogDescriber(), 'pdf-documents'];
     }

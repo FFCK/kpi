@@ -57,7 +57,7 @@ Distinction attribuée par un match validé à une équipe, un joueur ou un arbi
 _Avoid_ : badge, trophée ; ne pas confondre avec les médailles du classement (podium)
 
 **Exclusion** :
-Infériorité numérique provoquée par un carton : 2 minutes de jeu levées au premier but adverse, ou jusqu'à la fin du match pour un rouge définitif.
+Infériorité numérique provoquée par un carton : 2 minutes de jeu levées au premier but adverse, ou jusqu'à la fin du match pour un carton noir (code `D`, ex-« rouge définitif »).
 _Avoid_ : pénalité (seul)
 
 **Journée sportive** :

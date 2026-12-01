@@ -3,12 +3,14 @@ import { playerName, type RosterPlayer } from '~/utils/teams'
 
 // Roster of a competition: number, NAME First name, category, role, goals and cards, icons AND text (TEA-03).
 // No licence number, birth date nor individual photo (strategy § 11).
+// `red_final` (api2 key kept, code D) is the black card: black with a light ring for the dark theme
+// (FEATURE_CARTON_NOIR.md § 3, CN-03).
 defineProps<{ players: RosterPlayer[], caption: string }>()
 const CARDS = [
   { key: 'green', label: 'teams.col.green', class: 'bg-kpi-green-500' },
   { key: 'yellow', label: 'teams.col.yellow', class: 'bg-kpi-gold-400' },
   { key: 'red', label: 'teams.col.red', class: 'bg-kpi-red-500' },
-  { key: 'red_final', label: 'teams.col.redFinal', class: 'bg-kpi-red-900' },
+  { key: 'red_final', label: 'teams.col.black', class: 'bg-black ring-1 ring-white/70' },
 ] as const
 </script>
 
@@ -25,7 +27,7 @@ const CARDS = [
           <th scope="col" class="py-1">{{ $t('teams.col.role') }}</th>
           <th scope="col" class="py-1 text-right">{{ $t('teams.col.goals') }}</th>
           <th v-for="card in CARDS" :key="card.key" scope="col" class="py-1 text-center">
-            <span class="inline-block h-4 w-3 rounded-sm" :class="card.class" aria-hidden="true" /><span class="sr-only">{{ $t(card.label) }}</span>
+            <span class="inline-block h-4 w-3 rounded-sm" :class="card.class" aria-hidden="true" data-testid="card-icon" /><span class="sr-only">{{ $t(card.label) }}</span>
           </th>
         </tr>
       </thead>

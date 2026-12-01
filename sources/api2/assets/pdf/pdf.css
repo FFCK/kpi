@@ -45,7 +45,8 @@
   --pdf-card-green: color-mix(in srgb, var(--color-success) 20%, var(--color-light-50));
   --pdf-card-yellow: color-mix(in srgb, var(--color-warning) 25%, var(--color-light-50));
   --pdf-card-red: var(--color-danger-100);
-  --pdf-card-definitive: var(--color-danger-200);
+  /* Black card: the ink of the charter, its letter in the paper colour. */
+  --pdf-card-black: var(--color-dark);
 }
 
 .theme-public {
@@ -67,7 +68,7 @@
   --pdf-card-green: var(--color-kpi-green-100);
   --pdf-card-yellow: var(--color-kpi-gold-100);
   --pdf-card-red: var(--color-kpi-red-100);
-  --pdf-card-definitive: var(--color-kpi-red-200);
+  --pdf-card-black: var(--color-ink);
 }
 
 /* -------------------------------------------------------------------- base */
@@ -302,7 +303,7 @@ th.pdf-sheet__no-highlight { background: none; }
 .pdf-sheet__card--green { background: var(--pdf-card-green); }
 .pdf-sheet__card--yellow { background: var(--pdf-card-yellow); }
 .pdf-sheet__card--red { background: var(--pdf-card-red); }
-.pdf-sheet__card--definitive { background: var(--pdf-card-definitive); }
+.pdf-sheet__card--black { background: var(--pdf-card-black); color: var(--pdf-paper); }
 /* Wide enough for an overtime with its time ("PRL12 - 00:53"). */
 .pdf-sheet__time { width: 21mm; text-align: center; }
 .pdf-sheet__title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5mm; }
@@ -333,7 +334,8 @@ th.pdf-sheet__no-highlight { background: none; }
 .pdf-table .pdf-col--tally { width: 11mm; border-left: 0.2mm solid var(--pdf-line); }
 .pdf-table th.pdf-card--green { color: var(--pdf-success); }
 .pdf-table th.pdf-card--yellow { color: var(--pdf-warning); }
-.pdf-table th.pdf-card--red, .pdf-table th.pdf-card--definitive { color: var(--pdf-danger); }
+.pdf-table th.pdf-card--red { color: var(--pdf-danger); }
+.pdf-table th.pdf-card--black { background: var(--pdf-card-black); color: var(--pdf-paper); }
 .pdf-sheet__banner, .pdf-sheet__sponsor { text-align: center; }
 .pdf-sheet__banner { margin-bottom: 1mm; }
 .pdf-sheet__banner img { max-height: 12mm; max-width: 100%; }

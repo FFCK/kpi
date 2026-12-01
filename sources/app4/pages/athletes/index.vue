@@ -835,7 +835,7 @@ onBeforeUnmount(() => {
                   <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-success-50 dark:bg-success-950">{{ t('athletes.participations.matchs.vert') }}</th>
                   <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-warning-50 dark:bg-warning-950">{{ t('athletes.participations.matchs.jaune') }}</th>
                   <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-danger-50 dark:bg-danger-950">{{ t('athletes.participations.matchs.rouge') }}</th>
-                  <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-danger-50 dark:bg-danger-950">{{ t('athletes.participations.matchs.rouge_def') }}</th>
+                  <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-header-800 text-white dark:bg-black">{{ t('athletes.participations.matchs.noir') }}</th>
                   <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-header-200 dark:bg-header-700">{{ t('athletes.participations.matchs.tir') }}</th>
                   <th class="px-2 py-2 font-medium text-header-900 dark:text-header-50 text-center bg-header-200 dark:bg-header-700">{{ t('athletes.participations.matchs.arret') }}</th>
                 </tr>
@@ -874,7 +874,7 @@ onBeforeUnmount(() => {
                   <td class="px-2 py-2 text-center" :class="m.rouges > 0 ? 'bg-danger-100 dark:bg-danger-900 font-medium text-danger-700 dark:text-danger-200' : ''">
                     {{ m.rouges || '' }}
                   </td>
-                  <td class="px-2 py-2 text-center" :class="m.rougesDefinitifs > 0 ? 'bg-danger-200 dark:bg-danger-800 font-bold text-danger-800 dark:text-danger-100' : ''">
+                  <td class="px-2 py-2 text-center" :class="m.rougesDefinitifs > 0 ? 'bg-header-900 dark:bg-black font-bold text-white ring-1 ring-inset ring-white/40' : ''">
                     {{ m.rougesDefinitifs || '' }}
                   </td>
                   <td class="px-2 py-2 text-center bg-header-50 dark:bg-header-900">

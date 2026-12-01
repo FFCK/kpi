@@ -116,7 +116,7 @@ Matchs ou l'athlete a participe comme joueur (present dans kp_match_joueur, Capi
 | 9 | Vert | COUNT(kp_match_detail.Id_evt_match = 'V') | Cartons verts |
 | 10 | Jaune | COUNT(kp_match_detail.Id_evt_match = 'J') | Cartons jaunes |
 | 11 | Rouge | COUNT(kp_match_detail.Id_evt_match = 'R') | Cartons rouges |
-| 12 | Rouge def. | COUNT(kp_match_detail.Id_evt_match = 'D') | Cartons rouges definitifs |
+| 12 | Noir | COUNT(kp_match_detail.Id_evt_match = 'D') | Cartons noirs (clé JSON `rougesDefinitifs` conservée) |
 | 13 | Tir | COUNT(kp_match_detail.Id_evt_match = 'T') | Tirs |
 | 14 | Arret | COUNT(kp_match_detail.Id_evt_match = 'A') | Arrets |
 
@@ -127,7 +127,8 @@ Matchs ou l'athlete a participe comme joueur (present dans kp_match_joueur, Capi
 - Buts : fond gris, texte en gras si > 0
 - Cartons verts : fond vert
 - Cartons jaunes : fond jaune
-- Cartons rouges / rouges definitifs : fond rouge
+- Cartons rouges : fond rouge
+- Cartons noirs : fond noir, texte blanc
 - Tirs/Arrets : fond gris
 
 ### 2.5 Ameliorations par rapport au legacy
@@ -754,7 +755,7 @@ La page Athletes est dans le menu sous "Athletes" dans la section Administration
         "vert": "Vert",
         "jaune": "Jaune",
         "rouge": "Rouge",
-        "rouge_def": "Rouge D.",
+        "noir": "Noir",
         "tir": "Tir",
         "arret": "Arret",
         "empty": "Aucun match pour cette saison."
@@ -865,7 +866,7 @@ La page Athletes est dans le menu sous "Athletes" dans la section Administration
         "vert": "Green",
         "jaune": "Yellow",
         "rouge": "Red",
-        "rouge_def": "Red D.",
+        "noir": "Black",
         "tir": "Shot",
         "arret": "Save",
         "empty": "No match for this season."

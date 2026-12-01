@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\AgeCategory\AgeCategoryRule;
+use App\Discipline\FairPlayRules;
 use App\Pdf\InvalidPdfRequest;
 use App\Pdf\PdfCatalog;
 use App\Pdf\PdfCompetitions;
@@ -442,7 +443,7 @@ class AdminStatsController extends AbstractController
             'vert' => 'Vert',
             'jaune' => 'Jaune',
             'rouge' => 'Rouge',
-            'rougeDefinitif' => 'Rouge déf.',
+            'rougeDefinitif' => 'Noir', // code D = black card (FEATURE_CARTON_NOIR.md), key kept for the API
             'fairplay' => 'Fairplay',
             'principal' => 'Principal',
             'secondaire' => 'Secondaire',
@@ -757,10 +758,10 @@ class AdminStatsController extends AbstractController
      */
     private function getFairplay(array $compets, string $codeSaison, int $limit): array
     {
+        $fairPlayPoints = FairPlayRules::forSeason($codeSaison)->sqlPoints('b.Id_evt_match');
         $sql = "SELECT d.Code_competition AS competition, a.Matric AS licence, a.Nom AS nom,
                 a.Prenom AS prenom, a.Sexe AS sexe, b.Numero AS numero, f.Libelle AS equipe,
-                SUM(IF(b.Id_evt_match='V',1, IF(b.Id_evt_match='J',2,
-                    IF(b.Id_evt_match='R' OR b.Id_evt_match='D',4,0)))) AS fairplay
+                SUM({$fairPlayPoints}) AS fairplay
                 FROM kp_licence a, kp_match_detail b,
                 kp_match c, kp_journee d, kp_competition_equipe f
                 WHERE a.Matric = b.Competiteur
@@ -800,9 +801,9 @@ class AdminStatsController extends AbstractController
      */
     private function getFairplayEquipe(array $compets, string $codeSaison, int $limit): array
     {
+        $fairPlayPoints = FairPlayRules::forSeason($codeSaison)->sqlPoints('b.Id_evt_match');
         $sql = "SELECT d.Code_competition AS competition, f.Libelle AS equipe,
-                SUM(IF(b.Id_evt_match='V',1, IF(b.Id_evt_match='J',2,
-                    IF(b.Id_evt_match='R' OR b.Id_evt_match='D',4,0)))) AS fairplay
+                SUM({$fairPlayPoints}) AS fairplay
                 FROM kp_match_detail b, kp_match c, kp_journee d, kp_competition_equipe f
                 WHERE b.Id_match = c.Id
                 AND c.Id_journee = d.Id

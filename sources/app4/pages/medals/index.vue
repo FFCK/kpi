@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { awardsBasis, type AuditGame, awardsPerGame, changedThresholds, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, statRowText, statSubject, thresholdChanges, thresholdsUsed, type AdminMedalItem, type Thresholds } from '~/utils/medals'
+import type { ScoringEventCode } from '~/types/scoring'
 
 /**
  * Admin of the match medals, profiles 1 and 2 (DOC/specs/public/FEATURE_MATCH_MEDALS.md § 9.3, maquette
@@ -427,7 +428,7 @@ onMounted(async () => {
               <span class="mt-1 flex gap-4 text-lg">
                 <label v-for="card in cardCodes" :key="card" class="flex items-center gap-1.5">
                   <input type="checkbox" class="size-4" :checked="(draft.permanentCards as string[] | undefined)?.includes(card)" :disabled="!canEdit" @change="toggleCard(card)">
-                  <b>{{ card }}</b>
+                  <ScoringEventIcon :code="card as ScoringEventCode" /><b>{{ card }}</b>
                 </label>
               </span>
             </template>

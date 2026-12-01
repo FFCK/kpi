@@ -19,7 +19,8 @@ use Doctrine\DBAL\Connection;
  */
 final class CardsDocument implements PdfDocumentProvider
 {
-    private const CARDS = ['green' => 'V', 'yellow' => 'J', 'red' => 'R', 'definitive' => 'D'];
+    /** Card columns by fact code; D is the black card (FEATURE_CARTON_NOIR.md). */
+    private const CARDS = ['green' => 'V', 'yellow' => 'J', 'red' => 'R', 'black' => 'D'];
 
     public function __construct(
         private readonly Connection $connection,

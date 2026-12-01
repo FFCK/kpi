@@ -258,7 +258,8 @@ const columnLabels = computed<Record<string, string>>(() => ({
   vert: t('stats.columns.vert'),
   jaune: t('stats.columns.jaune'),
   rouge: t('stats.columns.rouge'),
-  rougeDefinitif: t('stats.columns.rouge_definitif'),
+  // rougeDefinitif: api2 key kept, code D = black card (FEATURE_CARTON_NOIR.md)
+  rougeDefinitif: t('stats.columns.noir'),
   fairplay: t('stats.columns.fairplay'),
   principal: t('stats.columns.principal'),
   secondaire: t('stats.columns.secondaire'),

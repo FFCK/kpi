@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 final class ScoresheetSheetTest extends TestCase
 {
     private const LABELS = [
-        'role.C' => 'Capitaine', 'role.E' => 'Staff', 'scoresheet.team' => 'Équipe', 'scoresheet.definitive' => 'D',
+        'role.C' => 'Capitaine', 'role.E' => 'Staff', 'scoresheet.team' => 'Équipe', 'scoresheet.card_black' => 'N',
         'scoresheet.reason_r_o' => 'Obstruction', 'scoresheet.overtime_short' => 'PRL',
     ];
 
@@ -84,7 +84,7 @@ final class ScoresheetSheetTest extends TestCase
         self::assertSame('X', $grid['lines'][1]['b_yellow']);
         self::assertSame(['time' => 'P2 - ', 'b_player' => 'Équipe B', 'period_start' => true, 'b_goal' => 'X'], $grid['lines'][2], 'first event of a period: separator above');
         self::assertArrayNotHasKey('period_start', $grid['lines'][3]);
-        self::assertSame('X', $grid['lines'][3]['a_definitive'], 'the definitive red card has its own column');
+        self::assertSame('X', $grid['lines'][3]['a_black'], 'CN-05: the black card (D) has its own column');
         self::assertArrayNotHasKey('a_red', $grid['lines'][3]);
         self::assertSame(['A' => 1, 'B' => 1], $grid['goals']);
         self::assertSame(['A' => 1, 'B' => 0], $grid['half_time']);

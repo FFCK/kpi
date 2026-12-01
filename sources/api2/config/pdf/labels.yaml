@@ -146,7 +146,7 @@ scoresheet.card_green: { fr: 'V', en: 'G' }
 scoresheet.card_yellow: { fr: 'J', en: 'Y' }
 scoresheet.card_red: { fr: 'R', en: 'R' }
 scoresheet.card_reason: { fr: 'Motif carton', en: 'Offence' }
-scoresheet.definitive: { fr: 'RD', en: 'RE' }
+scoresheet.card_black: { fr: 'N', en: 'B' }
 scoresheet.half_time: { fr: 'mi-temps', en: 'half time' }
 scoresheet.provisional: { fr: 'Provisoire', en: 'Provisional' }
 scoresheet.final: { fr: 'Final', en: 'Final' }
@@ -176,7 +176,7 @@ cards.player: { fr: 'Joueur', en: 'Player' }
 cards.green: { fr: 'V', en: 'G' }
 cards.yellow: { fr: 'J', en: 'Y' }
 cards.red: { fr: 'R', en: 'R' }
-cards.definitive: { fr: 'RD', en: 'RE' }
+cards.black: { fr: 'N', en: 'B' }
 cards.notes: { fr: 'Notes', en: 'Notes' }
 cards.legend: { fr: 'Colonnes de gauche : cumul de la saison. Colonnes de droite : cartons de la journée, à compter sur place (I I I).', en: 'Left columns: season total. Right columns: cards of the gameday, to tally on site (I I I).' }
 schema.title: { fr: 'Schéma de compétition', en: 'Draw progression' }

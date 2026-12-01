@@ -98,19 +98,16 @@
               <template v-if="!isPending">
                 <th class="px-2 py-1 text-center">{{ t('MatchSheet.Goals') }}</th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-green-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="V" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="J" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="relative inline-block">
-                    <div class="absolute bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-3 translate-x-0.5 translate-y-0.5"></div>
-                    <div class="relative bg-red-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
-                  </div>
+                  <GameEventIcon type="R" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-red-600 text-white w-3 h-4 rounded-sm transform -rotate-12">E</div>
+                  <GameEventIcon type="D" size="sm" />
                 </th>
               </template>
             </tr>
@@ -150,19 +147,16 @@
               <template v-if="!isPending">
                 <th class="px-2 py-1 text-center">{{ t('MatchSheet.Goals') }}</th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-green-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="V" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="J" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="relative inline-block">
-                    <div class="absolute bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-3 translate-x-0.5 translate-y-0.5"></div>
-                    <div class="relative bg-red-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
-                  </div>
+                  <GameEventIcon type="R" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-red-600 text-white w-3 h-4 rounded-sm transform -rotate-12">E</div>
+                  <GameEventIcon type="D" size="sm" />
                 </th>
               </template>
             </tr>

@@ -24,7 +24,7 @@ final class RulesCatalogPdfTest extends ApiTestCase
     public function testRcat01EveryCatalogueOfTheSpecIsRegisteredInItsOrder(): void
     {
         self::assertSame(
-            ['player-eligibility', 'age-categories', 'scoring', 'card-suspensions', 'medals', 'equipment', 'pdf-documents'],
+            ['player-eligibility', 'age-categories', 'scoring', 'card-suspensions', 'fair-play', 'medals', 'equipment', 'pdf-documents'],
             array_keys(static::getContainer()->get(RuleCatalogs::class)->all()),
         );
     }

@@ -262,6 +262,12 @@
     "Refresh": "Actualiser",
     "Back": "Retour",
     "Goal": "But",
+    "Card": {
+      "V": "Carton vert",
+      "J": "Carton jaune",
+      "R": "Carton rouge",
+      "D": "Carton noir"
+    },
     "Reason": {
       "r_pad": "Pagaie",
       "r_kt": "Éperonnage",

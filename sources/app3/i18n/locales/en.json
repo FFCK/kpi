@@ -405,7 +405,7 @@
       "green": "Green cards",
       "yellow": "Yellow cards",
       "red": "Red cards",
-      "redFinal": "Definitive red cards"
+      "black": "Black cards"
     },
     "roster": "Roster",
     "rosterCaption": "Roster of {team} — {competition} {season}",
