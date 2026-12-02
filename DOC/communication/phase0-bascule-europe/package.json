@@ -1,0 +1,13 @@
+{
+  "name": "kpi-phase0-bascule-europe",
+  "private": true,
+  "description": "Phase 0 du plan de communication : export des visuels (GUIDE_PRODUCTION.md § 8)",
+  "type": "module",
+  "scripts": {
+    "export": "tsx scripts/export.ts"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0",
+    "tsx": "4.23.15"
+  }
+}

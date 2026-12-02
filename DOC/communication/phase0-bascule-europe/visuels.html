@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Phase 0 — bascule du site et Save the date Europe</title>
+<!-- Servir la RACINE du dépôt (polices de kpi-layer) : voir README.md de ce dossier. -->
+<style>
+  @font-face { font-family: Raleway; src: url("../../../sources/kpi-layer/public/fonts/raleway/raleway-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Agency FB"; src: url("../../../sources/kpi-layer/public/fonts/agency-fb/agencyfb.ttf") format("truetype"); }
+  :root {
+    --bleu: #69b9e6; --bleu-fonce: #357b9c;
+    --rouge: #c94a4c; --rouge-fonce: #882831;
+    --noir: #1e1e1c; --gris: #c6c7c7;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #888; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; padding: 40px; }
+  .visuel {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--noir); color: #fff;
+    font-family: Raleway, system-ui, sans-serif;
+    display: flex; flex-direction: column; padding: 90px 80px 70px;
+  }
+  .visuel::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 16px;
+    background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu));
+  }
+  .kicker { color: var(--bleu); font-weight: 800; font-size: 34px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-family: "Agency FB", Raleway, sans-serif; font-size: 128px; line-height: .98; font-weight: 700; margin: 18px 0 22px; }
+  h1 em { font-style: normal; color: var(--bleu); }
+  .sub { font-size: 42px; font-weight: 500; color: var(--gris); line-height: 1.32; }
+  .sub b { color: #fff; font-weight: 700; }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+
+  footer { display: flex; justify-content: space-between; align-items: center; gap: 40px; font-size: 32px; color: var(--gris); }
+  footer b { color: #fff; font-size: 44px; white-space: nowrap; }
+  .pill { background: var(--rouge); color: #fff; font-weight: 800; padding: 10px 26px; border-radius: 40px; font-size: 30px; white-space: nowrap; }
+
+  /* Visuel 1 : la bascule du site */
+  .repères { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  .repères li { background: rgba(255,255,255,.06); border-left: 10px solid var(--bleu-fonce); border-radius: 8px;
+                padding: 24px 32px; font-size: 40px; font-weight: 700; }
+  .ask { background: rgba(201,74,76,.14); border-left: 10px solid var(--rouge); border-radius: 8px; padding: 30px 36px; }
+  .ask strong { display: block; font-size: 46px; line-height: 1.2; }
+  .ask span { display: block; font-size: 34px; color: var(--gris); margin-top: 8px; }
+
+  /* Visuel 2 : Save the date */
+  #v2 h1 { font-size: 150px; }
+  .date { font-family: "Agency FB", Raleway, sans-serif; font-size: 200px; line-height: .9; font-weight: 700; color: #fff; }
+  .date small { display: block; font-size: 104px; color: var(--bleu); }
+  .lieu { border-left: 10px solid var(--rouge); background: rgba(201,74,76,.14); border-radius: 8px; padding: 28px 36px;
+          font-size: 56px; font-weight: 800; line-height: 1.2; }
+  .lieu span { display: block; font-size: 36px; font-weight: 500; color: var(--gris); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Visuel 1 : la brève « Le site change d'habit » (Facebook) -->
+<section class="visuel" id="v1">
+  <div class="kicker">Le site change d'habit</div>
+  <h1>kayak-polo.info<br><em>fait peau neuve</em></h1>
+  <p class="sub">Nouveau design depuis le <b>7 décembre</b>. Les résultats, le calendrier, les clubs et l'historique sont toujours là.</p>
+  <div class="body">
+    <ul class="repères">
+      <li>Résultats et classements</li>
+      <li>Calendrier et clubs</li>
+      <li>Historique et palmarès</li>
+    </ul>
+    <div class="ask">
+      <strong>Il vous manque quelque chose ?</strong>
+      <span>Dites-le-nous en commentaire ou en message.</span>
+    </div>
+  </div>
+  <footer><span><b>www.kayak-polo.info</b></span><span class="pill">#KPIsaison2027</span></footer>
+</section>
+
+<!-- Visuel 2 : Save the date, championnats d'Europe (Instagram et Facebook) -->
+<section class="visuel" id="v2">
+  <div class="kicker">Save the date</div>
+  <h1>Championnats d'Europe<br><em>de kayak-polo</em></h1>
+  <div class="body">
+    <div class="date">22-26<small>septembre 2027</small></div>
+    <div class="lieu">Thury-Harcourt (14)<span>En France !</span></div>
+  </div>
+  <footer><span><b>www.kayak-polo.info</b></span><span class="pill">#KPIsaison2027</span></footer>
+</section>
+
+</body>
+</html>
