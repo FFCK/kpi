@@ -25,6 +25,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const route = useRoute()
 const pdf = usePdf()
 const api = useApi()
 const authStore = useAuthStore()
@@ -329,6 +330,13 @@ function onCompetitionChange() {
 // Load on mount
 onMounted(async () => {
   await workContext.initContext()
+  // Deep link (Competitions tab): ?competition=CODE selects that competition
+  const linked = route.query.competition
+  if (typeof linked === 'string' && linked && linked !== workContext.pageCompetitionCode) {
+    // The pageCompetitionCode watcher loads the teams
+    workContext.setPageCompetition(linked)
+    return
+  }
   // Load teams if competition is already selected
   if (workContext.pageCompetitionCode) {
     await loadTeams()
