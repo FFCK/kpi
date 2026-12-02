@@ -121,6 +121,13 @@ export function relativizeBodyMedia(html: string, legacyBaseUrl: string): string
   return html.replace(new RegExp(`(<img\\b[^>]*?\\ssrc=")${base}(/media/)`, 'g'), '$1$2')
 }
 
+/** SQL date-time (`YYYY-MM-DD HH:MM:SS`) → readable date and time in the given locale, '' when empty. */
+export function formatSqlDateTime(sql: string | null | undefined, locale: string): string {
+  if (!sql) return ''
+  const date = new Date(sql.replace(' ', 'T'))
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })
+}
+
 /** SQL date-time (`YYYY-MM-DD HH:MM:SS`) → value of an `<input type="datetime-local">`. */
 export function toDateTimeLocal(sql: string | null | undefined): string {
   return sql ? sql.replace(' ', 'T').slice(0, 16) : ''

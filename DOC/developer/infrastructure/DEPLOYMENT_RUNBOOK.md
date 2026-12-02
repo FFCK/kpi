@@ -135,7 +135,9 @@ Redéploiement manuel de la préprod sur le dernier `main` :
    pas passé par la CI et la revue.
 
 En prod, un **dump de la base est pris avant toute migration** Doctrine, dans
-`/data/backups/kpi/pre-migration/kpi_<date-heure>_<sha7>.sql.gz`.
+`/data/backups/kpi/pre-migration/kpi_<date-heure>_<sha7>.sql.gz`. Les migrations Doctrine d'api2 (`make
+api2_migrations_migrate`) sont jouées **automatiquement** par le déploiement : plus aucune étape manuelle `make
+db_migrate` pour un changement de schéma livré avec le code (convention : [SQL/migrations/README.md](../../../SQL/migrations/README.md)).
 
 > ⚠️ La politique de branche de l'environment `production` est **stricte** : il
 > n'accepte que `main`. Un « Run workflow » depuis une autre branche est rejeté avec
@@ -347,10 +349,10 @@ curl -fsS https://preprod.kayak-polo.info/api2/doc > /dev/null && echo OK
 Phase 8 / §6.4 du plan. À utiliser **seulement** si une migration Doctrine a
 abîmé les données — pas pour un simple bug applicatif (là, c'est §4).
 
-> ⚠️ **Aujourd'hui api2 n'a AUCUNE migration versionnée** (le schéma vient de la
-> base legacy partagée ; `migrate` tourne avec `--allow-no-migration`, donc
-> no-op). Cette procédure est un filet pour le jour où une vraie migration
-> arrivera — et elle doit être écrite **avant** ce jour-là, pas pendant.
+> ⚠️ api2 a désormais des migrations Doctrine versionnées (`sources/api2/migrations/`, dont `Version20261202100000`,
+> colonne `kp_cms_menu_item.published`), jouées automatiquement à chaque déploiement après le dump pré-migration.
+> Elles sont **additives et idempotentes** (`IF NOT EXISTS`) : le rollback d'une colonne ajoutée est rarement
+> nécessaire, la restauration du dump (§5.1) reste le filet pour une migration qui aurait abîmé des données.
 
 ### 5.1 Choisir le dump
 

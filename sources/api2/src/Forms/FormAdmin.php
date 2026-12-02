@@ -4,6 +4,7 @@ namespace App\Forms;
 
 use App\Cms\CmsRules;
 use App\Cms\HtmlSanitizer;
+use App\Cms\UserNames;
 use App\Cms\ValidationErrors;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -21,6 +22,7 @@ final class FormAdmin
         private readonly FormMailer $mailer,
         private readonly HtmlSanitizer $sanitizer,
         private readonly Connection $connection,
+        private readonly UserNames $userNames,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -99,6 +101,7 @@ final class FormAdmin
             'imported' => $form['legacy_nf_id'] !== null,
             'updated_at' => $form['updated_at'],
             'updated_by' => $form['updated_by'],
+            'updated_by_name' => $this->userNames->label($form['updated_by']),
         ];
     }
 

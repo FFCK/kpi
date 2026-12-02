@@ -25,7 +25,7 @@ final class Version20261102100000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
-CREATE TABLE kp_user_refresh_token (
+CREATE TABLE IF NOT EXISTS kp_user_refresh_token (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_code VARCHAR(8) NOT NULL,
     token_hash CHAR(64) NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE kp_user_refresh_token (
 SQL);
 
         $this->addSql(<<<'SQL'
-CREATE TABLE kp_user_known_device (
+CREATE TABLE IF NOT EXISTS kp_user_known_device (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_code VARCHAR(8) NOT NULL,
     fingerprint CHAR(64) NOT NULL,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isMenuGroup } from '~/utils/navigation'
+import { EDITORIAL_MENU_ID, isMenuGroup } from '~/utils/navigation'
 
 // Main navigation: horizontal bar from lg, collapsible panel below (SITE_NAVIGATION.md § 4).
 const { items, isActive } = await useMainMenu()
@@ -51,7 +51,8 @@ watch(() => route.fullPath, () => {
             </summary>
             <ul class="pb-2 pl-4">
               <li v-for="link in item.children" :key="link.id">
-                <NavLink :link="link" :active="isActive(link)" class="py-2" />
+                <NavSubMenu v-if="item.id === EDITORIAL_MENU_ID" :link="link" :is-active="isActive" />
+                <NavLink v-else :link="link" :active="isActive(link)" class="py-2" />
               </li>
             </ul>
           </details>

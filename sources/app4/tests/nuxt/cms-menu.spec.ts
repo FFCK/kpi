@@ -8,7 +8,7 @@ import type { CmsMenuItem } from '../../types/cms'
 import { t } from './helpers'
 
 const entry = (overrides: Partial<CmsMenuItem> = {}): CmsMenuItem => ({
-  label_fr: 'Accueil', label_en: 'Home', target_kind: 'page', target_ref: 'home', children: [], ...overrides,
+  label_fr: 'Accueil', label_en: 'Home', target_kind: 'page', target_ref: 'home', published: true, children: [], ...overrides,
 })
 const pageItems = [{ label: 'Accueil', value: 'home' }, { label: 'Contact', value: 'contact' }]
 const targetItems = [{ label: 'Page', value: 'page' }, { label: 'URL', value: 'url' }, { label: 'Article', value: 'article' }]
@@ -55,6 +55,21 @@ describe('CmsMenuItemRow', () => {
 
     const article = await row({ modelValue: reactive(entry({ target_kind: 'article', target_ref: '' })) })
     expect(article.findAll('input').some(i => i.attributes('placeholder') === t('cms.menu.article_id'))).toBe(true)
+  })
+
+  it('ADM-CMS-14: a sub-menu only entry has no destination field, only its explanation', async () => {
+    const group = await row({ modelValue: reactive(entry({ target_kind: 'group', target_ref: '' })) })
+    expect(group.find('[data-testid="group-help"]').text()).toBe(t('cms.menu.group_help'))
+    expect(group.findAll('input')).toHaveLength(2)
+  })
+
+  it('ADM-CMS-15: every entry has a « published » checkbox, ticked by default, whatever its target', async () => {
+    const model = reactive(entry({ target_kind: 'url', target_ref: 'https://ffck.org' }))
+    const wrapper = await row({ modelValue: model })
+    const box = wrapper.find('[data-testid="menu-published"]')
+    expect(box.attributes('aria-checked')).toBe('true')
+    await box.trigger('click')
+    expect(model.published).toBe(false)
   })
 
   it('offers a list of pages when the target is a page: no free input for the destination', async () => {

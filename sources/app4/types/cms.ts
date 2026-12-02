@@ -86,6 +86,7 @@ export interface CmsArticle extends CmsSeoFields {
   links: CmsArticleLink[]
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
@@ -114,16 +115,19 @@ export interface CmsPage extends CmsSeoFields {
   status: ContentStatus
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
-export type CmsMenuTarget = 'page' | 'article' | 'url'
+export type CmsMenuTarget = 'page' | 'article' | 'url' | 'group'
 
 export interface CmsMenuItem {
   label_fr: string
   label_en: string
   target_kind: CmsMenuTarget
   target_ref: string
+  /** false: the entry and its whole sub-menu are hidden on the public site. Default true. */
+  published: boolean
   children?: CmsMenuItem[]
 }
 
@@ -241,6 +245,8 @@ export interface FormDefinition {
   counts?: FormCounts
   archived_entries?: number
   imported?: boolean
+  updated_at?: string
+  updated_by_name?: string | null
 }
 
 export interface FormEntry {

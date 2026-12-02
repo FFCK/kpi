@@ -21,7 +21,7 @@ final class Version20261116100000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
-CREATE TABLE kp_user_password_renewal (
+CREATE TABLE IF NOT EXISTS kp_user_password_renewal (
     user_code VARCHAR(8) NOT NULL,
     required_at DATETIME DEFAULT NULL,
     renewed_at DATETIME DEFAULT NULL,

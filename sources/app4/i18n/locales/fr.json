@@ -3217,11 +3217,20 @@
       "description_help": "300 caractères au plus, affichés sous le titre dans les résultats.",
       "preview": "Aperçu dans un moteur de recherche"
     },
+    "revision": {
+      "updated": "Dernière modification",
+      "updated_by": "{date} par {author}",
+      "published": "Publication"
+    },
     "editor": {
       "toolbar": "Mise en forme",
       "h2": "Titre de section",
       "h3": "Sous-titre",
       "h4": "Petit titre",
+      "align_left": "Aligner à gauche",
+      "align_center": "Centrer",
+      "align_right": "Aligner à droite",
+      "align_justify": "Justifier",
       "bold": "Gras",
       "italic": "Italique",
       "underline": "Souligné",
@@ -3255,6 +3264,7 @@
       "split_cell": "Scinder la cellule",
       "header_row": "Ligne d'en-tête",
       "image_tools": "Outils de l'image",
+      "image_replace": "Remplacer l'image",
       "image_width": "Largeur",
       "width_original": "Taille d'origine",
       "width_px": "{px} px"
@@ -3336,8 +3346,12 @@
       "target": {
         "page": "Page",
         "article": "Article",
-        "url": "Adresse"
+        "url": "Adresse",
+        "group": "Sous-menu seul"
       },
+      "group_help": "Simple libellé sans destination : il déroule les entrées du niveau suivant (sans entrée en dessous, il n'apparaît pas).",
+      "published": "Publiée",
+      "published_help": "Décochée, l'entrée et tout son sous-menu sont masqués sur le site.",
       "article_id": "N° d'article",
       "destination": "Destination",
       "level": "Niveau {level}"

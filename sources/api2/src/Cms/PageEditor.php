@@ -13,6 +13,7 @@ final class PageEditor
         private readonly PageRepository $pages,
         private readonly HtmlSanitizer $sanitizer,
         private readonly ContentAlbums $albums,
+        private readonly UserNames $userNames,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -64,6 +65,7 @@ final class PageEditor
             'seo_description_en' => $row['seo_description_en'],
             'updated_at' => $row['updated_at'],
             'updated_by' => $row['updated_by'],
+            'updated_by_name' => $this->userNames->label($row['updated_by']),
             'imported' => $row['legacy_wp_id'] !== null,
         ];
     }

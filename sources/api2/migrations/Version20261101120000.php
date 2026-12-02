@@ -27,7 +27,7 @@ final class Version20261101120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
-CREATE TABLE kp_user_login_history (
+CREATE TABLE IF NOT EXISTS kp_user_login_history (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_code VARCHAR(8) DEFAULT NULL,
     success TINYINT(1) NOT NULL,

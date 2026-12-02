@@ -61,7 +61,7 @@ d'Ariane `BreadcrumbList` ; sommaire dans un `<nav aria-label="Sommaire">`.
 - **CNT-02** — Une page enfant n'est servie que sous le chemin de son parent ; un autre chemin redirige (301).
 - **CNT-03** — Le sommaire apparaît à partir de 3 titres `h2`, avec des ancres fonctionnelles.
 - **CNT-08** — (maquettes du 22/10/2026) Colonne de lecture de 720 px ; le sommaire « Sur cette page » est à droite et **suit la lecture** (titre en cours marqué `aria-current="location"`, JavaScript) ; sur mobile il est au-dessus du texte.
-- **CNT-04** — L'entrée « Le kayak-polo » liste les entrées de `GET /menu` (trois niveaux, en retrait) ; menu vide ou erreur → entrée masquée ; api2 refuse un quatrième niveau (`too_deep`).
+- **CNT-04** — L'entrée « Le kayak-polo » liste les entrées de `GET /menu` (trois niveaux, imbriqués : une entrée qui a des sous-entrées les déroule sur place, bouton à `aria-expanded` ; le sous-menu contenant la page courante est ouvert d'office) ; menu vide ou erreur → entrée masquée ; api2 refuse un quatrième niveau (`too_deep`). Une entrée sans chemin (cible « sous-menu seul ») est un simple libellé non cliquable dont le clic déroule ses sous-entrées.
 - **CNT-05** — L'accueil affiche les blocs actifs dans l'ordre configuré ; un bloc vide est masqué ; une erreur
   d'api2 laisse les blocs « événements ».
 - **CNT-06** — Le bandeau d'alerte n'apparaît qu'entre ses dates, avec le rôle ARIA de son niveau.

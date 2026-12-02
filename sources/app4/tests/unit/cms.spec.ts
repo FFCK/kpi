@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canAdministerContent, canEditContent, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
-  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, slugify, statusColor, toDateTimeLocal, validationErrors,
+  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
 describe('editorial rights', () => {
@@ -94,5 +94,13 @@ describe('preview and drafts', () => {
 describe('editorial menu (PAGE_CMS.md § 5)', () => {
   it('ADM-CMS-08: entries can be nested on three levels, not more', () => {
     expect([1, 2, 3].map(canHaveMenuChildren)).toEqual([true, true, false])
+  })
+})
+
+describe('formatSqlDateTime', () => {
+  it('formats a SQL date-time and tolerates empty or invalid values', () => {
+    expect(formatSqlDateTime('2026-11-30 14:05:00', 'fr')).toContain('2026')
+    expect(formatSqlDateTime(null, 'fr')).toBe('')
+    expect(formatSqlDateTime('not a date', 'fr')).toBe('')
   })
 })

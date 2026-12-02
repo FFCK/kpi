@@ -19,7 +19,7 @@ const LEVEL_STYLES = [
   'border-l-4 border-sky-400 bg-header-50 dark:bg-header-800',
   'border-l-4 border-header-300 dark:border-header-700 bg-header-100/60 dark:bg-header-700/60',
 ]
-const emptyItem = (): CmsMenuItem => ({ label_fr: '', label_en: '', target_kind: 'page', target_ref: '', children: [] })
+const emptyItem = (): CmsMenuItem => ({ label_fr: '', label_en: '', target_kind: 'page', target_ref: '', published: true, children: [] })
 const move = (index: number, delta: -1 | 1) => {
   items.value = moveItem(items.value, index, delta)
 }

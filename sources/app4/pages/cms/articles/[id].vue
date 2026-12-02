@@ -143,6 +143,7 @@ v-if="restorable" color="info" variant="subtle" :title="t('cms.draft_found', { d
       </section>
 
       <aside class="space-y-4">
+        <CmsRevisionInfo v-if="article.id" :updated-at="article.updated_at" :updated-by="article.updated_by_name" :published-at="article.published_at" />
         <UFormField :label="t('cms.status_label')" :error="error('status')">
           <USelect v-model="article.status" :items="statusItems" class="w-full" />
         </UFormField>

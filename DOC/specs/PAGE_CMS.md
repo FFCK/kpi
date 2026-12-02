@@ -100,7 +100,23 @@ une fenêtre modale.
 - **ADM-CMS-10** — Quand une image est sélectionnée, une barre « Image » propose une largeur parmi une liste fixe
   (taille d'origine, 100, 150, 200, 300, 450, 600 px). Elle s'écrit dans l'attribut `width` (entier, conservé par le
   filtre d'api2) ; « taille d'origine » le retire. La hauteur n'est jamais écrite : le rapport est conservé.
+- **ADM-CMS-14** — Dans le menu du site, la cible « Sous-menu seul » crée une entrée sans destination : un simple
+  libellé qui déroule les entrées du niveau suivant. Elle n'a pas de champ destination ; sans sous-entrée publiée,
+  elle n'est pas publiée (api2 : `target_kind = group`, `target_ref` vide). Côté site public, elle s'affiche en
+  libellé non cliquable dont le clic déroule ses sous-entrées.
+- **ADM-CMS-15** — Chaque entrée du menu du site a une case « Publiée », cochée par défaut, quelle que soit la
+  cible. Décochée, l'entrée et tout son sous-menu sont masqués sur le site public (`published` = 0, migration Doctrine
+  `Version20261202100000`).
+- **ADM-CMS-16** — La barre de l'éditeur et la barre « Tableau » proposent l'alignement du texte : gauche, centré,
+  droite, justifié (`style="text-align: …"` sur les paragraphes et titres ; api2 ne conserve que ce style).
 - **ADM-CMS-11** — Le bouton « Source HTML » bascule entre l'éditeur visuel et une zone de texte contenant le HTML
   du corps (adresses de médias relatives, comme stockées). **Appliquer** remplace le contenu de l'éditeur ;
   **Annuler** revient sans rien changer. Le HTML collé n'est pas fiable : le filtre d'api2 le nettoie à
   l'enregistrement (balises et attributs hors liste blanche retirés), et c'est le HTML nettoyé qui est publié.
+- **ADM-CMS-12** — Les barres « Tableau » (ADM-CMS-09) et « Image » (ADM-CMS-10) s'affichent en popover à côté du
+  tableau / de l'image, pas en haut de l'éditeur. La barre « Image » ajoute « Remplacer l'image » (médiathèque, la
+  largeur est conservée). Dans l'éditeur, l'image sélectionnée est entourée d'un contour et les cellules d'un tableau
+  ont une bordure (jamais enregistrée). Image dans une cellule : la barre « Image » l'emporte.
+- **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
+  l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
+  de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

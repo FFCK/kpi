@@ -26,6 +26,9 @@ final class HtmlSanitizer
         'iframe' => ['src', 'title'],
     ];
 
+    /** Éléments dont l'alignement du texte (`style="text-align: …"`) est conservé : c'est le seul style admis. */
+    private const ALIGNABLE = ['p', 'h2', 'h3', 'h4', 'th', 'td'];
+
     private const RENAMED = ['h1' => 'h2', 'h5' => 'h4', 'h6' => 'h4', 'b' => 'strong', 'i' => 'em', 'strike' => 's', 'del' => 's'];
 
     private const DROPPED_WITH_CONTENT = [
@@ -108,7 +111,7 @@ final class HtmlSanitizer
             return;
         }
 
-        $this->filterAttributes($element, self::ALLOWED[$tag]);
+        $this->filterAttributes($element, in_array($tag, self::ALIGNABLE, true) ? [...self::ALLOWED[$tag], 'style'] : self::ALLOWED[$tag]);
         if (!$this->checkUrls($element, $tag)) {
             return;
         }
@@ -125,9 +128,20 @@ final class HtmlSanitizer
                 $element->removeAttribute($attribute->name);
             } elseif (in_array($name, self::INTEGER_ATTRIBUTES, true) && preg_match('/^\d{1,4}$/', $value) !== 1) {
                 $element->removeAttribute($attribute->name);
+            } elseif ($name === 'style') {
+                $this->keepTextAlign($element, $value);
             } elseif ($name === 'scope' && !in_array($value, ['col', 'row', 'colgroup', 'rowgroup'], true)) {
                 $element->removeAttribute($attribute->name);
             }
+        }
+    }
+
+    /** Réduit `style` au seul `text-align` autorisé, ou le retire. */
+    private function keepTextAlign(\DOMElement $element, string $style): void
+    {
+        $element->removeAttribute('style');
+        if (preg_match('/(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)/i', $style, $match) === 1) {
+            $element->setAttribute('style', 'text-align: ' . strtolower($match[1]));
         }
     }
 

@@ -26,8 +26,9 @@ api2, affiché par app3. Les ~50 derniers articles et les pages utiles de WordPr
 
 ## 3. Modèle de données (base KPI, MariaDB)
 
-Création par le script daté `SQL/migrations/2026-10-11_public_site_cms_forms.sql` (convention du dépôt, appliqué par
-`make db_migrate file=…`), tables `kp_cms_*` en
+Création par le script daté `SQL/migrations/2026-10-11_public_site_cms_forms.sql` (historique, appliqué par
+`make db_migrate file=…`) ; les évolutions suivantes sont des migrations Doctrine (`sources/api2/migrations/`, jouées
+au déploiement, ex. `published` sur `kp_cms_menu_item`). Tables `kp_cms_*` en
 InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 
 | Table | Colonnes principales |
@@ -36,7 +37,7 @@ InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 | `kp_cms_article_link` | `article_id`, `kind` (`competition`\|`event`\|`club`), `ref` (`{saison}/{code}`, id d'événement, code club) |
 | `kp_cms_category`, `kp_cms_article_category` | catégories (`slug`, `label_fr`, `label_en`, `position`) ; un article en a **une ou plusieurs** (§ 3.1) |
 | `kp_cms_page` | `id`, `slug` (unique, hors segments réservés § 6), `parent_id`, `title_*`, `body_*`, `status`, `seo_*`, `legacy_wp_id`, horodatages |
-| `kp_cms_menu_item` | `id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind` (`page`\|`article`\|`url`), `target_ref` |
+| `kp_cms_menu_item` | `id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind` (`page`\|`article`\|`url`\|`group`, ce dernier sans `target_ref`), `target_ref`, `published` (0 = entrée et sous-menu masqués) |
 | `kp_cms_media` | `id`, `path` (relatif à `HOST_MEDIA_PATH/content/`), `mime`, `width`, `height`, `size`, `alt_fr`, `alt_en`, `credit`, `album_id`, `uploaded_by`, horodatages |
 | `kp_cms_album` | `id`, `slug`, `title_*`, `cover_media_id` |
 | `kp_cms_home_block` | `id`, `kind` (`featured`\|`latest_news`\|`alert`\|`partners`), `position`, `enabled`, `config` (JSON : ids d'articles, texte d'alerte FR/EN, niveau, dates d'affichage, partenaires) |
@@ -191,7 +192,7 @@ Commande `bin/console app:import-wordpress --articles=50 --pages=<ids> [--dry-ru
 
 - **CMS-01** — Un article `published` dont `published_at` est passé apparaît dans `GET /news` ; brouillon,
   programmé dans le futur ou archivé → absent de la liste et 404 sur `GET /news/{slug}`.
-- **CMS-02** — Le HTML enregistré est assaini (script, `on*=`, `style`, iframe hors YouTube / Vimeo, `javascript:`
+- **CMS-02** — Le HTML enregistré est assaini (script, `on*=`, `style` (seul `text-align: left|center|right|justify` est conservé, sur p, h2–h4, th, td), iframe hors YouTube / Vimeo, `javascript:`
   supprimés) ; un test couvre chaque cas.
 - **CMS-03** — Sans capacité Rédacteur ni profil 1–2, toute écriture `/admin/cms/*` → 403 ; avec, elle est
   journalisée dans `kp_journal`.

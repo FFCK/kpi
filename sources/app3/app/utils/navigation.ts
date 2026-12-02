@@ -57,8 +57,10 @@ export interface LinkContext {
  * the editorial menu (PAGE_CONTENT.md § 3).
  */
 export type ResolvedLink =
-  | { id: string, kind: 'internal', href: string, to: string, label?: string, level?: number }
-  | { id: string, kind: 'legacy' | 'app2' | 'external', href: string, label?: string, level?: number }
+  | { id: string, kind: 'internal', href: string, to: string, label?: string, level?: number, subLinks?: ResolvedLink[] }
+  | { id: string, kind: 'legacy' | 'app2' | 'external', href: string, label?: string, level?: number, subLinks?: ResolvedLink[] }
+  // Editorial entry without destination: a label that only opens its sub-entries.
+  | { id: string, kind: 'label', label: string, level?: number, subLinks?: ResolvedLink[] }
 
 export interface ResolvedGroup {
   id: string
@@ -128,19 +130,26 @@ export const EDITORIAL_MENU_ID = 'editorial'
 const EDITORIAL_MENU_AFTER = 'teams-clubs'
 
 /**
- * Inserts the editorial group in the resolved menu. Its three levels are shown as one list (each entry followed by
- * its sub-entries, with their level); no entry (empty menu, api2 unavailable) → no group (CNT-04).
+ * Inserts the editorial group in the resolved menu. Its three levels are nested: an entry with sub-entries opens them (`subLinks`); no entry (empty menu, api2 unavailable) → no group (CNT-04).
  */
 export function withEditorialMenu(
   items: readonly ResolvedMenuItem[],
   entries: readonly EditorialMenuEntry[],
   localePath: LinkContext['localePath'],
 ): ResolvedMenuItem[] {
-  const flatten = (list: readonly EditorialMenuEntry[], level: number): { entry: EditorialMenuEntry, level: number }[] =>
-    list.flatMap(entry => [{ entry, level }, ...flatten(entry.children, level + 1)])
-  const children = flatten(entries, 1).map(({ entry, level }, index): ResolvedLink => (entry.external
-    ? { id: `${EDITORIAL_MENU_ID}-${index}`, kind: 'external', href: entry.path, label: entry.label, level }
-    : { id: `${EDITORIAL_MENU_ID}-${index}`, kind: 'internal', href: localePath(entry.path), to: entry.path, label: entry.label, level }))
+  let counter = 0
+  const toLink = (entry: EditorialMenuEntry, level: number): ResolvedLink => {
+    const id = `${EDITORIAL_MENU_ID}-${counter++}`
+    const subLinks = entry.children.length > 0 ? entry.children.map(child => toLink(child, level + 1)) : undefined
+    const sub = subLinks ? { subLinks } : {}
+    if (entry.path === '') {
+      return { id, kind: 'label', label: entry.label, level, ...sub }
+    }
+    return entry.external
+      ? { id, kind: 'external', href: entry.path, label: entry.label, level, ...sub }
+      : { id, kind: 'internal', href: localePath(entry.path), to: entry.path, label: entry.label, level, ...sub }
+  }
+  const children = entries.map(entry => toLink(entry, 1))
   if (children.length === 0) {
     return [...items]
   }
@@ -170,4 +179,9 @@ export function stripLocalePrefix(path: string, prefixedLocales: readonly string
     }
   }
   return path
+}
+
+/** A link is « within » when it, or one of its sub-links at any depth, satisfies `isActive`. */
+export function isWithinActive(link: ResolvedLink, isActive: (link: ResolvedLink) => boolean): boolean {
+  return isActive(link) || (link.subLinks ?? []).some(sub => isWithinActive(sub, isActive))
 }

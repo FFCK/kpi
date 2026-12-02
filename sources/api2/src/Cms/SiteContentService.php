@@ -41,7 +41,9 @@ final class SiteContentService
         // Entrées publiées d'un niveau, avec leurs sous-entrées publiées (jusqu'à CmsRules::MENU_MAX_DEPTH niveaux).
         $build = function (int $parent) use (&$build, $byParent, $tree, $now, $language): array {
             return array_values(array_filter(array_map(
-                fn (array $item): ?MenuEntry => $this->menuEntry($item, $build((int) $item['id']), $tree, $now, $language),
+                fn (array $item): ?MenuEntry => (int) ($item['published'] ?? 1) === 1
+                    ? $this->menuEntry($item, $build((int) $item['id']), $tree, $now, $language)
+                    : null,
                 $byParent[$parent] ?? [],
             )));
         };
@@ -163,6 +165,9 @@ final class SiteContentService
      */
     private function menuEntry(array $item, array $children, PageTree $tree, string $now, string $language): ?MenuEntry
     {
+        if ((int) ($item['published'] ?? 1) !== 1) {
+            return null; // masque l'entrée et tout son sous-menu
+        }
         $label = CmsRules::localized($item, 'label', $language);
         $ref = (string) $item['target_ref'];
         $path = match ((string) $item['target_kind']) {

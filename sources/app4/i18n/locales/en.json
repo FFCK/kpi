@@ -3205,11 +3205,20 @@
       "description_help": "300 characters at most, shown below the title in results.",
       "preview": "Search result preview"
     },
+    "revision": {
+      "updated": "Last modified",
+      "updated_by": "{date} by {author}",
+      "published": "Published"
+    },
     "editor": {
       "toolbar": "Formatting",
       "h2": "Section title",
       "h3": "Subtitle",
       "h4": "Small title",
+      "align_left": "Align left",
+      "align_center": "Center",
+      "align_right": "Align right",
+      "align_justify": "Justify",
       "bold": "Bold",
       "italic": "Italic",
       "underline": "Underline",
@@ -3243,6 +3252,7 @@
       "split_cell": "Split cell",
       "header_row": "Header row",
       "image_tools": "Image tools",
+      "image_replace": "Replace image",
       "image_width": "Width",
       "width_original": "Original size",
       "width_px": "{px} px"
@@ -3324,8 +3334,12 @@
       "target": {
         "page": "Page",
         "article": "Article",
-        "url": "Address"
+        "url": "Address",
+        "group": "Sub-menu only"
       },
+      "group_help": "A label with no destination: it opens the entries of the next level (with no entry below, it is not shown).",
+      "published": "Published",
+      "published_help": "Unchecked, the entry and its whole sub-menu are hidden on the site.",
       "article_id": "Article number",
       "destination": "Destination",
       "level": "Level {level}"

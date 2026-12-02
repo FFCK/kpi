@@ -21,7 +21,7 @@ final class Version20261102110000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
-CREATE TABLE kp_user_oauth (
+CREATE TABLE IF NOT EXISTS kp_user_oauth (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_code VARCHAR(8) NOT NULL,
     provider VARCHAR(20) NOT NULL,

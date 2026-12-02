@@ -909,10 +909,9 @@ api2_migrations_diff: ## Génère une migration Doctrine pour API2 (détecte les
 
 api2_migrations_migrate: ## Exécute les migrations Doctrine pour API2
 	@echo "Exécution des migrations Doctrine pour API2 (container: $(API2_CONTAINER_NAME))..."
-	@# --allow-no-migration : api2 n'a AUCUNE migration enregistrée (migrations/ est
-	@# vide, le schéma vient de la base legacy partagée). Sans cette option, Doctrine
-	@# sort en ERREUR ("The version latest couldn't be reached"), ce qui ferait
-	@# échouer — et rollback — chaque déploiement automatisé (Phase 5).
+	@# Les nouvelles évolutions de schéma sont des migrations Doctrine (sources/api2/migrations/), jouées ici à chaque
+	@# déploiement. --allow-no-migration garde la commande sans erreur si le dossier est un jour vidé (sans cette
+	@# option Doctrine sort en ERREUR "The version latest couldn't be reached" et ferait rollback le déploiement).
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 	@echo "Migrations exécutées pour API2"
 
@@ -986,7 +985,7 @@ api2_test_unit: ## Lance la suite PHPUnit `unit` d'API2 (logique pure, sans base
 	@$(DOCKER_EXEC_API2_NON_INTERACTIVE) composer test-unit \
 		&& echo "✅ Suite unit passée"
 
-db_migrate: ## Applique un script SQL/migrations/*.sql à la base de l'environnement (make db_migrate file=SQL/migrations/<fichier>.sql)
+db_migrate: ## [HISTORIQUE] Applique un script SQL/migrations/*.sql (dossier gelé : le nouveau schéma passe par une migration Doctrine, make api2_migrations_migrate)
 	@[ -n "$(file)" ] && [ -f "$(file)" ] || { echo "⛔ Usage : make db_migrate file=SQL/migrations/<fichier>.sql"; exit 1; }
 	@[ -n "$(DB_ROOT_PASSWORD)" ] && [ -n "$(DB_NAME)" ] || { \
 		echo "⛔ DB_ROOT_PASSWORD ou DB_NAME non défini. Vérifie docker/.env."; exit 1; }
@@ -1006,6 +1005,12 @@ api2_test_fixtures: ## (Re)charge les fixtures SQL dans la base de test dédiée
 	@for f in SQL/migrations/*_public_site_*.sql SQL/migrations/*_club_ranking*.sql; do \
 		docker exec -i $(DB_CONTAINER_NAME) mariadb -uroot -p'$(DB_ROOT_PASSWORD)' $(API2_TEST_DB_NAME) < "$$f" || exit 1; \
 	done
+	@echo "Migrations Doctrine d'api2..."
+	@docker exec \
+		-e APP_ENV=test \
+		-e DATABASE_URL='mysql://root:$(DB_ROOT_PASSWORD)@$(DB_CONTAINER_NAME):3306/$(API2_TEST_DB_BASE)?serverVersion=11.5.2-MariaDB&charset=utf8mb4' \
+		$(API2_CONTAINER_NAME) php bin/console doctrine:migrations:migrate --no-interaction \
+		|| { echo "⛔ Migrations Doctrine en échec sur $(API2_TEST_DB_NAME)."; exit 1; }
 	@docker exec -i $(DB_CONTAINER_NAME) mariadb -uroot -p'$(DB_ROOT_PASSWORD)' $(API2_TEST_DB_NAME) < SQL/fixtures/data.sql
 	@echo "✅ Fixtures chargées dans $(API2_TEST_DB_NAME)"
 

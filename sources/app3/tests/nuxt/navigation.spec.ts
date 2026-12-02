@@ -15,6 +15,39 @@ const group = {
   children: [{ id: 'history', kind: 'legacy' as const, href: 'https://kpi.localhost/kphistorique.php?lang=fr' }],
 }
 
+const editorialGroup = {
+  id: 'editorial',
+  children: [
+    { id: 'editorial-0', kind: 'label' as const, label: 'Ressources', level: 1, subLinks: [
+      { id: 'editorial-1', kind: 'internal' as const, href: '/regles', to: '/regles', label: 'Règles', level: 2 },
+    ] },
+    { id: 'editorial-2', kind: 'internal' as const, href: '/a-propos', to: '/a-propos', label: 'À propos', level: 1 },
+  ],
+}
+
+describe('NavGroup editorial sub-menus', () => {
+  it('CNT-04: a label entry opens its sub-entries in place, and is not a link', async () => {
+    const wrapper = await mountSuspended(NavGroup, { props: { group: editorialGroup, isActive: () => false } })
+    await wrapper.find('button').trigger('click')
+    const toggle = wrapper.find('[data-testid="nav-sub-toggle"]')
+    expect(toggle.text()).toContain('Ressources')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('#nav-sub-editorial-0').attributes('style')).toContain('display: none')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('#nav-sub-editorial-0').attributes('style') ?? '').not.toContain('display: none')
+    expect(wrapper.find('#nav-sub-editorial-0 a').attributes('href')).toBe('/regles')
+    expect(wrapper.findAll('a').some(link => link.text() === 'Ressources')).toBe(false)
+  })
+
+  it('CNT-04: the sub-menu holding the current page starts open', async () => {
+    const wrapper = await mountSuspended(NavGroup, { props: { group: editorialGroup, isActive: link => link.id === 'editorial-1' } })
+    await wrapper.find('button').trigger('click')
+    expect(wrapper.find('[data-testid="nav-sub-toggle"]').attributes('aria-expanded')).toBe('true')
+  })
+})
+
 describe('NavGroup', () => {
   it('NAV-07: the button toggles aria-expanded and shows the entries; Escape closes it', async () => {
     const wrapper = await mountSuspended(NavGroup, { props: { group, isActive: () => false } })

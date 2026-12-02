@@ -17,7 +17,7 @@ final class SiteRepository
         return $this->connection->fetchAllAssociative('SELECT * FROM kp_cms_menu_item ORDER BY parent_id IS NOT NULL, position, id');
     }
 
-    /** @param list<array{label_fr: string, label_en: string, target_kind: string, target_ref: string, children: list<array<string, mixed>>}> $items */
+    /** @param list<array{label_fr: string, label_en: string, target_kind: string, target_ref: string, published: bool, children: list<array<string, mixed>>}> $items */
     public function replaceMenu(array $items): void
     {
         $this->connection->executeStatement('DELETE FROM kp_cms_menu_item');
@@ -93,6 +93,7 @@ final class SiteRepository
             'label_en' => $item['label_en'],
             'target_kind' => $item['target_kind'],
             'target_ref' => $item['target_ref'],
+            'published' => ($item['published'] ?? true) ? 1 : 0,
         ]);
 
         return (int) $this->connection->lastInsertId();

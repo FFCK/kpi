@@ -97,6 +97,7 @@ onMounted(async () => {
         <UButton :loading="saving" @click="save">{{ t('common.save') }}</UButton>
       </div>
     </div>
+    <CmsRevisionInfo v-if="form.id" :updated-at="form.updated_at" :updated-by="form.updated_by_name" />
     <UAlert v-if="errors.fields === 'email_required'" color="error" variant="subtle" :title="t('cms.errors.email_required')" />
 
     <section class="grid gap-4 rounded-lg bg-white dark:bg-header-900 p-4 shadow md:grid-cols-2">

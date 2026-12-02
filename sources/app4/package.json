@@ -1,6 +1,6 @@
 {
   "name": "kpi-admin",
-  "version": "1.45.2",
+  "version": "1.45.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@tiptap/extension-table": "^3.31.3",
+    "@tiptap/extension-text-align": "^3.35.1",
     "@tiptap/extension-youtube": "^3.31.3",
     "driver.js": "^1.6.0",
     "easytimer.js": "^4.6.0",

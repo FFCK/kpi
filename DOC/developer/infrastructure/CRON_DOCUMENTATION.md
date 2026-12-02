@@ -227,7 +227,8 @@ de la compétition (Désignations), ouvre un brouillon de rapport de jury d'appe
 
 ### Configuration CRON
 
-À ajouter dans le dépôt **vps-manager**, sur le modèle des médailles (préprod décalée de 5 minutes) :
+Installé par le dépôt **vps-manager** : `make install-cron-card-suspensions-sync-prod` (h:00, h:10…) et
+`make install-cron-card-suspensions-sync-preprod` (h:05, h:15…, décalé comme les médailles) :
 
 ```cron
 # Cumuls de cartons - toutes les 10 minutes (prod ; préprod : 5-59/10 et kpi_preprod_api2)

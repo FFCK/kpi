@@ -143,15 +143,27 @@ describe('withEditorialMenu', () => {
     { label: 'FFCK', path: 'https://www.ffck.org', external: true, children: [] },
   ]
 
-  it('CNT-04: inserts « Le kayak-polo » between teams-clubs and live, each entry followed by its sub-entries (3 levels)', () => {
+  it('CNT-04: inserts « Le kayak-polo » between teams-clubs and live, sub-entries nested under their entry (3 levels)', () => {
     const menu = withEditorialMenu(resolved, entries, context('en').localePath)
     expect(menu.map(item => item.id)).toEqual(['home', 'news', 'calendar', 'events', 'competitions', 'teams-clubs', EDITORIAL_MENU_ID, 'live'])
     const group = menu.find(item => item.id === EDITORIAL_MENU_ID)
     expect(group && isMenuGroup(group) ? group.children : []).toEqual([
-      { id: 'editorial-0', kind: 'internal', href: '/en/le-kayak-polo', to: '/le-kayak-polo', label: 'The sport', level: 1 },
-      { id: 'editorial-1', kind: 'internal', href: '/en/le-kayak-polo/arbitrage', to: '/le-kayak-polo/arbitrage', label: 'Refereeing', level: 2 },
-      { id: 'editorial-2', kind: 'internal', href: '/en/le-kayak-polo/arbitrage/regles', to: '/le-kayak-polo/arbitrage/regles', label: 'Rules', level: 3 },
+      { id: 'editorial-0', kind: 'internal', href: '/en/le-kayak-polo', to: '/le-kayak-polo', label: 'The sport', level: 1, subLinks: [
+        { id: 'editorial-1', kind: 'internal', href: '/en/le-kayak-polo/arbitrage', to: '/le-kayak-polo/arbitrage', label: 'Refereeing', level: 2, subLinks: [
+          { id: 'editorial-2', kind: 'internal', href: '/en/le-kayak-polo/arbitrage/regles', to: '/le-kayak-polo/arbitrage/regles', label: 'Rules', level: 3 },
+        ] },
+      ] },
       { id: 'editorial-3', kind: 'external', href: 'https://www.ffck.org', label: 'FFCK', level: 1 },
+    ])
+  })
+
+  it('CNT-04: an entry without destination is a label that opens its sub-entries', () => {
+    const menu = withEditorialMenu(resolved, [{ label: 'Resources', path: '', external: false, children: [{ label: 'Rules', path: '/regles', external: false, children: [] }] }], context('en').localePath)
+    const group = menu.find(item => item.id === EDITORIAL_MENU_ID)
+    expect(group && isMenuGroup(group) ? group.children : []).toEqual([
+      { id: 'editorial-0', kind: 'label', label: 'Resources', level: 1, subLinks: [
+        { id: 'editorial-1', kind: 'internal', href: '/en/regles', to: '/regles', label: 'Rules', level: 2 },
+      ] },
     ])
   })
 

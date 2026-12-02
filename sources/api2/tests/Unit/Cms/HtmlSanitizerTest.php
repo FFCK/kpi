@@ -17,6 +17,9 @@ final class HtmlSanitizerTest extends TestCase
         yield 'style element removed' => ['<style>p{}</style><p>a</p>', '<p>a</p>'];
         yield 'event handlers removed' => ['<p onclick="x()" onmouseover="y()">a</p>', '<p>a</p>'];
         yield 'style and class attributes removed' => ['<p style="color:red" class="big" id="x">a</p>', '<p>a</p>'];
+        yield 'text alignment kept on paragraphs, headings and cells' => ['<p style="text-align: center">a</p><h2 style="text-align:RIGHT;">b</h2><table><tbody><tr><td style="text-align: justify"><p>c</p></td></tr></tbody></table>', '<p style="text-align: center">a</p><h2 style="text-align: right">b</h2><table><tbody><tr><td style="text-align: justify"><p>c</p></td></tr></tbody></table>'];
+        yield 'only text-align survives in style' => ['<p style="color:red; text-align: left; background:url(x)">a</p>', '<p style="text-align: left">a</p>'];
+        yield 'unknown alignment or other element style removed' => ['<p style="text-align: start">a</p><strong style="text-align: center">b</strong>', '<p>a</p><strong>b</strong>'];
         yield 'javascript link neutralised' => ['<a href="javascript:alert(1)">a</a>', '<a>a</a>'];
         yield 'obfuscated javascript link neutralised' => ["<a href=\"java\tscript:alert(1)\">a</a>", '<a>a</a>'];
         yield 'protocol-relative link refused' => ['<a href="//evil.example">a</a>', '<a>a</a>'];

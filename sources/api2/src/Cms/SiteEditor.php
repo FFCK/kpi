@@ -5,7 +5,8 @@ namespace App\Cms;
 /** Menu « Le kayak-polo », blocs d'accueil et redirections, réservés aux profils 1–2 (PAGE_CMS.md § 5). */
 final class SiteEditor
 {
-    private const MENU_TARGETS = ['page', 'article', 'url'];
+    private const GROUP_TARGET = 'group';
+    private const MENU_TARGETS = ['page', 'article', 'url', 'group'];
     private const HOME_KINDS = ['alert', 'featured', 'latest_news', 'partners'];
     private const ALERT_LEVELS = ['info', 'important'];
     private const MAX_FEATURED = 3;
@@ -153,16 +154,18 @@ final class SiteEditor
             'label_en' => $row['label_en'],
             'target_kind' => $row['target_kind'],
             'target_ref' => $row['target_ref'],
+            'published' => (int) ($row['published'] ?? 1) === 1,
         ];
     }
 
-    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string} */
+    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string, published: bool} */
     private function menuEntry(mixed $item, string $field, ValidationErrors $errors): array
     {
         $item = is_array($item) ? $item : [];
         $label = $errors->maxLength("$field.label_fr", (string) ($item['label_fr'] ?? ''), 150);
         $kind = (string) ($item['target_kind'] ?? '');
-        $ref = trim((string) ($item['target_ref'] ?? ''));
+        // « group » : simple libellé qui déroule son sous-menu, sans destination.
+        $ref = $kind === self::GROUP_TARGET ? '' : trim((string) ($item['target_ref'] ?? ''));
         if ($label === '') {
             $errors->add("$field.label_fr", 'required');
         }
@@ -170,6 +173,7 @@ final class SiteEditor
             'page' => ctype_digit($ref) && $this->pages->find((int) $ref) !== null,
             'article' => ctype_digit($ref) && $this->articles->find((int) $ref) !== null,
             'url' => self::isHttpUrl($ref) || self::isPath($ref),
+            self::GROUP_TARGET => true,
             default => false,
         };
         if (!in_array($kind, self::MENU_TARGETS, true) || !$validTarget) {
@@ -181,6 +185,7 @@ final class SiteEditor
             'label_en' => $errors->maxLength("$field.label_en", (string) ($item['label_en'] ?? ''), 150),
             'target_kind' => $kind,
             'target_ref' => $ref,
+            'published' => (bool) ($item['published'] ?? true),
         ];
     }
 

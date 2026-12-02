@@ -452,7 +452,20 @@ jobs:
           # Tables du site public (phase 4) et du classement national des clubs : migrations datées, rejouables,
           # entre le schéma et les données.
           for f in SQL/migrations/*_public_site_*.sql SQL/migrations/*_club_ranking*.sql; do mysql -h 127.0.0.1 -P 3306 -uroot -pfixtures kpi_fixtures_test < "$f"; done
-          mysql -h 127.0.0.1 -P 3306 -uroot -pfixtures kpi_fixtures_test < SQL/fixtures/data.sql
+
+      # Migrations Doctrine d'api2 (sources/api2/migrations/) : c'est ce qui se joue au déploiement, donc c'est ce que
+      # les tests voient. Entre le schéma + les migrations SQL historiques et les données, pour que data.sql
+      # puisse remplir les colonnes qu'elles ajoutent.
+      - name: Migrations Doctrine sur la base de fixtures
+        working-directory: sources/api2
+        env:
+          APP_ENV: test
+          # `kpi_fixtures` SANS `_test` : Doctrine ajoute le suffixe (voir plus bas).
+          DATABASE_URL: 'mysql://root:fixtures@127.0.0.1:3306/kpi_fixtures?serverVersion=11.5.2-MariaDB&charset=utf8mb4'
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Charger les données de fixtures
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -pfixtures kpi_fixtures_test < SQL/fixtures/data.sql
 
       # Les deux suites (unit + integration) avec couverture : le rapport unique donne la couverture réelle de src/.
       - name: Tests d'intégration (endpoints publics sur fixtures) + couverture
