@@ -15,7 +15,7 @@
 | **1a-bis** | Renouvellement forcé des mots de passe en début de saison 2027, inventaire, retrait définitif du MD5 ([#400](https://github.com/laurentgarrigue/kpi/issues/400)) | Ponctuelle (un renouvellement par compte) | 🚧 Implémentée, campagne et retrait à dater |
 | **1b** | JWT en cookie `HttpOnly` + refresh token glissant (rotation + détection de rejeu), `/auth/logout`, notification email sur nouvel appareil + lien de révocation | Nulle (invisible) | ✅ Implémentée (02/11/2026) — transition hybride : app4 continue d'utiliser le JWT en body **ET** reçoit les cookies, migration pure cookie en v+1 |
 | **1b-bis** | **Gestion utilisateur de ses appareils et sessions** : lister ses appareils, en révoquer un sans dépendre de l'email d'alerte, « déconnecter toutes les autres sessions », page `/profile/security` qui concentre déliement Google et (à venir) TOTP | Positive (autonomie) | 🚧 En cours (02/11/2026) |
-| **1b-ter** | **Continuité de session** : jamais déconnecté pendant une gestion sportive ou un match (renouvellement fiable, rotation tolérante, zéro saisie perdue en Scoring) — § 3ter | Positive | 🚧 Lot A fusionné (#402, 16/11/2026, recette à faire) ; lot B implémenté (18/11/2026, à fusionner) ; lot C réduit à AUTH-SC-21 |
+| **1b-ter** | **Continuité de session** : jamais déconnecté pendant une gestion sportive ou un match (renouvellement fiable, rotation tolérante, zéro saisie perdue en Scoring) — § 3ter | Positive | 🚧 Lot A fusionné (#402, 16/11/2026, recette à faire) ; lot B implémenté (18/11/2026, à fusionner) ; lot C (AUTH-SC-21) reporté à la phase Offline du Scoring ; lot D vérifié |
 | **2** | OAuth Google en **option** sur la page `/login` (bouton « Continuer avec Google »), lien/déliement depuis `/profile/security` | **Négative** (facilite) | ✅ Implémentée (02/11/2026) |
 | **3** | TOTP (Google Authenticator / Authy / 1Password) **obligatoire** pour les profils `≤ 3`, **optionnel** pour les autres ; appareil de confiance 30 jours ; 10 codes de récupération | Faible, ciblée | 📋 Spécifiée, non implémentée |
 
@@ -380,13 +380,13 @@ coupe **toutes** les sessions du compte, y compris les autres terrains d'un comp
 | ID | Critère | Statut |
 |---|---|---|
 | AUTH-SC-20 | ~~Au chargement d'un match, renouveler la session s'il lui reste moins de 2 h~~ | **Retiré** : avec `JWT_TTL=86400`, le lot A garde toujours plus de 4 h 48 de validité ; et le chargement du match appelle api2, donc un problème de session est déjà traité (renouvellement + rejeu) avant le coup d'envoi |
-| AUTH-SC-21 | Un `401` définitif sur la console n'en sort pas : une fenêtre de reconnexion s'affiche par-dessus, la console reste en place, le fait de jeu en cours est renvoyé après reconnexion | À faire, priorité basse : depuis #404, chrono, chronomètre de tir et pénalités sont restaurés depuis le serveur au rechargement ; seul le fait de jeu en cours est perdu |
+| AUTH-SC-21 | Un `401` définitif sur la console n'en sort pas : une fenêtre de reconnexion s'affiche par-dessus, la console reste en place, le fait de jeu en cours est renvoyé après reconnexion | **Reporté** à la « Phase 4 — Offline » de [PAGE_SCORING.md](../../specs/PAGE_SCORING.md) § 8 (décision du propriétaire du 01/12/2026 : non pour l'instant). Depuis #404, chrono, chronomètre de tir et pénalités sont restaurés depuis le serveur au rechargement ; seul le fait de jeu en cours est perdu |
 | AUTH-SC-22 | ~~File locale des faits de jeu refusés pour une raison d'authentification~~ | **Rattaché** à la « Phase 4 — Offline » de [PAGE_SCORING.md](../../specs/PAGE_SCORING.md) § 8 : même mécanisme (file d'écritures rejouée par `uid`), qui couvre aussi les coupures réseau, bien plus fréquentes |
 | AUTH-SC-23 | ~~Indicateur de session dans l'en-tête de la console~~ | **Retiré** : le bandeau « Connexion perdue » existe déjà |
 
-### 3ter.6 Lot D — exploitation
+### 3ter.6 Lot D — exploitation (✅ vérifié)
 
-- Jamais de régénération des clés JWT (`make api2_jwt_generate_keys`, `JWT_PASSPHRASE`) pendant une compétition : tous les JWT en cours deviendraient invalides (à ajouter au [DEPLOYMENT_RUNBOOK](../infrastructure/DEPLOYMENT_RUNBOOK.md)).
+- Jamais de régénération des clés JWT (`make api2_jwt_generate_keys`, `JWT_PASSPHRASE`) pendant une compétition : tous les JWT en cours deviendraient invalides (règle ajoutée au [DEPLOYMENT_RUNBOOK § 1.5](../infrastructure/DEPLOYMENT_RUNBOOK.md#15-règle-dexploitation--clés-jwt)).
 - `JWT_TTL` vient de `sources/api2/.env` (Dotenv), pas de l'environnement du conteneur : `docker exec <app>_api2 printenv JWT_TTL` ne l'affiche pas. Le vérifier avec `docker exec <app>_api2 php bin/console debug:dotenv JWT_TTL`.
   Relevé le 13/11/2026 : **86400 (24 h) en dev, préprod et prod**. Avec 24 h, le renouvellement préventif du lot A part à 19 h 12 de session (20 % restants) ; les déconnexions constatées ne viennent pas d'un TTL court, mais plus probablement des causes 1, 2 et 6 (jeton expiré au bout de 24 h, aucun renouvellement pour les profils ≥ 7, rechargement après expiration) ; en dev, un rechargement de la base depuis un dump de prod ou une régénération des clés JWT donne le même symptôme.
 
@@ -569,7 +569,7 @@ Quand une phase est livrée en production, cocher ici et déplacer les élément
 - [ ] Phase 1a-bis — renouvellement de saison 2027 et retrait du MD5 (code livré ; campagne et retrait à dater)
 - [x] Phase 1b — cookies HttpOnly, refresh, email nouvel appareil (livrée 02/11/2026, hybride cookie+body)
 - [x] Phase 1b-bis — gestion appareils + `/profile/security` (02/11/2026)
-- [ ] Phase 1b-ter — continuité de session (§ 3ter) : lot A ✅ fusionné (#402, recette à faire), lot B 🚧 implémenté (à fusionner), lot C (AUTH-SC-21 seul) ☐, lot D ☐
+- [ ] Phase 1b-ter — continuité de session (§ 3ter) : lot A ✅ fusionné (#402, recette à faire), lot B 🚧 implémenté (à fusionner), lot C (AUTH-SC-21) ⏸ reporté à la phase Offline du Scoring ([PAGE_SCORING.md](../../specs/PAGE_SCORING.md) § 8), lot D ✅ vérifié
 - [x] Phase 2 — OAuth Google en option (livrée 02/11/2026)
 - [x] Phase 2-bis — Lier Google depuis le profil (AUTH-OA-07/08/09/10, 03/11/2026)
 - [ ] Phase 3 — TOTP pour profils ≤ 3

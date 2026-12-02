@@ -223,6 +223,13 @@ Trois commandes, déroulé complet dans la
 `app:auth:password-audit` (lecture seule), `app:auth:require-password-renewal --renewed-since=AAAA-MM-JJ`
 (campagne) et `app:auth:purge-md5-hashes` (après `AUTH_LEGACY_MD5_FALLBACK=0` + `make api2_restart`, dump avant).
 
+### 1.5 Règle d'exploitation : clés JWT
+
+**Ne jamais lancer `make api2_jwt_generate_keys` pendant une compétition** : tous les JWT en cours
+deviendraient invalides et chaque utilisateur connecté (Scoring compris) serait déconnecté. Il en va de même
+d'un changement de `JWT_PASSPHRASE`. Voir
+[AUTH_HARDENING § 3ter.6](../in-progress/AUTH_HARDENING.md#3ter6-lot-d--exploitation).
+
 ---
 
 ## 2. Constater : où regarder
