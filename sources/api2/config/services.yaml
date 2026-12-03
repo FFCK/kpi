@@ -68,16 +68,12 @@ services:
         arguments:
             $liveDocumentRoot: '%live_document_root%'
 
+    # AUTH_HARDENING § 3 : lien « révoquer cet appareil » de l'email → pointe sur app4,
+    # qui enchaîne vers l'endpoint api2 /auth/device/revoke/{token}.
     App\Service\NotificationService:
         arguments:
             $mailFrom: '%env(MAILER_FROM)%'
             $mailAdminTo: '%env(MAILER_ADMIN_TO)%'
-            $app4Url: '%env(APP4_URL)%'
-
-    # AUTH_HARDENING § 3 : lien « révoquer cet appareil » dans l'email → pointe sur app4,
-    # qui enchaîne vers l'endpoint api2 /auth/device/revoke/{token}.
-    App\Security\KnownDeviceService:
-        arguments:
             $app4Url: '%env(APP4_URL)%'
 
     # AUTH_HARDENING § 4 : OAuth Google. isConfigured() renvoie false si les 3 variables sont vides,

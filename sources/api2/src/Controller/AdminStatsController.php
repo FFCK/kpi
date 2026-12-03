@@ -355,9 +355,6 @@ class AdminStatsController extends AbstractController
     {
         $codeSaison = $request->query->get('season');
         $compets = $request->query->all('competitions');
-        if (is_string($compets)) {
-            $compets = $compets !== '' ? array_map('trim', explode(',', $compets)) : [];
-        }
         $statType = $request->query->get('type', 'Buteurs');
         $limit = min(5000, max(1, (int) $request->query->get('limit', 30)));
 

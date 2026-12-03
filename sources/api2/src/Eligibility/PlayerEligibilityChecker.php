@@ -36,7 +36,7 @@ class PlayerEligibilityChecker
         if ($level === null) {
             return null;
         }
-        $rules = Rules::RULES[$level];
+        $rules = Rules::forLevel($level);
 
         return [
             'level' => $level,
@@ -62,7 +62,7 @@ class PlayerEligibilityChecker
      */
     public function evaluate(array $row, string $level, string $season, string $competitionCode, ?string $categ): array
     {
-        $rules = Rules::RULES[$level];
+        $rules = Rules::forLevel($level);
         $errors = [];
 
         if ($rules['licenceSeason'] && (string) ($row['Origine'] ?? '') < $season) {

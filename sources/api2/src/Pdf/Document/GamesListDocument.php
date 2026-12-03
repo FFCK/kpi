@@ -123,7 +123,7 @@ final class GamesListDocument implements PdfDocumentProvider
             'date' => $date === false ? '' : $date->format('d/m'),
             'time' => substr((string) $game['Heure_match'], 0, 5),
             'competition' => GamesScope::competitionLabel($game),
-            'phase' => implode("\n", array_filter([(string) $game['Phase'], MatchLabelParser::gameLabel((string) $game['Libelle'])], 'strlen')),
+            'phase' => implode("\n", array_filter([(string) $game['Phase'], MatchLabelParser::gameLabel((string) $game['Libelle'])], self::isFilled(...))),
             'pitch' => (string) $game['Terrain'],
             'home' => $game['LibelleA'] ?? ($placeholders[0] ?? ''),
             'score' => RankingTable::score($game, false),
@@ -132,9 +132,15 @@ final class GamesListDocument implements PdfDocumentProvider
             'referees' => implode("\n", array_filter([
                 $referee($game['Arbitre_principal']) ?: ($placeholders[2] ?? ''),
                 $referee($game['Arbitre_secondaire']) ?: ($placeholders[3] ?? ''),
-            ], 'strlen')),
+            ], self::isFilled(...))),
             '_cells' => $result['_cells'],
         ];
+    }
+
+    /** Keeps the non-empty lines of a multi-line cell. */
+    private static function isFilled(string $line): bool
+    {
+        return $line !== '';
     }
 
     private static function scopeName(PdfRequest $request): string

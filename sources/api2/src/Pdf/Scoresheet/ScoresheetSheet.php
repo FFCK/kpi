@@ -65,7 +65,7 @@ final class ScoresheetSheet
             if ($matric < PresencePlayer::PROVISIONAL_LICENCE_FROM && $origin !== '' && $origin < $season) {
                 $licence .= ' (' . $origin . ')';
             }
-            $category = $ageCategories->categoryFor($player['Naissance'], $season)?->code ?? '';
+            $category = $ageCategories->categoryFor($player['Naissance'], $season)->code ?? '';
             $lines[] = [
                 'number' => $number,
                 'last_name' => $name,
@@ -132,9 +132,9 @@ final class ScoresheetSheet
      * Lines of each page: EVENT_LINES on the sheet, then CONTINUATION_EVENT_LINES per continuation page, the last page
      * padded with empty lines to be filled in by hand.
      *
-     * @param list<array<string, string>> $lines
+     * @param list<array<string, string|bool>> $lines event cells, plus the `period_start` flag
      *
-     * @return list<list<array<string, string>>>
+     * @return list<list<array<string, string|bool>>>
      */
     public static function eventPages(array $lines): array
     {

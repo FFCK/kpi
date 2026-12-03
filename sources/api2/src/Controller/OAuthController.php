@@ -10,7 +10,6 @@ use App\Security\LoginRateLimiter;
 use App\Security\PasswordRenewalService;
 use App\Security\RefreshTokenService;
 use App\Security\UserProvider;
-use App\Service\NotificationService;
 use Doctrine\DBAL\Connection;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use OpenApi\Attributes as OA;
@@ -52,7 +51,6 @@ class OAuthController extends AbstractController
         private readonly KnownDeviceService $knownDeviceService,
         private readonly LoginAttemptLogger $loginLogger,
         private readonly LoginRateLimiter $loginRateLimiter,
-        private readonly NotificationService $notificationService,
         private readonly PasswordRenewalService $passwordRenewals,
         private readonly string $app4Url,
     ) {

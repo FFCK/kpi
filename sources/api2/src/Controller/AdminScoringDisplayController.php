@@ -37,7 +37,6 @@ class AdminScoringDisplayController extends AbstractController
 
     public function __construct(
         EntityManagerInterface $entityManager,
-        private readonly ScoringProgramService $program,
     ) {
         $this->connection = $entityManager->getConnection();
     }

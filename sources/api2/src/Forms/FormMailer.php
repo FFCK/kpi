@@ -135,7 +135,10 @@ final class FormMailer
         ]);
     }
 
-    /** @param array<string, mixed> $form */
+    /**
+     * @param array<string, mixed> $form
+     * @param-out string $error delivery error message, '' when sent
+     */
     private function deliver(array $form, string $to, string $subject, string $body, bool $replyToOrganisers, ?string &$error): string
     {
         $error = '';

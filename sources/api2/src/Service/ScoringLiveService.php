@@ -78,7 +78,7 @@ class ScoringLiveService
                 $matchId,
                 (int) ($kp['ScoreDetailA'] ?? 0),
                 (int) ($kp['ScoreDetailB'] ?? 0),
-                ($kp['Periode'] ?? '') !== '' && $kp['Periode'] !== null ? $kp['Periode'] : 'M1',
+                ($kp['Periode'] ?? '') !== '' ? $kp['Periode'] : 'M1',
                 in_array($kp['Statut'] ?? 'ATT', ['ATT', 'ON', 'END'], true) ? $kp['Statut'] : 'ATT',
                 $kp['Heure_fin'] ?? null,
             ]

@@ -87,7 +87,7 @@ final class PlayerEligibilityRulesDescriber implements RuleCatalogDescriber
 
     private function value(string $criterion, string $level, string $season): string
     {
-        $rule = PlayerEligibilityRules::RULES[$level];
+        $rule = PlayerEligibilityRules::forLevel($level);
         $blocking = $rule['enforcement'] === PlayerEligibilityRules::ENFORCEMENT_BLOCK;
 
         return match ($criterion) {

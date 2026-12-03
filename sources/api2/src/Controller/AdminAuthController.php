@@ -85,7 +85,7 @@ class AdminAuthController extends AbstractController
         // le UserProvider à vitesse réseau. L'IP est lue via trustedProxies (framework.yaml).
         $limit = $this->loginRateLimiter->consume($request, $username);
         if (!$limit->isAccepted()) {
-            $this->loginLogger->logFailure($username === '' ? null : $username, LoginAttemptLogger::REASON_RATE_LIMITED, $request);
+            $this->loginLogger->logFailure($username, LoginAttemptLogger::REASON_RATE_LIMITED, $request);
             $retryAfter = max(1, $limit->getRetryAfter()->getTimestamp() - time());
             return $this->json(['message' => 'Too many attempts, please retry later'], Response::HTTP_TOO_MANY_REQUESTS, [
                 'Retry-After' => (string) $retryAfter,

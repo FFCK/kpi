@@ -67,7 +67,7 @@ class LegacyPdfLinks
     /**
      * Signed path and query of the legacy page, or null when the user may not get it.
      *
-     * @param array<string, mixed> $parameters query the page expects
+     * @param array<mixed> $parameters query the page expects (untrusted: names and values are checked here)
      *
      * @return array{path: string, query: array<string, string>}|null
      *

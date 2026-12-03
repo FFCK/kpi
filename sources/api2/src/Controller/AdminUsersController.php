@@ -343,7 +343,7 @@ class AdminUsersController extends AbstractController
         }
 
         // Create the backing non-federal licence row when requested
-        if ($createLicence && $newLicenceMatric !== null) {
+        if ($newLicenceMatric !== null) {
             $this->connection->insert('kp_licence', [
                 'Matric' => $newLicenceMatric,
                 'Origine' => '',
@@ -500,11 +500,9 @@ class AdminUsersController extends AbstractController
             $params[] = trim($data['identite'] ?? $existing['Identite']);
         }
 
-        // Only profile <= 2 can modify events filter
-        if ($adminNiveau <= 2) {
-            $setClauses[] = 'Id_Evenement = ?';
-            $params[] = $data['idEvenement'] ?? '';
-        }
+        // Events filter: profile <= 2 only, already guaranteed by the access check above
+        $setClauses[] = 'Id_Evenement = ?';
+        $params[] = $data['idEvenement'] ?? '';
 
         // Only super admin (niveau 1) can force a password
         $forcedPassword = trim($data['forcedPassword'] ?? '');

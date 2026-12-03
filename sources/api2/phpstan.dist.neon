@@ -1,12 +1,12 @@
 # PHPStan — analyse statique api2 (Phase 2 du plan CI/CD).
 #
-# Le code passe sans dette jusqu'au level 3 (après correction des 4 bugs du
-# premier passage). On remonte le niveau progressivement (viser 5) : chaque
-# palier = un commit qui incrémente `level` et vide le baseline correspondant.
+# Le code passe sans dette au level indiqué plus bas. On le monte palier par palier
+# (ticket .scratch/test-coverage/issues/04) : un commit par palier, qui incrémente
+# `level` et corrige les findings, sans baseline résiduel.
 #
 # Lancement local (mémoire : le défaut 128M ne suffit pas, d'où --memory-limit) :
 #   docker exec kpi_api2 sh -lc 'cd /app && composer phpstan'
-# Geler la dette avant de monter d'un niveau :
+# Geler la dette avant de monter d'un niveau (le temps de la vider) :
 #   docker exec kpi_api2 sh -lc 'cd /app && composer phpstan-baseline'
 includes:
     # Extensions : compréhension des services Symfony (autowiring, container) et
@@ -16,12 +16,13 @@ includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
 parameters:
-    # Level 3 passe sans dette (0 erreur) une fois corrigés les 4 bugs révélés au
-    # premier passage (méthodes/variables inexistantes — voir le commit associé).
-    # Le plan visait « démarrer au niveau 1 » ; le code était en fait sain jusqu'à
-    # 3. Prochain palier : level 4 (~14 findings au moment de l'ajout) — à traiter
-    # en gelant un baseline (`composer phpstan-baseline`) puis en le vidant.
-    level: 3
+    # Historique : level 3 atteint au premier passage (4 bugs corrigés) ; level 4
+    # (35 findings : code mort, conditions toujours vraies, un barème de points
+    # par défaut erroné en confrontation directe — voir App\Competition\PointsScale) ;
+    # level 5 (5 findings : callbacks `'strlen'` d'array_filter qui renvoient un int,
+    # types de paramètres trop étroits). Level 6 (~240 findings, surtout des types de
+    # tableaux manquants) n'est pas visé par le ticket 04.
+    level: 5
 
     paths:
         - src

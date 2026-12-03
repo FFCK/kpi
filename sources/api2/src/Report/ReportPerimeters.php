@@ -95,7 +95,7 @@ final class ReportPerimeters
                 'competitions' => [$row['Code_competition']],
                 'start' => $row['Date_match'],
                 'end' => $row['Date_match'],
-                'places' => array_values(array_filter([$row['Lieu']])),
+                'places' => array_filter([$row['Lieu']]),
                 'match' => [
                     'number' => $row['Numero_ordre'],
                     'time' => $row['Heure_match'],

@@ -81,7 +81,7 @@ final class SeasonData
 
     public function isEligibleClub(string $code): bool
     {
-        return ($this->clubs[$code] ?? null)?->eligible ?? false;
+        return $this->clubs[$code]->eligible ?? false;
     }
 
     public function licensee(int $matric): ?Licensee

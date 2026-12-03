@@ -120,7 +120,7 @@ final class OrganisedEvents
             if ($this->isInternational($gameday, $context)) {
                 return OrganisedEvent::INTERNATIONAL;
             }
-            $division = $context->scale->categoryOf($gameday->competition)?->code ?? $gameday->competition;
+            $division = $context->scale->categoryOf($gameday->competition)->code ?? $gameday->competition;
             $divisions[$division] = true;
             if ($context->scale->isFinalCompetition($gameday->competition)) {
                 $finals[$division] = true;

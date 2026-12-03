@@ -62,6 +62,8 @@ final class PlayerEligibilityRules
      * - certificateCK  competition medical certificate (kp_licence.Etat_certificat_CK = 'OUI')
      * - minPagaieECA   minimum still-water paddle colour (kp_licence.Pagaie_ECA), see PAGAIE_RANKS
      * - surclassement  age overclassing required for the categories/competitions listed below
+     *
+     * Read it through forLevel(): the declared shape keeps the false/null criteria possible.
      */
     public const RULES = [
         self::LEVEL_NATIONAL => [
@@ -81,6 +83,16 @@ final class PlayerEligibilityRules
             'surclassement' => false,
         ],
     ];
+
+    /**
+     * Criteria of a level (see RULES).
+     *
+     * @return array{enforcement: string, licenceSeason: bool, licenceTypes: ?list<string>, certificateCK: bool, minPagaieECA: ?string, surclassement: bool}
+     */
+    public static function forLevel(string $level): array
+    {
+        return self::RULES[$level];
+    }
 
     /**
      * Paddle colours from lowest to highest. A code missing from this list (empty,

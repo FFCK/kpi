@@ -19,7 +19,6 @@ final class KnownDeviceService
     public function __construct(
         private readonly Connection $connection,
         private readonly NotificationService $notificationService,
-        private readonly string $app4Url,
     ) {
     }
 

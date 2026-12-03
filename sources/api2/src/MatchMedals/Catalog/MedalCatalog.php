@@ -116,7 +116,7 @@ final class MedalCatalog implements ResetInterface
         return [
             'code' => $row['code'],
             'type' => $row['type'],
-            'scopes' => str_split((string) $row['scopes']) === [''] ? [] : str_split((string) $row['scopes']),
+            'scopes' => str_split((string) $row['scopes']),
             'family' => $row['family'],
             'data_level' => $row['data_level'],
             'name_fr' => $row['name_fr'],

@@ -441,7 +441,7 @@ class AdminGamedaysController extends AbstractController
                 continue;
             }
             $value = $data[$key];
-            if (isset($config['type']) && $config['type'] === 'int') {
+            if (($config['type'] ?? null) === 'int') {
                 $updateData[$config['col']] = $value !== null ? (int) $value : null;
             } elseif (isset($config['max'])) {
                 $updateData[$config['col']] = $value !== null && $value !== '' ? substr((string) $value, 0, $config['max']) : null;

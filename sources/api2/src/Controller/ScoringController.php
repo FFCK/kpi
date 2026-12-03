@@ -556,7 +556,7 @@ class ScoringController extends AbstractController
         }
 
         $target = $slot > 0 ? "{$team}{$slot}" : $team;
-        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter([$kind, $data->params->action, $target, $shown], 'strlen')));
+        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter([$kind, (string) ($data->params->action ?? ''), $target, $shown], static fn (string $part): bool => $part !== '')));
 
         return new JsonResponse(['success' => true]);
     }

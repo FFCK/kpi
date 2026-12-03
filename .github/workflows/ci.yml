@@ -263,7 +263,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 3bis. api2 — analyse statique PHPStan (Phase 2).
-  #    Level 3 sans dette (voir sources/api2/phpstan.dist.neon). Ne nécessite
+  #    Sans dette au level de sources/api2/phpstan.dist.neon. Ne nécessite
   #    AUCUNE base de données : l'extension Doctrine lit les métadonnées de
   #    mapping (attributs), pas une connexion. On réchauffe seulement le
   #    container `dev` pour que l'extension Symfony résolve les services.

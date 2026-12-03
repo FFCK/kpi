@@ -7,7 +7,6 @@ final class SiteEditor
 {
     private const GROUP_TARGET = 'group';
     private const MENU_TARGETS = ['page', 'article', 'url', 'group'];
-    private const HOME_KINDS = ['alert', 'featured', 'latest_news', 'partners'];
     private const ALERT_LEVELS = ['info', 'important'];
     private const MAX_FEATURED = 3;
     private const MAX_LATEST = 12;
@@ -251,7 +250,7 @@ final class SiteEditor
         foreach (is_array($config['partners'] ?? null) ? $config['partners'] : [] as $index => $partner) {
             $name = trim((string) ($partner['name'] ?? ''));
             $url = trim((string) ($partner['url'] ?? ''));
-            $mediaId = isset($partner['media_id']) && $partner['media_id'] !== null && $partner['media_id'] !== '' ? (int) $partner['media_id'] : null;
+            $mediaId = isset($partner['media_id']) && $partner['media_id'] !== '' ? (int) $partner['media_id'] : null;
             if ($name === '') {
                 $errors->add("$field.partners.$index.name", 'required');
             }

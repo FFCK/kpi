@@ -75,7 +75,7 @@ final class FactsCollector
                 continue;
             }
             $id = (int) $gameday['Id'];
-            $bilan = self::bilanOf($bilans, $id)?->answers ?? [];
+            $bilan = self::bilanOf($bilans, $id)->answers ?? [];
             $label = sprintf('%s · %s (%s)', $gameday['Code_competition'], $gameday['Phase'] ?: $gameday['Nom'], $gameday['Date_debut']);
             $final = ($bilan['final'] ?? false) === true;
             $count = $pitches[$id] ?? 0;
@@ -127,7 +127,7 @@ final class FactsCollector
             $id = (int) $gameday['Id'];
             $events = $gameday['events'] === null ? [] : array_map('intval', explode(',', $gameday['events']));
             $effective = EffectiveDesignations::of(new GamedayScope($id, $season, $gameday['Code_competition'], $events), $designations);
-            $absent = self::absentOfficials(self::bilanOf($bilans, $id)?->answers ?? []);
+            $absent = self::absentOfficials(self::bilanOf($bilans, $id)->answers ?? []);
             foreach (self::PROVIDED_ROLES as $role) {
                 foreach ($effective->holders($role) as $holder) {
                     if (($role === 'ARBITRE_NJ' && $holder->authority !== Authority::Organisateur) || in_array($holder->matric, $absent, true)) {

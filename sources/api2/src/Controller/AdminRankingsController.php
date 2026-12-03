@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\AgeCategory\AgeCategoryRule;
+use App\Competition\PointsScale;
 use App\Eligibility\PlayerEligibilityChecker;
 use App\Entity\User;
 use App\Pdf\InvalidPdfRequest;
@@ -146,7 +147,7 @@ class AdminRankingsController extends AbstractController
         $this->connection->beginTransaction();
         try {
             $type = $compRow['Code_typeclt'] ?: 'CHPT';
-            $pointsStr = $compRow['Points'] ?: '4-2-1-0';
+            $pointsStr = $compRow['Points'] ?: PointsScale::DEFAULT;
             $goalaverage = $compRow['goalaverage'] ?: 'gen';
 
             if ($type === 'MULTI') {
@@ -189,7 +190,7 @@ class AdminRankingsController extends AbstractController
 
             // 5. Update metadata
             $mode = $includeUnlocked ? 'tous' : 'verr';
-            $userCode = $user ? $user->getCode() : '';
+            $userCode = $user->getCode();
             $sql = "UPDATE kp_competition
                     SET Date_calcul = NOW(), Mode_calcul = ?, Code_uti_calcul = ?
                     WHERE Code = ? AND Code_saison = ?";
@@ -1256,7 +1257,7 @@ class AdminRankingsController extends AbstractController
             'statut' => $row['Statut'] ?: 'ATT',
             'qualifies' => (int) $row['Qualifies'],
             'elimines' => (int) $row['Elimines'],
-            'points' => $row['Points'] ?: '4-2-1-0',
+            'points' => $row['Points'] ?: PointsScale::DEFAULT,
             'goalaverage' => $row['goalaverage'] ?: 'gen',
             'rankingStructureType' => $row['ranking_structure_type'] ?: null,
             'dateCalcul' => $dateCalcul,
@@ -1738,8 +1739,8 @@ class AdminRankingsController extends AbstractController
                 $cltB['Pts'] = (int)($ptsN * $coeffB); $cltB['N'] = 1;
                 $cltB['PtsNiveau'] = pow(64, $niveau) * $nN;
             }
-        } elseif (!$isForfeitA && $isForfeitB) {
-            // B forfeits, A wins
+        } elseif (!$isForfeitA) {
+            // Only B forfeits, A wins
             $sA = is_numeric($scoreA) ? (int) $scoreA : 0;
             $cltA['Pts'] = (int)($ptsV * $coeffA); $cltA['J'] = 1; $cltA['G'] = 1;
             $cltA['Plus'] = $sA; $cltA['Diff'] = $sA;
@@ -1747,8 +1748,8 @@ class AdminRankingsController extends AbstractController
             $cltB['Pts'] = (int)($ptsF * $coeffB); $cltB['J'] = 1; $cltB['F'] = 1;
             $cltB['Moins'] = $sA; $cltB['Diff'] = -$sA;
             $cltB['PtsNiveau'] = pow(64, $niveau) * $nF;
-        } elseif ($isForfeitA && !$isForfeitB) {
-            // A forfeits, B wins
+        } elseif (!$isForfeitB) {
+            // Only A forfeits, B wins
             $sB = is_numeric($scoreB) ? (int) $scoreB : 0;
             $cltB['Pts'] = (int)($ptsV * $coeffB); $cltB['J'] = 1; $cltB['G'] = 1;
             $cltB['Plus'] = $sB; $cltB['Diff'] = $sB;
@@ -2110,13 +2111,7 @@ class AdminRankingsController extends AbstractController
 
         $sql = "SELECT Points FROM kp_competition WHERE Code = ? AND Code_saison = ?";
         $row = $this->connection->prepare($sql)->executeQuery([$context['competition'], $context['season']])->fetchAssociative();
-        $parts = explode('-', $row['Points'] ?? '');
-        $pts = [
-            (int) ($parts[0] ?? 4),
-            (int) ($parts[1] ?? 2),
-            (int) ($parts[2] ?? 1),
-            (int) ($parts[3] ?? 0),
-        ];
+        $pts = PointsScale::parse($row['Points'] ?? null);
 
         $context['points'] = $pts;
         return $pts;

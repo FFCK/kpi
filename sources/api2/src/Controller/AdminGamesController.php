@@ -1412,7 +1412,7 @@ class AdminGamesController extends AbstractController
 
         // Parse start time to minutes
         $parts = explode(':', $startTime);
-        $currentMinutes = ((int) ($parts[0] ?? 10)) * 60 + ((int) ($parts[1] ?? 0));
+        $currentMinutes = ((int) $parts[0]) * 60 + ((int) ($parts[1] ?? 0));
 
         // Keep only eligible matches (authorized + not validated), preserving the
         // user's order from $orderedIds.
@@ -1630,6 +1630,7 @@ class AdminGamesController extends AbstractController
                 }
                 $parts = preg_split('/[\-\/*,;]/', $m[1]);
 
+                /** @var array<int, int|null> $selectNum resolved team id per slot (A, B, referee 1, referee 2) */
                 $selectNum = [null, null, null, null];
                 $selectNom = ['', '', '', ''];
                 $hasError = false;

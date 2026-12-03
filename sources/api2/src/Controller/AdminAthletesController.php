@@ -365,9 +365,9 @@ class AdminAthletesController extends AbstractController
         $nom = mb_substr(mb_strtoupper(trim($data['nom'] ?? '')), 0, 30);
         $prenom = mb_substr(mb_strtoupper(trim($data['prenom'] ?? '')), 0, 30);
         $sexe = trim($data['sexe'] ?? '');
-        $naissance = isset($data['naissance']) && $data['naissance'] !== null && $data['naissance'] !== '' ? trim($data['naissance']) : null;
+        $naissance = isset($data['naissance']) && $data['naissance'] !== '' ? trim($data['naissance']) : null;
         $origine = mb_substr(trim($data['origine'] ?? ''), 0, 6);
-        $icf = isset($data['icf']) && $data['icf'] !== null && $data['icf'] !== '' ? (int) $data['icf'] : null;
+        $icf = isset($data['icf']) && $data['icf'] !== '' ? (int) $data['icf'] : null;
 
         if (empty($nom) || empty($prenom)) {
             return $this->json(['error' => true, 'message' => 'Nom et prénom sont requis', 'code' => 'VALIDATION_ERROR'], Response::HTTP_BAD_REQUEST);

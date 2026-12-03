@@ -190,7 +190,7 @@ final class MediaLibrary
         } elseif ($this->media->albumSlugExists($slug, $id)) {
             $errors->add('slug', 'taken');
         }
-        $cover = isset($input['cover_media_id']) && $input['cover_media_id'] !== null ? (int) $input['cover_media_id'] : null;
+        $cover = isset($input['cover_media_id']) ? (int) $input['cover_media_id'] : null;
         if ($cover !== null && $this->media->find($cover) === null) {
             $errors->add('cover_media_id', 'invalid');
         }
