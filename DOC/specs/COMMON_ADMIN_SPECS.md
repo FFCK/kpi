@@ -21,8 +21,8 @@ Le token JWT contient :
 |--------|-------------------|--------------|-------|
 | 1 | Super Admin | ROLE_SUPER_ADMIN | Accès total, suppression, configuration |
 | 2 | Bureau CNAKP | ROLE_ADMIN | Administration fédérale |
-| 3 | Resp. Division | ROLE_DIVISION | Multi-compétitions d'une division |
-| 4 | Resp. Poule/Compétition | ROLE_COMPETITION | Une ou plusieurs compétitions |
+| 3 | Responsable de compétition | ROLE_DIVISION | Multi-compétitions d'une division |
+| 4 | Responsable de poule | ROLE_COMPETITION | Une ou plusieurs compétitions |
 | 5 | Délégué fédéral | ROLE_DELEGATE | Supervision journées |
 | 6 | Organisateur journée | ROLE_ORGANIZER | Gestion d'une journée |
 | 7 | Resp. club/équipe | ROLE_TEAM | Gestion de son équipe |

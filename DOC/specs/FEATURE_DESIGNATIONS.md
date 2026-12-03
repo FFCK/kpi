@@ -33,7 +33,7 @@ Périmètre technique : app4 (saisie), api2 (modèle, règles, PDF), app3 si bes
 | D5 | Compte | Si un licencié désigné n'a pas de compte, le compte est créé automatiquement (`Code` = licence, profil de base 8, **limité aux compétitions de la Désignation** et à sa saison, jamais à toutes), **seulement si son email est connu**. La base des licences n'ayant pas d'email, il est saisi avec la Désignation (`email`, facultatif) ; il ne sert qu'à créer le compte. Le profil de base ni les filtres d'un compte existant ne sont jamais modifiés ; une Désignation ultérieure ne les élargit que par le mandat généré (D6). |
 | D6 | Mandat | Un **mandat généré par saison et par rôle**, dont le périmètre est l'union des Désignations de ce rôle. Il est recalculé à chaque création ou suppression de Désignation, et supprimé quand il n'en reste plus. |
 | D7 | Personnes désignables | Toute personne de la base des joueurs, Joueurs internationaux compris. Sans email, la Désignation est enregistrée sans compte ni mandat. |
-| D8 | Profils des mandats | RC → 4 ; responsable d'équipe → 7 (avec `limitation_equipe_club` = club de l'équipe) ; représentant CNA → 5 ; R1 et juge arbitre → 6 ; arbitre non-joueur, resp. contrôle matériel et resp. tables de marque → aucun mandat ; représentant des athlètes et autres membres du jury d'appel → aucun mandat. Un profil 3–4 désigné garde ses droits et bascule par le sélecteur de mandat. |
+| D8 | Profils des mandats | RC → 3 (Responsable de compétition) ; responsable d'équipe → 7 (avec `limitation_equipe_club` = club de l'équipe) ; représentant CNA → 5 ; R1 et juge arbitre → 6 ; arbitre non-joueur, resp. contrôle matériel et resp. tables de marque → aucun mandat ; représentant des athlètes et autres membres du jury d'appel → aucun mandat. Un profil 3–4 désigné garde ses droits et bascule par le sélecteur de mandat. |
 | D9 | Périmètres emboîtés | Une Désignation se pose sur l'**événement**, la **compétition** (saison) ou la **journée**. Pour une journée et un rôle donnés, la Désignation la plus précise l'emporte : journée, puis compétition, puis événement. Cas du tournoi (CP) : on désigne une fois sur la compétition (une catégorie) ou sur l'événement, et toutes les phases en héritent. On ne désigne sur une phase que pour faire une exception. |
 | D10 | Périmètre du mandat | Calculé depuis les journées effectivement couvertes : `filtre_competition` pour une Désignation sur une compétition, `filtre_journee` pour un événement ou une journée. Il est recalculé quand une journée est créée, supprimée ou (dés)associée à un événement. |
 | D11 | Tableaux de suivi | Vues de couverture : rôles requis non pourvus par compétition, événement, journée et équipe ; club de chaque officiel désigné ; répartition par club et par personne pour l'équilibre des désignations et les rétributions (§ 4). |
@@ -73,7 +73,9 @@ scoring autonomes (`.scratch/scoring-ecrans-autonomes/`), cumuls de cartons et n
 - **Matrice de couverture** : en lignes les compétitions (dans l'ordre du site public : section et ordre du groupe, tour,
   ordre dans le groupe), puis les événements et les journées (héritage visible : une
   case pourvue par héritage est distinguée d'une case pourvue en propre) ; en colonnes les rôles ; une case vide sur
-  un rôle requis est signalée. Filtres : saison, niveau, compétition, « seulement les manques ».
+  un rôle requis est signalée. Filtres : saison, niveau, compétition, « seulement les manques ». Seules les
+  compétitions du **contexte de travail actif** s'affichent, y compris dans les listes Sections et Compétitions du
+  filtre (SUI-09).
 - **Équipes sans responsable désigné**, par compétition.
 - **Club de chaque officiel désigné** affiché dans la matrice, pour repérer les conflits d'intérêts (officiel du même
   club qu'une équipe engagée) et l'équilibre entre clubs.
@@ -251,8 +253,8 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   base reste 7 et il reçoit un mandat de profil 5.
 - **MAN-04** — Étant donné un délégué désigné sur deux événements de la même saison, alors il a **un** mandat
   « Délégué CNA <saison> » dont `filtre_journee` contient les journées des deux événements.
-- **MAN-05** — Étant donné un RC désigné sur une compétition, alors son mandat a `filtre_competition` = cette
-  compétition et la saison ; une phase ajoutée ensuite est couverte sans recalcul.
+- **MAN-05** — Étant donné un RC désigné sur une compétition, alors son mandat est de profil 3 (Responsable de
+  compétition, D8), a `filtre_competition` = cette compétition et la saison ; une phase ajoutée ensuite est couverte sans recalcul.
 - **MAN-06** — Étant donné un délégué désigné sur un événement, quand on associe une journée à l'événement, alors
   elle entre dans `filtre_journee` ; quand on la dissocie, elle en sort.
 - **MAN-07** — Étant donné la dernière Désignation d'un rôle et d'une saison supprimée, alors le mandat généré est
@@ -281,6 +283,10 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   **une seule** journée couverte et **une seule** Désignation (9 phases désignées = 1), comme dans la matrice.
 - **SUI-08** — Chaque tableau du récapitulatif (par personne, par club) se replie et se déplie, et s'exporte en CSV et
   en Excel (une ligne par personne ou club ; par rôle, Désignations et journées couvertes), sur la saison ou la période.
+- **SUI-09** — Étant donné un contexte de travail actif, alors la matrice et les listes Sections et Compétitions du
+  filtre ne proposent que les compétitions de ce contexte ; aucune compétition cochée = tout le contexte ; une
+  compétition cochée hors du contexte est ignorée ; un contexte vide n'affiche aucune compétition (message invitant à
+  choisir un contexte).
 - **SUI-06** — Le récapitulatif donne, par personne et par club, le nombre de Désignations par rôle et le nombre de
   journées couvertes, sur la saison ou une période.
 

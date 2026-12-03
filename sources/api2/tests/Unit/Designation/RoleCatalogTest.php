@@ -70,7 +70,7 @@ final class RoleCatalogTest extends TestCase
     public function testD8MandateProfiles(): void
     {
         $expected = [
-            'RC' => 4, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 6, 'BUREAU_CNA' => 2,
+            'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 6, 'BUREAU_CNA' => 2,
             'ARBITRE_NJ' => null, 'REP_EQUIPES' => null, 'JURY_APPEL' => null, 'MEMBRE_CNA' => null,
             'CHEF_CONTROLE' => null, 'RESP_TABLES' => null,
         ];

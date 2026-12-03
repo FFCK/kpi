@@ -73,7 +73,7 @@ final class DesignationMandatesTest extends ApiTestCase
         $this->designate(['role' => 'RC', 'scopeType' => 'COMPETITION', 'scopeId' => 'NDES', 'matric' => 9814]);
 
         self::assertSame(
-            ['libelle' => 'Responsable de compétition (RC) 2998', 'niveau' => 4, 'filtre_competition' => '|NDES|', 'filtre_journee' => ''],
+            ['libelle' => 'Responsable de compétition (RC) 2998', 'niveau' => 3, 'filtre_competition' => '|NDES|', 'filtre_journee' => ''],
             $this->mandate('9814', 'RC'),
         );
     }

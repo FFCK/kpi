@@ -2181,8 +2181,8 @@
     "profiles": {
       "1": "1 - Super Admin",
       "2": "2 - Bureau CNAKP",
-      "3": "3 - Resp. Division",
-      "4": "4 - Resp. Poule/Compétition",
+      "3": "3 - Responsable de compétition",
+      "4": "4 - Responsable de poule",
       "5": "5 - Délégué fédéral",
       "6": "6 - Organisateur journée",
       "7": "7 - Resp. club/équipe",
@@ -3737,6 +3737,7 @@
       "orange": "{n} à vérifier"
     },
     "nothing": "Aucune compétition à afficher.",
+    "no_context": "Aucune compétition dans le contexte de travail : choisissez une saison et des compétitions dans le contexte.",
     "column": {
       "line": "Ligne",
       "person": "Personne",

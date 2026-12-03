@@ -15,8 +15,8 @@
 |--------|-----|
 | **1** | Super Admin |
 | **2** | Bureau CNAKP |
-| **3** | Resp. Division |
-| **4** | Resp. Poule/Compétition |
+| **3** | Responsable de compétition |
+| **4** | Responsable de poule |
 | **5** | Délégué fédéral |
 | **6** | Organisateur journée |
 | **7** | Resp. club/équipe |
@@ -508,7 +508,7 @@
 
 ---
 
-## Profil 3 — Resp. Division
+## Profil 3 — Responsable de compétition
 
 ### `/login` — Connexion
 - [ ] Formulaire login (identifiant + mot de passe)
@@ -706,7 +706,7 @@
 
 ---
 
-## Profil 4 — Resp. Poule/Compétition
+## Profil 4 — Responsable de poule
 
 ### `/login` — Connexion
 - [ ] Formulaire login (identifiant + mot de passe)

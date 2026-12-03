@@ -63,7 +63,7 @@ final class RoleCatalog
         // Libellés (DES-12) : le français suit le niveau (nationale / autres sections), l'anglais est commun.
         $roles = [
             // Niveau : RC « national sans compétition » repris de kp_rc (ex '- CNA -', ticket designations/05)
-            new RoleDefinition('RC', 'Responsable de compétition (RC)', [ScopeType::Competition, ScopeType::Niveau], 4, $required, $required,
+            new RoleDefinition('RC', 'Responsable de compétition (RC)', [ScopeType::Competition, ScopeType::Niveau], 3, $required, $required,
                 legacyColumns: ['Responsable_insc'], designableByMaxProfile: self::RC_DESIGNATOR_MAX_PROFILE,
                 labelEn: 'Competition Organiser'),
             new RoleDefinition('RESP_EQUIPE', "Responsable d'équipe", [ScopeType::Equipe], 7, $required, $optional,

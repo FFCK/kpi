@@ -2169,8 +2169,8 @@
     "profiles": {
       "1": "1 - Super Admin",
       "2": "2 - CNAKP Bureau",
-      "3": "3 - Division Manager",
-      "4": "4 - Group/Competition Manager",
+      "3": "3 - Competition Manager",
+      "4": "4 - Group Manager",
       "5": "5 - Federal Delegate",
       "6": "6 - Gameday Organizer",
       "7": "7 - Club/Team Manager",
@@ -3725,6 +3725,7 @@
       "orange": "{n} to check"
     },
     "nothing": "No competition to show.",
+    "no_context": "No competition in the work context: choose a season and competitions in the context.",
     "column": {
       "line": "Line",
       "person": "Person",

@@ -51,7 +51,7 @@ security:
             stateless: true
 
     # Role hierarchy matching legacy profile levels
-    # 1=Super Admin, 2=Bureau CNAKP, 3=Resp. Division, 4=Resp. Compétition,
+    # 1=Super Admin, 2=Bureau CNAKP, 3=Resp. compétition, 4=Resp. poule,
     # 5=Délégué fédéral, 6=Organisateur journée, 7=Resp. club/équipe,
     # 8=Consultation, 9=Table de marque, 10=Contrôle équipement (scrutineering)
     # ROLE_SCRUTINEER (10) sits outside the linear chain: no general consultation, but presence sheets

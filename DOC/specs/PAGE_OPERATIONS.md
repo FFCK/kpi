@@ -355,7 +355,7 @@ le PDF `rules-catalog` des valeurs des catalogues de règles d'api2. Spec :
 | 1 | Webmaster / Président |
 | 2 | Bureau |
 | 3 | Resp. Compétition |
-| 4 | Resp. Poule |
+| 4 | Responsable de poule |
 | 5 | Délégué fédéral |
 | 6 | Organisateur Journée |
 | 7 | Resp. Club / Équipe |

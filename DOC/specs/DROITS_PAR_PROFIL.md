@@ -6,8 +6,8 @@
 |--------|-----|
 | **1** | Super Admin |
 | **2** | Bureau CNAKP |
-| **3** | Resp. Division |
-| **4** | Resp. Poule/Compétition |
+| **3** | Responsable de compétition |
+| **4** | Responsable de poule |
 | **5** | Délégué fédéral |
 | **6** | Organisateur journée |
 | **7** | Resp. club/équipe |
@@ -98,8 +98,11 @@
 | | S (supprimer) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Gérer les mandats | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Attribuer le profil 10 (utilisateur ou mandat) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Désignations** (suivi, récapitulatif — [FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Désignations** ([FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C (suivi : matrice de couverture) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | C (récapitulatif, relevé des faits) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des équipes et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Désigner un RC : génère un mandat de **profil 3** (Responsable de compétition, D8) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Compétitions affichées (matrice, filtres Sections et Compétitions) : celles du contexte de travail actif seulement (SUI-09) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Corriger le club figé, copier les RC d'une saison | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Lire les Désignations d'un périmètre (bloc Désignations) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Groupes** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -188,8 +191,8 @@ Le bypass s'applique au **niveau effectif**, c'est-à-dire :
 | Super Admin sans mandat | 1 | — | 1 | ✅ Oui |
 | Super Admin avec mandat profil 5 | 1 | niveau 5 | 5 | ❌ Non — filtres du mandat appliqués |
 | Bureau CNAKP sans mandat | 2 | — | 2 | ✅ Oui |
-| Resp. Division avec mandat profil 2 | 3 | niveau 2 | 2 | ✅ Oui — filtres du mandat ignorés |
-| Resp. Division sans mandat | 3 | — | 3 | ❌ Non — filtres de base appliqués |
+| Responsable de compétition avec mandat profil 2 | 3 | niveau 2 | 2 | ✅ Oui — filtres du mandat ignorés |
+| Responsable de compétition sans mandat | 3 | — | 3 | ❌ Non — filtres de base appliqués |
 
 Cette logique permet à un super-admin de « simuler » temporairement un profil inférieur (pour tester les droits, aider un utilisateur, etc.) en endossant un mandat.
 

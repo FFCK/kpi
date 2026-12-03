@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, isCompetitionEnded, countStatuses, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
+import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
 
 /**
  * Suivi des Désignations, profils 1 et 2 (DOC/specs/FEATURE_DESIGNATIONS.md § 4, ticket designations/07) : matrice de
@@ -82,6 +82,9 @@ const downloadSummary = async (section: 'people' | 'clubs', format: 'csv' | 'xls
 const removing = ref<CoverageHolder | null>(null)
 
 const season = computed(() => workContext.season)
+/** Seules les compétitions du contexte de travail actif s'affichent, filtres compris (SUI-09). */
+const contextCodes = computed(() => workContext.competitionCodes)
+const hasContext = computed(() => contextCodes.value.length > 0)
 const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, orange: 0 }))
 /** Verrou d'une ligne : compétition terminée, ou rôle que le profil connecté ne peut pas désigner (consultation seule). */
 const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.profile)
@@ -110,12 +113,16 @@ const loadRoles = async () => {
 
 const loadMatrix = async () => {
   if (!season.value) return
+  if (!hasContext.value) {
+    matrix.value = null
+    return
+  }
   loading.value = true
   try {
     matrix.value = await api.get<CoverageMatrix>('/admin/designations/coverage', {
       season: season.value,
       onlyGaps: onlyGaps.value ? '1' : '0',
-      competitions: competitionCodes.value.join(','),
+      competitions: contextCompetitionCodes(competitionCodes.value, contextCodes.value).join(','),
     })
   } finally {
     loading.value = false
@@ -235,7 +242,7 @@ const cellTitle = (cell: CoverageCell) => cell.holders
   .map(holder => `${holderLabel(holder)} — ${t(`designations.origin.${holder.origin}`)}${holder.warnings.map(w => ` · ${t(`designations.warning.${w}`)}`).join('')}`)
   .join('\n')
 
-watch([season, onlyGaps, competitionCodes], () => loadMatrix())
+watch([season, onlyGaps, competitionCodes, () => contextCodes.value.join(',')], () => loadMatrix())
 watch(tab, () => reload())
 onUnmounted(() => document.removeEventListener('click', onClickOutside))
 onMounted(async () => {
@@ -280,7 +287,7 @@ onMounted(async () => {
     <!-- Matrice de couverture (SUI-01 à SUI-05) -->
     <template v-if="tab === 'matrix'">
       <div class="flex flex-wrap items-center gap-4 mb-4">
-        <AdminCompetitionSectionPicker v-model="competitionCodes" :season="season" :storage-key="SECTION_STORAGE_KEY" />
+        <AdminCompetitionSectionPicker v-if="workContext.initialized" v-model="competitionCodes" :season="season" :storage-key="SECTION_STORAGE_KEY" :allowed-codes="contextCodes" />
         <!-- Affichage : filtre des lignes + tableaux et colonnes affichés -->
         <div ref="displayRef" class="relative">
           <button
@@ -317,7 +324,8 @@ onMounted(async () => {
         <span class="text-sm"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-100">{{ t('designations.count.orange', { n: counts.orange }) }}</span></span>
       </div>
 
-      <p v-if="loading" class="text-sm text-header-500">{{ t('common.loading') }}</p>
+      <p v-if="workContext.initialized && !hasContext" class="text-sm text-header-500">{{ t('designations.no_context') }}</p>
+      <p v-else-if="loading" class="text-sm text-header-500">{{ t('common.loading') }}</p>
       <p v-else-if="matrix && matrix.competitions.length === 0" class="text-sm text-header-500">{{ t('designations.nothing') }}</p>
 
       <section v-for="competition in matrix?.competitions ?? []" :key="competition.code" class="mb-8">

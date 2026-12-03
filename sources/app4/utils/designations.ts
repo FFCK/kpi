@@ -273,3 +273,12 @@ export const rowKindOf = (scopeType: ScopeType): RowKind | null =>
 
 /** Périmètre ouvert dans la fenêtre « Désignations » d'une page compétitions, événements ou équipes. */
 export interface ScopeModalTarget { season: string, scopeType: ScopeType, scopeId: string | number, label: string }
+
+/**
+ * Compétitions affichées (SUI-09) : celles cochées dans le filtre, restreintes au contexte de travail actif ; aucune
+ * cochée (ou aucune dans le contexte) = tout le contexte. Jamais une compétition hors du contexte.
+ */
+export const contextCompetitionCodes = (selected: string[], context: string[]): string[] => {
+  const inContext = selected.filter(code => context.includes(code))
+  return inContext.length > 0 ? inContext : [...context]
+}

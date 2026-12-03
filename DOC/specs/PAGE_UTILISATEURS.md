@@ -135,7 +135,7 @@ Ajouter une colonne `date_fin` (date, nullable) dans `kp_user_mandat`. Un mandat
 
 Action groupee depuis la liste filtree : selectionner N utilisateurs → "Dupliquer vers saison X". Cree un mandat pour chaque utilisateur selectionne avec les memes competitions/clubs, la saison cible a la place de la saison source.
 
-**Cas d'usage** : les responsables de division N1H restent les memes d'une annee sur l'autre — on duplique leurs droits vers la saison 2027 en un clic plutot que de les modifier un par un.
+**Cas d'usage** : les responsables de compétition N1H restent les memes d'une annee sur l'autre — on duplique leurs droits vers la saison 2027 en un clic plutot que de les modifier un par un.
 
 **Impact** : nouveau endpoint `POST /admin/users/bulk-duplicate-mandate` + modale de confirmation avec selection de la saison cible + affichage du nombre de mandats crees.
 
@@ -283,7 +283,7 @@ Traitement termine :
 
 ### 3.1 Systeme de Mandats
 
-**Probleme** : Un meme individu peut avoir besoin de droits differents selon le perimetre. Exemple : responsable d'equipe (profil 7) pour les competitions nationales de son club, ET delegue federal (profil 5) pour une journee specifique de la Coupe de France, ET responsable de division (profil 3) pour les championnats regionaux.
+**Probleme** : Un meme individu peut avoir besoin de droits differents selon le perimetre. Exemple : responsable d'equipe (profil 7) pour les competitions nationales de son club, ET delegue federal (profil 5) pour une journee specifique de la Coupe de France, ET responsable de compétition (profil 3) pour les championnats regionaux.
 
 **Approche retenue : Profil de base + Mandats**
 
@@ -295,7 +295,7 @@ L'utilisateur conserve son profil de base dans `kp_user.Niveau` avec ses filtres
 |---|--------|---------|-------------|-------|----------|
 | **Profil de base** | 7 (Resp. club) | 2026 | N1H, N2H | 7603 | — |
 | **Mandat 1** : "Delegue CdF 2026" | 5 (Delegue) | 2026 | CF | — | 5775, 5777 |
-| **Mandat 2** : "Resp. Regional PDL" | 3 (Resp. Division) | 2026, 2025 | R1H, R2H, R1F | — | — |
+| **Mandat 2** : "Resp. Regional PDL" | 3 (Responsable de compétition) | 2026, 2025 | R1H, R2H, R1F | — | — |
 
 #### 3.1.1 Flux de connexion
 
@@ -1502,8 +1502,8 @@ export interface AuthUser {
     "profiles": {
       "1": "1 - Super Admin",
       "2": "2 - Bureau CNAKP",
-      "3": "3 - Resp. Division",
-      "4": "4 - Resp. Poule/Competition",
+      "3": "3 - Responsable de compétition",
+      "4": "4 - Responsable de poule",
       "5": "5 - Delegue federal",
       "6": "6 - Organisateur journee",
       "7": "7 - Resp. club/equipe",
@@ -1641,8 +1641,8 @@ export interface AuthUser {
     "profiles": {
       "1": "1 - Super Admin",
       "2": "2 - CNAKP Bureau",
-      "3": "3 - Division Manager",
-      "4": "4 - Pool/Competition Manager",
+      "3": "3 - Competition Manager",
+      "4": "4 - Group Manager",
       "5": "5 - Federal Delegate",
       "6": "6 - Gameday Organizer",
       "7": "7 - Club/Team Manager",
