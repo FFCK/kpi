@@ -34,10 +34,15 @@ describe('editorial body (PAGE_NEWS.md § 2.2, PAGE_CONTENT.md § 2)', () => {
     const { html } = prepareBody('<p><a href="/x"><img src="/media/content/a.jpg" alt="A"></a><img src="/media/content/b.jpg" alt=\'B "q\'><img src="/media/content/c.jpg" alt="C"></p>', options)
     expect(html).toContain('<a href="/x"><img src="https://kpi.localhost/media/content/a.jpg" alt="A"></a>')
     expect(galleryImages(html)).toEqual([
-      { src: 'https://kpi.localhost/media/content/b.jpg', alt: 'B "q' },
-      { src: 'https://kpi.localhost/media/content/c.jpg', alt: 'C' },
+      { src: 'https://kpi.localhost/media/content/b.jpg', alt: 'B "q', credit: '' },
+      { src: 'https://kpi.localhost/media/content/c.jpg', alt: 'C', credit: '' },
     ])
     expect(html).toContain('data-gallery-index="1"')
+  })
+
+  it('NEWS-12: the viewer gets the credit of each image, entities decoded', () => {
+    const { html } = prepareBody('<figure><img src="/media/content/b.jpg" alt="B &amp; C" data-credit="© &lt;X&gt; &amp; Y"><figcaption><span class="kpi-media-credit">© &lt;X&gt; &amp; Y</span></figcaption></figure>', options)
+    expect(galleryImages(html)).toEqual([{ src: 'https://kpi.localhost/media/content/b.jpg', alt: 'B & C', credit: '© <X> & Y' }])
   })
 })
 

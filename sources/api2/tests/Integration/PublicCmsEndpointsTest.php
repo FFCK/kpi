@@ -104,6 +104,21 @@ final class PublicCmsEndpointsTest extends ApiTestCase
         self::assertSame(['error' => 'not_found'], $this->getJson('/pages/inconnue', 404));
     }
 
+    public function testCms16And17LibraryImagesCarryTheCurrentAltTextAndCredit(): void
+    {
+        $credit = '<figcaption><span class="kpi-media-credit">© CNA</span></figcaption></figure>';
+        self::assertSame(
+            '<p>Arbitrer.</p><figure><img src="/media/content/2999/01/finale.jpg" alt="La finale" data-credit="© CNA">' . $credit,
+            $this->getJson('/pages/arbitrage')['body'],
+        );
+        self::assertStringContainsString('alt="The final"', $this->getJson('/pages/arbitrage?lang=en')['body'], 'corps EN vide → FR, texte alternatif EN');
+    }
+
+    public function testCms18PublicMediaExposeTheirCredit(): void
+    {
+        self::assertSame('CNA', $this->getJson('/news/finale-resultats')['cover']['credit']);
+    }
+
     public function testCnt04MenuListsPublishedTargetsOnly(): void
     {
         self::assertSame([

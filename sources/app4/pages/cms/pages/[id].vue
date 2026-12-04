@@ -90,8 +90,10 @@ onMounted(load)
   <div v-if="!loading" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <NuxtLink to="/cms/pages" class="text-sm text-primary-700 dark:text-primary-300 hover:underline">← {{ t('cms.pages.title') }}</NuxtLink>
-        <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ page.title_fr || t('cms.pages.new') }}</h1>
+        <div class="flex items-center gap-3">
+          <CmsBackLink to="/cms/pages" :label="t('cms.pages.title')" />
+          <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ page.title_fr || t('cms.pages.new') }}</h1>
+        </div>
         <p v-if="page.path" class="font-mono text-sm text-header-600 dark:text-header-300">{{ page.path }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">

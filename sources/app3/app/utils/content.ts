@@ -60,8 +60,12 @@ function escapeAttribute(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
 
+function decodeEntities(text: string): string {
+  return text.replace(/&[#\w]+;/g, entity => ENTITIES[entity] ?? entity)
+}
+
 function textOf(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, entity => ENTITIES[entity] ?? entity).replace(/\s+/g, ' ').trim()
+  return decodeEntities(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()
 }
 
 /** Anchor of a heading: « Règles & jeu » → `regles-jeu`. */
@@ -132,11 +136,18 @@ export function prepareBody(html: string, options: BodyOptions): PreparedBody {
   return { html: zoomableImages(videoPlaceholders(anchored, options.videoLabel)), toc }
 }
 
+export interface GalleryImage {
+  src: string
+  alt: string
+  /** Credit of the media library, shown under the image in the viewer (NEWS-12); empty without one. */
+  credit: string
+}
+
 /** Images of a prepared body, in gallery order. */
-export function galleryImages(html: string): { src: string, alt: string }[] {
+export function galleryImages(html: string): GalleryImage[] {
   return [...html.matchAll(/<a class="kpi-zoom"[^>]*>(<img\b[^>]*>)<\/a>/g)].map((match) => {
-    const { src = '', alt = '' } = attributes(match[1]!)
-    return { src, alt }
+    const { src = '', alt = '', 'data-credit': credit = '' } = attributes(match[1]!)
+    return { src, alt: decodeEntities(alt), credit: decodeEntities(credit) }
   })
 }
 

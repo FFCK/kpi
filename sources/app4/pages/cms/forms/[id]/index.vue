@@ -88,8 +88,10 @@ onMounted(async () => {
   <div v-if="!loading" class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <NuxtLink to="/cms/forms" class="text-sm text-primary-700 dark:text-primary-300 hover:underline">← {{ t('cms.forms.title') }}</NuxtLink>
-        <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ form.title_fr || t('cms.forms.new') }}</h1>
+        <div class="flex items-center gap-3">
+          <CmsBackLink to="/cms/forms" :label="t('cms.forms.title')" />
+          <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ form.title_fr || t('cms.forms.new') }}</h1>
+        </div>
       </div>
       <div class="flex flex-wrap gap-2">
         <UButton v-if="form.id" variant="outline" icon="heroicons:users" :to="`/cms/forms/${form.id}/entries`">{{ t('cms.forms.entries') }}</UButton>

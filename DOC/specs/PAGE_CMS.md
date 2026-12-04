@@ -43,6 +43,8 @@ site public », profils 1–2).
     nouvel onglet), Archiver ; profils 1–2 : Supprimer.
   - brouillon local : sauvegarde automatique dans le navigateur toutes les 30 s, proposée à la réouverture.
 - Erreurs de validation affichées sous les champs (slug déjà pris, catégorie manquante à la publication…).
+- En tête de page, une **flèche de retour** (icône seule, 20 px, même bouton que l'en-tête des pages d'administration)
+  à gauche du titre ramène à la liste (ADM-CMS-19).
 
 ## 3. Pages
 
@@ -56,6 +58,10 @@ Grille de vignettes (filtre : images / PDF / album), envoi par glisser-déposer 
 copier, **Remplacer le fichier** (même URL), suppression (profils 1–2, refusée si le média est utilisé).
 Albums : créer, renommer, choisir la couverture. Le sélecteur de médias de l'éditeur réutilise cette grille dans
 une fenêtre modale.
+
+Une image insérée dans un corps garde le lien avec sa fiche : le texte alternatif et le crédit affichés sur le site
+sont ceux de la fiche **au moment de l'affichage** (FEATURE_CMS.md § 3.2). Corriger la fiche suffit ; inutile de
+réinsérer l'image (ADM-CMS-18).
 
 ## 5. Menu, accueil, redirections (profils ≤ 2)
 
@@ -117,6 +123,22 @@ une fenêtre modale.
   tableau / de l'image, pas en haut de l'éditeur. La barre « Image » ajoute « Remplacer l'image » (médiathèque, la
   largeur est conservée). Dans l'éditeur, l'image sélectionnée est entourée d'un contour et les cellules d'un tableau
   ont une bordure (jamais enregistrée). Image dans une cellule : la barre « Image » l'emporte.
+- **ADM-CMS-17** — **Liens.** Quand le curseur est dans un lien (clic dessus), une popover « Lien » s'affiche à côté
+  avec : **Texte** du lien, **Adresse**, case **« Ouvrir dans un nouvel onglet »**, boutons **Appliquer** et **Retirer
+  le lien**. Appliquer remplace le texte (s'il a changé) et l'adresse du lien entier ; une adresse vide retire le lien.
+  Le bouton « Lien » de la barre ouvre le même formulaire en fenêtre (texte prérempli avec la sélection ; texte vide →
+  l'adresse sert de texte). La case est **cochée par défaut** pour une adresse externe (`http(s)://…`) ou un document
+  (PDF, adresse `/media/…` d'un fichier qui n'est pas une image), décochée pour une page du site, une ancre, `mailto:` ou
+  `tel:` ; elle suit l'adresse saisie tant qu'elle n'a pas été changée à la main, et reprend l'état d'un lien existant.
+  Cochée → `target="_blank"` (api2 ajoute `rel="noopener noreferrer"`) ; décochée → aucun `target` (un lien n'est plus
+  ouvert dans un nouvel onglet sans qu'on l'ait demandé). Un document inséré depuis la médiathèque s'ouvre dans un
+  nouvel onglet. Image sélectionnée : la popover « Image » l'emporte ; lien dans un tableau : la popover « Lien »
+  l'emporte sur la barre « Tableau ».
+- **ADM-CMS-18** — Une image insérée ou remplacée depuis la médiathèque reçoit l'adresse du média et son texte
+  alternatif FR (repli, visible dans l'éditeur) ; le texte alternatif et le crédit publiés viennent de la fiche
+  (CMS-16, CMS-17), sans réenregistrer l'article ou la page.
+- **ADM-CMS-19** — Les écrans d'édition d'un article, d'une page, d'un formulaire et la liste des inscriptions ont
+  une flèche de retour en icône (20 px, cible de 32 px, libellé accessible « Retour : {liste} ») à gauche du titre.
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

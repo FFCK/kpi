@@ -49,8 +49,10 @@ onMounted(async () => {
 <template>
   <div v-if="form && data" class="space-y-4">
     <div>
-      <NuxtLink :to="`/cms/forms/${id}`" class="text-sm text-primary-700 dark:text-primary-300 hover:underline">← {{ form.title_fr }}</NuxtLink>
-      <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ t('cms.forms.entries') }}</h1>
+      <div class="flex items-center gap-3">
+        <CmsBackLink :to="`/cms/forms/${id}`" :label="form.title_fr" />
+        <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ t('cms.forms.entries') }}</h1>
+      </div>
       <p class="text-sm">{{ t('cms.forms.counts', { confirmed: data.counts.confirmed, waiting: data.counts.waiting, capacity: form.capacity ?? '∞' }) }}
         <template v-if="form.archived_entries"> · {{ t('cms.forms.archived', { count: form.archived_entries }) }}</template>
       </p>

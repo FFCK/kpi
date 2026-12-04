@@ -30,11 +30,13 @@ suivante » en deux cartes.
 1. Fil d'Ariane « Accueil › Actualités › {titre} ».
 2. `<h1>` titre, date de publication (et « mis à jour le … » si modifié plus d'un jour après), **signature**, catégories (liens
    vers `/news?category=`).
-3. Image de une (variantes `srcset` 768 / 1280 / 1920), chapô en exergue, corps (HTML assaini d'api2, styles
+3. Image de une (variantes `srcset` 768 / 1280 / 1920) avec son **crédit** dessous s'il existe (`<figure>` /
+   `<figcaption>`, « © {crédit} »), chapô en exergue, corps (HTML assaini d'api2, styles
    typographiques du site : titres Agency FB, liens soulignés, tableaux avec en-têtes figés, images responsives,
    vidéos chargées au clic).
 4. **Galeries** du corps : vignettes, visionneuse au clic (clavier : flèches, Échap ; focus piégé), sans
-   bibliothèque tierce si possible.
+   bibliothèque tierce si possible. Les images du corps portent le texte alternatif et le crédit de la
+   médiathèque (FEATURE_CMS.md § 3.2, CMS-16 / CMS-17) ; la visionneuse affiche le crédit sous l'image.
 5. **Liens vers les résultats** : encart « En lien avec cet article » → compétitions (`/competitions/{s}/{c}`),
    événements (`/events/{id}`), clubs (`/clubs?club={code}`). Réciproquement, les pages de ces compétitions /
    événements / clubs affichent un bloc « Actualités » (3 derniers articles liés, NEWS-09).
@@ -70,6 +72,9 @@ suivante » en deux cartes.
 - **NEWS-08** — L'entrée de menu « Actualités » devient interne (`ready: true`) ; `/rss.xml` est annoncé.
 - **NEWS-10** — `/news` page 1 : le plus récent à la une (grande image, titre, chapô, date et catégories), les autres en lignes éditoriales (vignette, titre, chapô, date, catégories) ; pages suivantes : lignes seulement.
 - **NEWS-11** — Article : colonne de lecture de 720 px, image plus large que le texte, chapô en gras, ligne « date, par {signature} » et catégories en liens, partage, précédente / suivante en deux cartes.
+- **NEWS-12** — Le crédit d'une image (image de une, image du corps) s'affiche sous elle, et sous l'image ouverte dans
+  la visionneuse ; une image sans crédit n'a ni légende ni espace vide. Les pages éditoriales (PAGE_CONTENT.md) suivent
+  la même règle pour le corps.
 - **NEWS-09** — Les pages compétition, événement et club affichent les 3 derniers articles liés, s'il y en a.
 
 ## 6. Hors périmètre

@@ -5,6 +5,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import StatusBadge from '../../components/cms/StatusBadge.vue'
 import Pager from '../../components/cms/Pager.vue'
 import SeoFields from '../../components/cms/SeoFields.vue'
+import BackLink from '../../components/cms/BackLink.vue'
 import type { CmsSeoFields } from '../../types/cms'
 import { t } from './helpers'
 
@@ -99,5 +100,18 @@ describe('CmsSeoFields (FEATURE_CMS.md § 2)', () => {
     expect(fr.text()).not.toContain(t('cms.errors.too_long'))
     const en = await mount({ language: 'en', errors })
     expect(en.text()).toContain(t('cms.errors.too_long'))
+  })
+})
+
+describe('CmsBackLink', () => {
+  // ADM-CMS-19
+  it('is an icon-only arrow, 20 px, named after the list it leads back to', async () => {
+    const wrapper = await mountSuspended(BackLink, { props: { to: '/cms/articles', label: 'Articles' } })
+    const link = wrapper.find('a')
+    expect(link.attributes('href')).toMatch(/\/cms\/articles$/)
+    expect(link.attributes('aria-label')).toBe(t('cms.back_to', { label: 'Articles' }))
+    expect(link.attributes('title')).toBe(t('cms.back_to', { label: 'Articles' }))
+    expect(link.text()).toBe('')
+    expect(link.find('.w-5.h-5').exists()).toBe(true)
   })
 })

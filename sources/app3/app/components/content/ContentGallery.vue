@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Image viewer of an article (PAGE_NEWS.md § 2.2.4, NEWS-07): native modal dialog (focus kept inside, rest of the
-// page inert), arrows to browse, Escape to close; focus returns to the image that opened it.
-const props = defineProps<{ images: { src: string, alt: string }[] }>()
+// page inert), arrows to browse, Escape to close; focus returns to the image that opened it. Credit under the image (NEWS-12).
+import type { GalleryImage } from '~/utils/content'
+
+const props = defineProps<{ images: GalleryImage[] }>()
 const index = defineModel<number | null>({ required: true })
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -54,6 +56,7 @@ function onKeydown(event: KeyboardEvent) {
   >
     <div v-if="current" class="flex h-dvh w-dvw flex-col items-center justify-center gap-3 p-4 text-white">
       <img :src="current.src" :alt="current.alt" class="max-h-[80dvh] max-w-full object-contain" data-testid="gallery-image">
+      <p v-if="current.credit" class="text-sm opacity-80" data-testid="gallery-credit">{{ current.credit }}</p>
       <p class="text-sm" aria-live="polite">{{ $t('news.galleryPosition', { index: (index ?? 0) + 1, count: images.length }) }}</p>
       <div class="flex gap-2">
         <UButton v-if="images.length > 1" color="neutral" variant="subtle" icon="i-heroicons-arrow-left" :aria-label="$t('news.galleryPrevious')" data-testid="gallery-previous" @click="move(-1)" />

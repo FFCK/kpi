@@ -3173,6 +3173,7 @@
     "replay": "Rejouer"
   },
   "cms": {
+    "back_to": "Retour : {label}",
     "all_categories": "Toutes les catégories",
     "all_statuses": "Tous les statuts",
     "categories": "Catégories",
@@ -3240,6 +3241,11 @@
       "quote": "Citation",
       "link": "Lien",
       "link_help": "Adresse complète, ou chemin du site (/competitions/…). Vide : retire le lien.",
+      "link_tools": "Lien",
+      "link_text": "Texte du lien",
+      "link_new_tab": "Ouvrir dans un nouvel onglet",
+      "link_apply": "Appliquer",
+      "link_remove": "Retirer le lien",
       "url": "Adresse",
       "image": "Image ou document de la médiathèque",
       "table": "Tableau",

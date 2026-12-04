@@ -3161,6 +3161,7 @@
     "replay": "Replay"
   },
   "cms": {
+    "back_to": "Back: {label}",
     "all_categories": "All categories",
     "all_statuses": "All statuses",
     "categories": "Categories",
@@ -3228,6 +3229,11 @@
       "quote": "Quote",
       "link": "Link",
       "link_help": "Full address, or a path of the site (/competitions/…). Empty: removes the link.",
+      "link_tools": "Link",
+      "link_text": "Link text",
+      "link_new_tab": "Open in a new tab",
+      "link_apply": "Apply",
+      "link_remove": "Remove link",
       "url": "Address",
       "image": "Image or document from the library",
       "table": "Table",

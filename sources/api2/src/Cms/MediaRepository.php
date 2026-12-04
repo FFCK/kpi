@@ -71,6 +71,21 @@ final class MediaRepository
         return $row === false ? null : $row;
     }
 
+    /**
+     * @param list<string> $paths chemins relatifs à content/
+     *
+     * @return array<string, array<string, mixed>> médias par chemin
+     */
+    public function findByPaths(array $paths): array
+    {
+        if ($paths === []) {
+            return [];
+        }
+        $rows = $this->connection->fetchAllAssociative('SELECT * FROM kp_cms_media WHERE path IN (?)', [$paths], [ArrayParameterType::STRING]);
+
+        return array_column($rows, null, 'path');
+    }
+
     public function pathExists(string $path): bool
     {
         return $this->connection->fetchOne('SELECT 1 FROM kp_cms_media WHERE path = ?', [$path]) !== false;

@@ -14,7 +14,8 @@ le gabarit du site, les rendre accessibles par un menu administrable, et rendre 
 
 1. Route attrape-tout `/[...slug]` résolue **après** toutes les routes applicatives : `GET /pages/{slug}` (dernier
    segment, la hiérarchie parent / enfant doit correspondre au chemin, sinon 301 vers le bon chemin).
-2. Gabarit : fil d'Ariane (pages parentes), `<h1>`, corps (mêmes styles que les articles, PAGE_NEWS.md § 2.2.3),
+2. Gabarit : fil d'Ariane (pages parentes), `<h1>`, corps (mêmes styles que les articles, PAGE_NEWS.md § 2.2.3 ;
+   texte alternatif et crédit des images : NEWS-12),
    **sommaire** automatique si la page a au moins 3 titres `h2` (ancres), liste des sous-pages s'il y en a.
 3. Documents PDF de la médiathèque : lien suivi de leur type (« Règlement 2026 (PDF) ») ; la taille n'est pas connue
    du corps HTML (évolution possible : l'ajouter à l'insertion depuis la médiathèque).

@@ -423,7 +423,7 @@ INSERT INTO `kp_cms_article_link` (`article_id`, `kind`, `ref`) VALUES
 
 INSERT INTO `kp_cms_page` (`id`, `slug`, `parent_id`, `title_fr`, `title_en`, `body_fr`, `body_en`, `status`, `created_at`, `updated_at`) VALUES
   (9701, 'le-kayak-polo', NULL, 'Le kayak-polo', 'Canoe polo', '<h2>Histoire</h2><p>a</p><h2>Règles</h2><p>b</p><h2>Pratiquer</h2><p>c</p>', '<p>EN</p>', 'published', '2020-01-01 10:00:00', '2020-01-01 10:00:00'),
-  (9702, 'arbitrage', 9701, 'Arbitrage', '', '<p>Arbitrer.</p>', '', 'published', '2020-01-01 10:00:00', '2020-01-01 10:00:00'),
+  (9702, 'arbitrage', 9701, 'Arbitrage', '', '<p>Arbitrer.</p><img src="/media/content/2999/01/finale.jpg" alt="ancien">', '', 'published', '2020-01-01 10:00:00', '2020-01-01 10:00:00'),
   (9703, 'page-brouillon', NULL, 'Page brouillon', '', '<p>…</p>', '', 'draft', '2020-01-01 10:00:00', '2020-01-01 10:00:00');
 INSERT INTO `kp_cms_menu_item` (`id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind`, `target_ref`) VALUES
   (9801, NULL, 1, 'Le kayak-polo', 'Canoe polo', 'page', '9701'),

@@ -7,8 +7,10 @@ use App\Cms\Dto\PageView;
 /** Pages éditoriales publiques (FEATURE_CMS.md § 5.1, PAGE_CONTENT.md § 2). */
 final class PageService
 {
-    public function __construct(private readonly PageRepository $pages)
-    {
+    public function __construct(
+        private readonly PageRepository $pages,
+        private readonly BodyMedia $bodyMedia,
+    ) {
     }
 
     public function tree(): PageTree
@@ -43,7 +45,7 @@ final class PageService
             slug: (string) $row['slug'],
             path: $tree->path($id),
             title: CmsRules::localized($row, 'title', $language),
-            body: CmsRules::localized($row, 'body', $language),
+            body: $this->bodyMedia->complete(CmsRules::localized($row, 'body', $language), $language),
             parents: $parents,
             children: $children,
             seo: [

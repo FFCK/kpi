@@ -17,8 +17,9 @@ final class CmsDtoFieldsTest extends TestCase
 {
     public function testCms10PublicDtosExposeExactlyTheirFields(): void
     {
-        $media = MediaView::fromRow(['path' => '2026/10/a.jpg', 'mime' => 'image/jpeg', 'width' => 800, 'height' => 600, 'alt_fr' => 'A', 'alt_en' => '', 'updated_at' => '2026-10-11 10:00:00'], 'en');
-        self::assertSame(['url', 'mime', 'alt', 'width', 'height', 'variants'], array_keys($media->jsonSerialize()));
+        $media = MediaView::fromRow(['path' => '2026/10/a.jpg', 'mime' => 'image/jpeg', 'width' => 800, 'height' => 600, 'alt_fr' => 'A', 'alt_en' => '', 'credit' => 'Jean Dupont', 'updated_at' => '2026-10-11 10:00:00'], 'en');
+        self::assertSame(['url', 'mime', 'alt', 'credit', 'width', 'height', 'variants'], array_keys($media->jsonSerialize()));
+        self::assertSame('Jean Dupont', $media->credit, 'CMS-18 : le crédit est exposé');
         self::assertSame('A', $media->alt, 'texte alternatif anglais vide → français');
         self::assertSame([320, 768], array_column($media->variants, 'width'));
 

@@ -90,6 +90,8 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
     const cover = wrapper.find('[data-testid="news-cover"]')
     expect(cover.attributes('srcset')).toContain('finale-1280.webp?v=afcd5ac1 1280w')
     expect(cover.attributes('loading')).toBeUndefined()
+    // NEWS-12: the credit of the cover, under it.
+    expect(wrapper.find('figure [data-testid="news-cover-credit"]').text()).toBe('© CNA')
     expect(wrapper.find('[data-testid="news-lead"]').text()).toBe('Le chapô.')
     expect(wrapper.find('[data-testid="content-body"]').html()).toContain('Corps <strong>gras</strong>.')
   })
@@ -130,7 +132,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
   })
 
   it('NEWS-07: images open the viewer, browsed with the arrows and closed with Escape; videos load on click', async () => {
-    const body = '<p><img src="/media/content/a.jpg" alt="A"><img src="/media/content/b.jpg" alt="B"></p>'
+    const body = '<p><img src="/media/content/a.jpg" alt="A"><img src="/media/content/b.jpg" alt="B" data-credit="© Jean"></p>'
       + '<iframe src="https://www.youtube-nocookie.com/embed/abcdefgh" title="Finale"></iframe>'
     api2.mockImplementation(async (path: string) => (path === '/news/finale-resultats'
       ? { ...(await fakeApi2<object>(path)), body }
@@ -142,8 +144,10 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
     await wrapper.findAll('a.kpi-zoom')[1]!.trigger('click')
     await flushPromises()
     expect(gallery.find('[data-testid="gallery-image"]').attributes('alt')).toBe('B')
+    expect(gallery.find('[data-testid="gallery-credit"]').text()).toBe('© Jean') // NEWS-12
     await gallery.trigger('keydown', { key: 'ArrowRight' })
     expect(gallery.find('[data-testid="gallery-image"]').attributes('alt')).toBe('A')
+    expect(gallery.find('[data-testid="gallery-credit"]').exists()).toBe(false)
     await gallery.trigger('keydown', { key: 'Escape' })
     expect(gallery.find('[data-testid="gallery-image"]').exists()).toBe(false)
 

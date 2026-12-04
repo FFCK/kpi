@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { withQuery } from 'ufo'
 import { prepareBody } from '~/utils/content'
-import { SHARE_IMAGE_WIDTH, cmsLanguageQuery, mediaUrl, mediaVariant, newsArticleJsonLd, newsDate, wasUpdated, type NewsArticle } from '~/utils/news'
+import { SHARE_IMAGE_WIDTH, cmsLanguageQuery, creditLabel, mediaUrl, mediaVariant, newsArticleJsonLd, newsDate, wasUpdated, type NewsArticle } from '~/utils/news'
 
 // One article (PAGE_NEWS.md § 2.2, NEWS-03 to NEWS-07). A preview (`?preview=` token from app4) is fetched by the
 // browser only: the cached server rendering never holds an unpublished article (CMS-12).
@@ -73,15 +73,17 @@ useHead(() => ({
         </div>
       </header>
 
-      <ContentImage
-        v-if="article.cover"
-        :media="article.cover"
-        :width="1280"
-        sizes="(min-width: 960px) 840px, 100vw"
-        :lazy="false"
-        class="mb-6.5 block max-h-[32.5rem] w-full rounded-lg object-cover lg:-mx-15 lg:w-[calc(100%+7.5rem)] lg:max-w-none"
-        data-testid="news-cover"
-      />
+      <figure v-if="article.cover" class="mb-6.5 lg:-mx-15">
+        <ContentImage
+          :media="article.cover"
+          :width="1280"
+          sizes="(min-width: 960px) 840px, 100vw"
+          :lazy="false"
+          class="block max-h-[32.5rem] w-full rounded-lg object-cover"
+          data-testid="news-cover"
+        />
+        <figcaption v-if="article.cover.credit" class="mt-1 text-right text-sm text-muted" data-testid="news-cover-credit">{{ creditLabel(article.cover.credit) }}</figcaption>
+      </figure>
       <p v-if="article.lead" class="mb-5.5 text-xl leading-normal font-semibold" data-testid="news-lead">{{ article.lead }}</p>
       <ContentBody :html="body.html" class="text-[1.0625rem]" />
 

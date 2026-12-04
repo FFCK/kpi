@@ -18,6 +18,7 @@ final class NewsService
         private readonly CategoryRepository $categories,
         private readonly MediaRepository $media,
         private readonly ArticleLinks $links,
+        private readonly BodyMedia $bodyMedia,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -107,7 +108,7 @@ final class NewsService
             slug: (string) $row['slug'],
             title: CmsRules::localized($row, 'title', $language),
             lead: CmsRules::localized($row, 'lead', $language),
-            body: CmsRules::localized($row, 'body', $language),
+            body: $this->bodyMedia->complete(CmsRules::localized($row, 'body', $language), $language),
             cover: $cover === null ? null : MediaView::fromRow($cover, $language),
             publishedAt: $row['published_at'] === null ? null : self::isoDate((string) $row['published_at']),
             updatedAt: self::isoDate((string) $row['updated_at']),

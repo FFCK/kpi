@@ -65,6 +65,22 @@ normalisées) par un filtre **par liste blanche écrit sur `ext-dom`** (`App\Cms
 ajoutée (symfony/html-sanitizer tirait league/uri et n'apportait rien de plus ici). Les liens internes au site sont stockés en
 chemins relatifs (`/competitions/…`), jamais en URL absolues.
 
+**Images de la médiathèque dans le corps** (04/12/2026) : le corps ne garde que l'adresse de l'image
+(`/media/content/{chemin}`) et un texte alternatif de repli (le texte FR au moment de l'insertion). La **fiche du
+média reste la source** du texte alternatif et du crédit : à la lecture publique (`GET /news/{slug}`,
+`GET /pages/{slug}`), api2 complète chaque image dont l'adresse est celle d'un média (`?v=` ignoré) :
+
+- `alt` = texte alternatif du média dans la langue demandée (EN vide → FR) ; s'il est vide, le texte stocké reste ;
+- crédit non vide → affiché **sous l'image** : l'image (avec le lien qui ne contient qu'elle) est placée dans une
+  `<figure>` dont la `<figcaption>` porte `<span class="kpi-media-credit">© {crédit}</span>` (« © » non doublé si le
+  crédit commence déjà par lui). Une figure existante (légende reprise de WordPress) reçoit le crédit à la suite de
+  sa légende ; un paragraphe qui ne contenait que l'image est remplacé par la figure ; une image au fil d'un texte
+  est placée dans un `<span class="kpi-figure">` suivi du même `<span class="kpi-media-credit">` (pas de figure dans
+  un paragraphe) ; l'image porte aussi `data-credit` pour la visionneuse d'app3.
+
+Ce HTML enrichi n'est jamais enregistré : corriger la fiche du média suffit, le site le reprend à la prochaine
+lecture (cache d'app3 : 60 s). Les autres images (adresse externe, média supprimé) sont rendues telles quelles.
+
 ## 4. Droits
 
 - Nouvelle **capacité « Rédacteur »** (✅ Q-P4-1), indépendante du niveau de profil (un rédacteur peut être niveau 8) :
@@ -99,10 +115,13 @@ d'administration existant** (`kp_journal`, page Journal d'app4), comme le reste 
 | `GET /pages/{slug}` | page publiée : `{ slug, title, body, parent, children, seo }` |
 | `GET /menu` | arbre du menu éditorial (libellés, chemins) |
 | `GET /home` | blocs d'accueil actifs, dans l'ordre, avec leur contenu résolu (articles à la une, alerte en cours) |
-| `GET /albums/{slug}` | album : titre, médias (variantes, texte alternatif) |
+| `GET /albums/{slug}` | album : titre, médias (variantes, texte alternatif, crédit) |
 | `GET /rss.xml` | RSS 2.0 des 20 derniers articles (FR ; `?lang=en` pour l'anglais) |
 | `GET /sitemap/content.xml` | URL des articles et pages publiés (agrégé par le sitemap d'app3) |
 | `GET /redirect?path=` | redirection connue pour un chemin (`{ to, code }` ou 404), utilisée par le middleware d'app3 |
+
+Un média public (`cover`, médias d'album, logos partenaires) vaut `{ url, mime, alt, credit, width, height, variants }`
+(`credit` : texte libre, vide sans crédit). Le corps (`body`) est complété comme dit au § 3.2.
 
 Langue : paramètre `lang=fr|en` (défaut `fr`), champs EN vides → valeurs FR. **Aucune donnée personnelle** : l'article
 porte une **signature libre** saisie par le rédacteur (✅ Q-P4-3, ex. « La CNA Kayak-Polo »), le compte auteur n'est
@@ -212,6 +231,13 @@ Commande `bin/console app:import-wordpress --articles=50 --pages=<ids> [--dry-ru
   l'album « Articles » ou « Pages » s'ils n'ont pas d'album ; la reprise conserve les catégories des articles.
 - **CMS-15** — Un article repris a pour image de une la première image de son corps, qui n'y figure plus (ni en
   français ni en anglais) ; sans image dans le corps, l'image mise en avant de WordPress est reprise.
+- **CMS-16** — Dans le corps public d'un article ou d'une page, une image de la médiathèque porte le texte
+  alternatif **actuel** de sa fiche, dans la langue demandée (EN vide → FR) ; fiche sans texte → texte stocké
+  conservé ; image hors médiathèque inchangée (§ 3.2).
+- **CMS-17** — Une image du corps dont le média a un crédit est suivie de ce crédit (`© {crédit}`) : `<figure>` +
+  `<figcaption>` pour une image seule (ou seule dans son lien, son paragraphe, sa figure à légende), `<span>` au fil
+  d'un texte ; sans crédit, aucune figure n'est ajoutée. Le HTML enregistré n'est pas modifié.
+- **CMS-18** — Un média public (image de une, album, logo) expose son `credit`.
 - **CMS-12** — Un jeton de prévisualisation expiré ou falsifié est refusé ; une prévisualisation n'est jamais mise
   en cache.
 

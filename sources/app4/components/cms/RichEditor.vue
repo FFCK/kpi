@@ -1,25 +1,29 @@
 <script setup lang="ts">
-import type { Editor } from '@tiptap/vue-3'
+import { getMarkRange, type Editor, type Range } from '@tiptap/vue-3'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { TableKit } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { Youtube } from '@tiptap/extension-youtube'
 import type { CmsMedia } from '~/types/cms'
-import { IMAGE_WIDTHS, absolutizeBodyMedia, mediaSrc, relativizeBodyMedia } from '~/utils/cms'
+import { IMAGE_WIDTHS, absolutizeBodyMedia, mediaSrc, relativizeBodyMedia, type LinkDraft } from '~/utils/cms'
 
 // Rich text editor of articles, pages and forms (PAGE_CMS.md § 2, Q-P4-2: TipTap, through Nuxt UI's UEditor).
 // The toolbar only offers what the api2 HTML filter keeps (ADM-CMS-03): h2–h4, bold, italic, underline, strike,
 // lists, quote, link, image from the media library, table, YouTube video. Contextual bars: table tools
-// (ADM-CMS-09), image width (ADM-CMS-10), both shown as popovers next to the table / image (ADM-CMS-12);
-// HTML source mode (ADM-CMS-11).
+// (ADM-CMS-09), image width (ADM-CMS-10), link text / address / new tab (ADM-CMS-17), all shown as popovers next to
+// the table / image / link (ADM-CMS-12); HTML source mode (ADM-CMS-11).
 const html = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { legacyBaseUrl } = useRuntimeConfig().public
 
 // Alignment is stored as `style="text-align: …"` on paragraphs and headings (cells hold paragraphs); api2 keeps only that style.
+// A link opens in a new tab only when asked (ADM-CMS-17): no `target` by default (TipTap adds `_blank`); api2 writes `rel`.
+const STARTER_KIT = { link: { HTMLAttributes: { target: null, rel: null } } }
 const extensions = [TableKit.configure({ table: { resizable: false } }), TextAlign.configure({ types: ['heading', 'paragraph'] }), Youtube.configure({ nocookie: true, controls: true })]
 const pickerOpen = ref(false)
 const linkOpen = ref(false)
+const linkRange = ref<Range>({ from: 0, to: 0 })
+const linkDraft = ref<LinkDraft>({ text: '', href: '', newTab: false })
 const videoOpen = ref(false)
 const url = ref('')
 const replacingImage = ref(false)
@@ -55,7 +59,7 @@ const commands: Command[] = [
   { icon: 'heroicons:list-bullet', label: 'cms.editor.bullet_list', run: e => e.chain().focus().toggleBulletList().run(), active: e => e.isActive('bulletList') },
   { icon: 'heroicons:numbered-list', label: 'cms.editor.ordered_list', run: e => e.chain().focus().toggleOrderedList().run(), active: e => e.isActive('orderedList') },
   { icon: 'heroicons:chat-bubble-bottom-center-text', label: 'cms.editor.quote', run: e => e.chain().focus().toggleBlockquote().run(), active: e => e.isActive('blockquote') },
-  { icon: 'heroicons:link', label: 'cms.editor.link', run: (e) => { current = e; url.value = e.getAttributes('link').href ?? ''; linkOpen.value = true }, active: e => e.isActive('link') },
+  { icon: 'heroicons:link', label: 'cms.editor.link', run: openLinkDialog, active: e => e.isActive('link') },
   { icon: 'heroicons:photo', label: 'cms.editor.image', run: (e) => { current = e; pickerOpen.value = true } },
   { icon: 'heroicons:table-cells', label: 'cms.editor.table', run: e => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { icon: 'heroicons:film', label: 'cms.editor.video', run: (e) => { current = e; url.value = ''; videoOpen.value = true } },
@@ -84,8 +88,9 @@ function setImageWidth(editor: Editor, width: number | null) {
 }
 
 const imageSelected = (editor: Editor) => editor.isActive('image')
-// An image inside a cell gets the image tools, not the table ones.
-const inTableOutsideImage = (editor: Editor) => editor.isActive('table') && !editor.isActive('image')
+const inLink = (editor: Editor) => editor.isActive('link') && !editor.isActive('image')
+// An image or a link inside a cell gets its own tools, not the table ones.
+const inTableOutsideImage = (editor: Editor) => editor.isActive('table') && !editor.isActive('image') && !editor.isActive('link')
 const POPOVER_OPTIONS = { placement: 'top-start' as const }
 
 // The table tools hang from the whole table, not from the caret, so they stay put while one types in a cell.
@@ -131,18 +136,60 @@ function insertImage(media: CmsMedia) {
   } else if (media.mime.startsWith('image/')) {
     current?.chain().focus().setImage({ src: mediaSrc(src, legacyBaseUrl), alt: media.alt_fr }).run()
   } else {
-    current?.chain().focus().insertContent(`<a href="${src}">${media.name}</a>`).run()
+    // A document opens in a new tab (ADM-CMS-17).
+    current?.chain().focus().insertContent({ type: 'text', text: media.name, marks: [{ type: 'link', attrs: { href: src, target: '_blank' } }] }).run()
   }
 }
 
-function applyLink() {
-  linkOpen.value = false
-  const chain = current?.chain().focus().extendMarkRange('link')
-  if (!url.value.trim()) {
-    chain?.unsetLink().run()
+/** The whole link the cursor is in, or the selection. */
+function currentLinkRange(editor: Editor): Range {
+  const { from, to, $from } = editor.state.selection
+  return getMarkRange($from, editor.schema.marks.link!) ?? { from, to }
+}
+
+function currentLink(editor: Editor): LinkDraft {
+  const { from, to } = currentLinkRange(editor)
+  const attributes = editor.getAttributes('link')
+  return { text: editor.state.doc.textBetween(from, to), href: attributes.href ?? '', newTab: attributes.target === '_blank' }
+}
+
+/** Identifies the link of the popover: its form starts afresh when the cursor moves to another link. */
+function linkKey(editor: Editor): string {
+  const { from, to } = currentLinkRange(editor)
+  return `${from}-${to}-${editor.getAttributes('link').href ?? ''}`
+}
+
+function openLinkDialog(editor: Editor) {
+  current = editor
+  linkRange.value = currentLinkRange(editor)
+  linkDraft.value = currentLink(editor)
+  linkOpen.value = true
+}
+
+/** Writes the text (when changed), address and new tab of the link over its range; an empty address removes it. */
+function applyLink(editor: Editor, range: Range, draft: LinkDraft) {
+  const href = draft.href.trim()
+  const chain = editor.chain().focus()
+  if (!href) {
+    chain.setTextSelection(range).unsetLink().run()
     return
   }
-  chain?.setLink({ href: url.value.trim() }).run()
+  const attrs = { href, target: draft.newTab ? '_blank' : null }
+  const text = draft.text.trim() ? draft.text : href
+  if (text === editor.state.doc.textBetween(range.from, range.to)) {
+    chain.setTextSelection(range).setLink(attrs).run()
+  } else {
+    chain.insertContentAt(range, { type: 'text', text, marks: [{ type: 'link', attrs }] }).run()
+  }
+}
+
+function applyLinkDialog(draft: LinkDraft) {
+  linkOpen.value = false
+  if (current) applyLink(current, linkRange.value, draft)
+}
+
+function removeLink(editor: Editor) {
+  editor.chain().focus().setTextSelection(currentLinkRange(editor)).unsetLink().run()
 }
 
 function insertVideo() {
@@ -168,7 +215,7 @@ function insertVideo() {
         <UButton size="sm" variant="ghost" color="neutral" :aria-label="t('cms.editor.source_cancel')" @click="sourceOpen = false">{{ t('cms.editor.source_cancel') }}</UButton>
       </div>
     </div>
-    <UEditor v-else v-slot="{ editor }" v-model="content" content-type="html" :extensions="extensions" :mention="false" class="min-h-64">
+    <UEditor v-else v-slot="{ editor }" v-model="content" content-type="html" :starter-kit="STARTER_KIT" :extensions="extensions" :mention="false" class="min-h-64">
       <div class="flex flex-wrap gap-0.5 border-b border-header-200 dark:border-header-700 p-1" role="toolbar" :aria-label="t('cms.editor.toolbar')">
         <UButton
           v-for="command in commands"
@@ -226,15 +273,26 @@ function insertVideo() {
           <UButton size="xs" variant="outline" color="neutral" icon="heroicons:arrow-path" :aria-label="t('cms.editor.image_replace')" @click="replaceImage(editor)">{{ t('cms.editor.image_replace') }}</UButton>
         </div>
       </BubbleMenu>
+      <BubbleMenu
+        :editor="editor"
+        plugin-key="cmsLinkTools"
+        :should-show="() => inLink(editor)"
+        :options="POPOVER_OPTIONS"
+        :update-delay="0"
+      >
+        <div class="w-80 rounded-lg border border-header-300 dark:border-header-600 bg-white dark:bg-header-900 p-2 shadow-lg" role="group" :aria-label="t('cms.editor.link_tools')">
+          <CmsLinkForm
+            :key="linkKey(editor)"
+            :initial="currentLink(editor)"
+            @apply="draft => applyLink(editor, currentLinkRange(editor), draft)"
+            @remove="removeLink(editor)"
+          />
+        </div>
+      </BubbleMenu>
     </UEditor>
     <CmsMediaPicker :open="pickerOpen" :type="replacingImage ? 'image' : undefined" @close="closePicker" @select="insertImage" />
     <AdminModal :open="linkOpen" :title="t('cms.editor.link')" @close="linkOpen = false">
-      <form class="space-y-3" @submit.prevent="applyLink">
-        <UFormField :label="t('cms.editor.url')" :help="t('cms.editor.link_help')">
-          <UInput v-model="url" class="w-full" placeholder="https://… ou /competitions/…" autofocus />
-        </UFormField>
-        <UButton type="submit">{{ t('common.validate') }}</UButton>
-      </form>
+      <CmsLinkForm :initial="linkDraft" :auto="!linkDraft.href" @apply="applyLinkDialog" @remove="applyLinkDialog({ ...linkDraft, href: '' })" />
     </AdminModal>
     <AdminModal :open="videoOpen" :title="t('cms.editor.video')" @close="videoOpen = false">
       <form class="space-y-3" @submit.prevent="insertVideo">

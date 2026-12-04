@@ -5,7 +5,7 @@ namespace App\Cms\Dto;
 use App\Cms\CmsRules;
 use App\Cms\MediaUrls;
 
-/** Média public : URL, texte alternatif localisé, dimensions et variantes WebP (FEATURE_CMS.md § 5.3). */
+/** Média public : URL, texte alternatif localisé, crédit (CMS-18), dimensions et variantes WebP (FEATURE_CMS.md § 5.3). */
 final class MediaView implements \JsonSerializable
 {
     /** @param list<array{width: int, url: string}> $variants */
@@ -13,6 +13,7 @@ final class MediaView implements \JsonSerializable
         public readonly string $url,
         public readonly string $mime,
         public readonly string $alt,
+        public readonly string $credit,
         public readonly ?int $width,
         public readonly ?int $height,
         public readonly array $variants,
@@ -33,6 +34,7 @@ final class MediaView implements \JsonSerializable
             url: MediaUrls::url($path) . '?v=' . $version,
             mime: (string) $row['mime'],
             alt: CmsRules::localized($row, 'alt', $language),
+            credit: trim((string) ($row['credit'] ?? '')),
             width: $width,
             height: $row['height'] === null ? null : (int) $row['height'],
             variants: $isImage ? array_map(
@@ -50,6 +52,7 @@ final class MediaView implements \JsonSerializable
             'url' => $this->url,
             'mime' => $this->mime,
             'alt' => $this->alt,
+            'credit' => $this->credit,
             'width' => $this->width,
             'height' => $this->height,
             'variants' => $this->variants,

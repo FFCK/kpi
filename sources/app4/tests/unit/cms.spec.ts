@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canAdministerContent, canEditContent, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
-  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
+  canHaveMenuChildren, isReservedPageSlug, opensInNewTab, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
 describe('editorial rights', () => {
@@ -102,5 +102,22 @@ describe('formatSqlDateTime', () => {
     expect(formatSqlDateTime('2026-11-30 14:05:00', 'fr')).toContain('2026')
     expect(formatSqlDateTime(null, 'fr')).toBe('')
     expect(formatSqlDateTime('not a date', 'fr')).toBe('')
+  })
+})
+
+describe('links of the rich text editor (ADM-CMS-17)', () => {
+  it.each([
+    ['https://www.ffck.org', true],
+    ['http://example.org/page', true],
+    ['/media/content/2026/11/reglement.pdf', true],
+    ['/docs/Reglement.PDF?v=2', true],
+    ['/media/content/2026/11/photo.jpg', false],
+    ['/competitions/2026/N1H', false],
+    ['#regles', false],
+    ['mailto:contact@kayak-polo.info', false],
+    ['tel:+33100000000', false],
+    ['', false],
+  ])('%s opens in a new tab by default: %s', (href, expected) => {
+    expect(opensInNewTab(href)).toBe(expected)
   })
 })

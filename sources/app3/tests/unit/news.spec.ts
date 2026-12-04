@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  creditLabel,
   isNewsPageOutOfRange,
   mediaSrcset,
   mediaUrl,
@@ -112,5 +113,13 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
       'author': { '@type': 'Organization', 'name': 'La CNA Kayak-Polo' },
       'publisher': { '@type': 'Organization', 'name': 'kayak-polo.info' },
     })
+  })
+})
+
+describe('credit of a media (NEWS-12)', () => {
+  it('is prefixed with ©, never twice, like the body images of api2', () => {
+    expect(creditLabel('Jean Dupont')).toBe('© Jean Dupont')
+    expect(creditLabel('© FFCK')).toBe('© FFCK')
+    expect(creditLabel('  ')).toBe('')
   })
 })

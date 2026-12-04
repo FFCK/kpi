@@ -42,11 +42,15 @@ public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique �
 Le site public est mis à jour **immédiatement** à chaque publication. Un brouillon est sauvegardé automatiquement dans
 le navigateur toutes les 30 secondes et proposé à la réouverture.
 
-## Tableaux, images et source HTML dans l'éditeur
+## Tableaux, images, liens et source HTML dans l'éditeur
 
 - **Tableau** : dans un tableau, une seconde barre apparaît (ligne ou colonne avant / après, supprimer la ligne, la
   colonne ou le tableau, fusionner / scinder les cellules, ligne d'en-tête).
 - **Image** : cliquez sur une image pour choisir sa largeur (100 à 600 px, ou taille d'origine) ; la hauteur suit.
+- **Lien** : cliquez dans un lien pour modifier, dans la fenêtre qui s'ouvre à côté, son texte, son adresse et
+  « Ouvrir dans un nouvel onglet », puis **Appliquer** (ou **Retirer le lien**). La case est cochée d'office pour un
+  site externe ou un document (PDF), décochée pour une page du site. Le bouton « Lien » de la barre crée un lien sur le
+  texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un nouvel onglet.
 - **Source HTML** (dernier bouton de la barre) : affiche le HTML du contenu pour le copier, le coller ou le corriger,
   puis **Appliquer**. Ce qui n'est pas autorisé (styles, scripts, balises inconnues) est retiré à l'enregistrement.
 
@@ -60,7 +64,10 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 
 - Envoi par glisser-déposer : JPEG, PNG, WebP, PDF (20 Mo maximum). Les photos sont redimensionnées
   automatiquement et leurs métadonnées (position GPS…) supprimées.
-- **Texte alternatif** obligatoire pour une image (accessibilité).
+- **Texte alternatif** obligatoire pour une image (accessibilité) : c'est lui que lisent les lecteurs d'écran et
+  qui s'affiche si l'image ne se charge pas. Le **crédit** saisi s'affiche sous l'image (« © … »), dans le corps des
+  articles et des pages, sous l'image de une et dans la visionneuse. Le site reprend toujours la fiche **actuelle** :
+  corriger le texte alternatif ou le crédit dans la médiathèque suffit, sans réinsérer l'image (une minute au plus).
 - **Remplacer le fichier** garde la même adresse : les articles qui l'utilisent sont mis à jour.
 - **Albums** : les médias utilisés par les articles et les pages sont rangés automatiquement dans les albums
   « Articles » et « Pages ».

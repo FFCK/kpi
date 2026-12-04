@@ -151,3 +151,24 @@ export function draftStorageKey(kind: 'article' | 'page', id: number | 'new'): s
 
 /** Widths offered for an image of a body (px, written in the `width` attribute that the api2 filter keeps, ADM-CMS-10). */
 export const IMAGE_WIDTHS = [100, 150, 200, 300, 450, 600] as const
+
+const EXTERNAL_LINK = /^https?:\/\//i
+const DOCUMENT_LINK = /\.pdf(?:[?#]|$)/i
+const MEDIA_LINK = /^\/media\//
+const IMAGE_FILE = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i
+
+/**
+ * Whether a link opens in a new tab by default (ADM-CMS-17): an external address or a document (a PDF, or a file
+ * of the media library that is not an image); a page of the site, an anchor, `mailto:` and `tel:` stay in the tab.
+ */
+export function opensInNewTab(href: string): boolean {
+  const url = href.trim()
+  return EXTERNAL_LINK.test(url) || DOCUMENT_LINK.test(url) || (MEDIA_LINK.test(url) && !IMAGE_FILE.test(url))
+}
+
+/** What the link form edits (ADM-CMS-17). */
+export interface LinkDraft {
+  text: string
+  href: string
+  newTab: boolean
+}

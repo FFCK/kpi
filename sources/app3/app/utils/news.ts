@@ -11,6 +11,8 @@ export interface MediaView {
   url: string
   mime: string
   alt: string
+  /** Free text of the media library, empty without credit (CMS-18). */
+  credit: string
   width: number | null
   height: number | null
   variants: MediaVariant[]
@@ -113,6 +115,14 @@ export function relatedNewsApiPath(kind: ArticleLink['kind'], ref: string, local
 /** Media are served by the legacy host (`/media/content/…`, FEATURE_CMS.md § 5.3). */
 export function mediaUrl(url: string, legacyBaseUrl: string): string {
   return url.startsWith('/') ? `${legacyBaseUrl.replace(/\/+$/, '')}${url}` : url
+}
+
+const COPYRIGHT = '©'
+
+/** « © {credit} », as api2 writes it under the images of a body (FEATURE_CMS.md § 3.2); empty without credit. */
+export function creditLabel(credit: string): string {
+  const text = credit.trim()
+  return text === '' || text.startsWith(COPYRIGHT) ? text : `${COPYRIGHT} ${text}`
 }
 
 /** Smallest variant at least `width` px wide, the largest one otherwise, the original without variants. */

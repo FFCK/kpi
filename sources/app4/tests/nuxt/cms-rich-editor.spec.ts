@@ -1,5 +1,5 @@
 // PAGE_CMS.md § 2 (ADM-CMS-03) — the rich text editor only offers what the api2 HTML filter keeps.
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import type { Editor } from '@tiptap/vue-3'
@@ -7,7 +7,12 @@ import RichEditor from '../../components/cms/RichEditor.vue'
 import { bodyButton, track } from './modal-helpers'
 import { t } from './helpers'
 
-mockNuxtImport('useCmsApi', () => () => ({ media: vi.fn().mockResolvedValue({ items: [], pages: 1 }), uploadMedia: vi.fn() }))
+const { media } = vi.hoisted(() => ({ media: vi.fn() }))
+mockNuxtImport('useCmsApi', () => () => ({ media, uploadMedia: vi.fn() }))
+beforeEach(() => {
+  media.mockReset()
+  media.mockResolvedValue({ items: [], pages: 1 })
+})
 
 const COMMAND_LABELS = [
   'h2', 'h3', 'h4', 'bold', 'italic', 'underline', 'strike', 'align_left', 'align_center', 'align_right', 'align_justify', 'bullet_list', 'ordered_list',
@@ -52,7 +57,7 @@ describe('CmsRichEditor', () => {
     wrapper.find(`[role="toolbar"] button[aria-label="${t('cms.editor.link')}"]`).element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await nextTick()
     await vi.waitFor(() => expect(document.body.textContent).toContain(t('cms.editor.link_help')))
-    expect(bodyButton(t('common.validate'))).toBeDefined()
+    expect(bodyButton(t('cms.editor.link_apply'))).toBeDefined()
   })
 
   it('opens the video dialog from the toolbar', async () => {
@@ -180,4 +185,101 @@ describe('CmsRichEditor', () => {
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     expect(wrapper.find('textarea').exists()).toBe(false)
   })
+
+  // ADM-CMS-17
+  describe('links', () => {
+    const LINK_TOOLS = () => `[role="group"][aria-label="${t('cms.editor.link_tools')}"]`
+    const html = (ed: Editor) => new DOMParser().parseFromString(ed.getHTML(), 'text/html')
+    const linkForm = (root: ParentNode) => ({
+      text: root.querySelector<HTMLInputElement>('[data-testid="link-text"]')!,
+      href: root.querySelector<HTMLInputElement>('[data-testid="link-href"]')!,
+      newTab: root.querySelector<HTMLButtonElement>('[data-testid="link-new-tab"]')!,
+    })
+    const type = async (input: HTMLInputElement, value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await nextTick()
+    }
+    // The popover form starts afresh with the link the cursor is in, a tick after the selection moved.
+    const openLink = async (wrapper: Awaited<ReturnType<typeof editor>>, href: string) => {
+      await vi.waitFor(() => expect(wrapper.find(LINK_TOOLS()).find<HTMLInputElement>('[data-testid="link-href"]').element.value).toBe(href))
+      return linkForm(wrapper.find(LINK_TOOLS()).element)
+    }
+    const checked = (checkbox: HTMLElement) => checkbox.getAttribute('aria-checked') === 'true' || checkbox.getAttribute('data-state') === 'checked'
+
+    it('never adds a new tab to a link that does not ask for it', async () => {
+      const { ed } = await tiptap('<p><a href="/competitions/2026/N1H">Résultats</a></p>')
+      expect(html(ed).querySelector('a')?.hasAttribute('target')).toBe(false)
+    })
+
+    it('shows the link popover next to the link the cursor is in, with its text, address and new tab state', async () => {
+      const { wrapper, ed } = await tiptap('<p>Voir <a href="https://www.ffck.org" target="_blank">la FFCK</a> ici</p>')
+      expect(wrapper.find(LINK_TOOLS()).exists()).toBe(false)
+      ed.commands.setTextSelection(9)
+      const form = await openLink(wrapper, 'https://www.ffck.org')
+      expect(wrapper.find('[role="toolbar"][aria-label="' + t('cms.editor.toolbar') + '"] [data-testid="link-href"]').exists()).toBe(false)
+      expect(form.text.value).toBe('la FFCK')
+      expect(form.href.value).toBe('https://www.ffck.org')
+      expect(checked(form.newTab)).toBe(true)
+    })
+
+    it('changes the text, the address and the new tab of the whole link', async () => {
+      const { wrapper, ed } = await tiptap('<p>Voir <a href="https://www.ffck.org" target="_blank">la FFCK</a> ici</p>')
+      ed.commands.setTextSelection(9)
+      const form = await openLink(wrapper, 'https://www.ffck.org')
+      await type(form.text, 'les résultats')
+      await type(form.href, '/competitions/2026/N1H')
+      form.newTab.click()
+      await nextTick()
+      expect(checked(form.newTab)).toBe(false)
+      // The popover is not attached to the test document: jsdom submits only connected forms.
+      expect(wrapper.find(LINK_TOOLS()).find(`button[type="submit"][aria-label="${t('cms.editor.link_apply')}"]`).exists()).toBe(true)
+      await wrapper.find(LINK_TOOLS()).find('form').trigger('submit')
+      const link = html(ed).querySelector('a')!
+      expect(link.textContent).toBe('les résultats')
+      expect(link.getAttribute('href')).toBe('/competitions/2026/N1H')
+      expect(link.hasAttribute('target')).toBe(false)
+      expect(html(ed).body.textContent).toBe('Voir les résultats ici')
+    })
+
+    it('removes the link, keeping its text', async () => {
+      const { wrapper, ed } = await tiptap('<p>Voir <a href="/x">ici</a></p>')
+      ed.commands.setTextSelection(7)
+      await openLink(wrapper, '/x')
+      await click(wrapper, t('cms.editor.link_remove'))
+      expect(html(ed).querySelector('a')).toBeNull()
+      expect(html(ed).body.textContent).toBe('Voir ici')
+    })
+
+    it('creates a link from the toolbar: the selection as text, a new tab checked for an external address', async () => {
+      const { wrapper, ed } = await tiptap('<p>Voir la FFCK</p>')
+      ed.commands.setTextSelection({ from: 6, to: 13 })
+      await click(wrapper, t('cms.editor.link'))
+      await vi.waitFor(() => expect(document.body.querySelector('[data-testid="link-href"]')).not.toBeNull())
+      const form = linkForm(document.body)
+      expect(form.text.value).toBe('la FFCK')
+      expect(checked(form.newTab)).toBe(false)
+      await type(form.href, 'https://www.ffck.org')
+      expect(checked(form.newTab)).toBe(true)
+      await type(form.href, '/competitions')
+      expect(checked(form.newTab)).toBe(false)
+      await type(form.href, '/media/content/2026/11/reglement.pdf')
+      expect(checked(form.newTab)).toBe(true)
+      bodyButton(t('cms.editor.link_apply'))!.click()
+      await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('target')).toBe('_blank'))
+      expect(html(ed).querySelector('a')?.textContent).toBe('la FFCK')
+    })
+
+    it('inserts a document of the media library as a link opening in a new tab', async () => {
+      media.mockResolvedValue({ items: [{ id: 3, name: 'reglement.pdf', mime: 'application/pdf', url: '/media/content/2026/11/reglement.pdf?v=1', thumbnail: '', alt_fr: '', alt_en: '', credit: '' }], pages: 1 })
+      const { wrapper, ed } = await tiptap('<p>Texte</p>')
+      ed.commands.setTextSelection(6)
+      await click(wrapper, t('cms.editor.image'))
+      await vi.waitFor(() => expect(bodyButton('reglement.pdf')).toBeDefined())
+      bodyButton('reglement.pdf')!.click()
+      await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('target')).toBe('_blank'))
+      expect(html(ed).querySelector('a')?.textContent).toBe('reglement.pdf')
+    })
+  })
 })
+
