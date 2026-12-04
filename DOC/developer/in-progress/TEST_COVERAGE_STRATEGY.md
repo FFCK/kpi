@@ -86,7 +86,7 @@ Mesurée en local le 19/11/2026 sur `3b02b69` + ces changements (Vitest 5.1.1, v
 | app2 | **39,8 %** | 39,8 | 02/12/2026 (ticket 06) : 166 tests (17 fichiers), 71 fichiers dont 42 `.vue` ; 2,9 % au 19/11 |
 | app3 + kpi-layer | **91,5 %** | 91 | 440 tests (unit + nuxt + e2e), 192 fichiers dont 130 `.vue` |
 | app4 | **23,7 %** | 23,7 | 674 tests (unit + nuxt), 237 fichiers dont 153 `.vue` ; lots 1 à 4 du scoring et lot 5 (éditorial) livrés (ticket 02) |
-| api2 | **58,6 %** | 58 | Mesuré en CI à 51,0 % (PCOV, unit + integration, PR #408), puis 58,6 % en local le 02/12/2026 (ticket 04 ; plancher arrondi en dessous, PHP 8.3 et MariaDB 10.11 en local) |
+| api2 | **58,6 %** | 69,5 | Mesuré en CI à 51,0 % (PCOV, unit + integration, PR #408), puis 58,6 % en local le 02/12/2026 (ticket 04 ; PHP 8.3 et MariaDB 10.11 en local). Plancher relevé ensuite (ticket 05) : 70,0 % mesuré en local, `src/Controller/` de 30,6 % à 54,9 % |
 
 ⚠️ **Le taux de lignes d'un `.vue` dépend du compilateur** : avec le seul `@vitejs/plugin-vue`, app4 affichait
 3,3 % (templates comptés comme du code) ; avec le projet `nuxt` (même mécanisme qu'app3) 9,9 %. Les planchers

@@ -185,3 +185,13 @@ la feuille de match est éditée par les profils ≤ 7 et 9 ; on n'y ajoute qu'u
 | Feuille de présence de 9396 | 9513 (E), 9516 (C) et 9518 (-) ajoutables à un match ; 9514 (A), 9517 (X) non ajoutables |
 | Matchs 9471 (J1), 9472 (J1), 9473 (J2), 9474 (J2) | 9471 = source (9395 en A : 9511, 9512) ; 9395 est B dans 9472 ; seul 9474 est validé |
 | `TCOMP` (4), `TORGA` (6), `TTEAMP` (7), `TVIEWP` (8), `TSCOREP` (9) | les deux copies / la copie journée seule / aucune copie / lecture seule / feuille de match sans copie |
+
+## Contrôleurs d'administration (ticket test-coverage 05)
+
+Les tests `tests/Integration/Admin*Test.php` du ticket réutilisent les comptes `T*` et les données ci-dessus, sans
+ligne dédiée. Deux ajustements du schéma les servent :
+
+| Élément | Pourquoi |
+|---|---|
+| `kp_match.Id` en `AUTO_INCREMENT` | comme en production (`SQL/kpi_structure.sql`) : la copie de compétition insère des matchs sans `Id` |
+| Tables `kp_tv` et `kp_tv_label` (vides) | pupitre TV (`AdminTvTest`) : voies, libellés et scénarios |

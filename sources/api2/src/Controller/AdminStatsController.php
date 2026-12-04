@@ -1382,8 +1382,8 @@ class AdminStatsController extends AbstractController
 
         return array_map(fn($row) => [
             'matric' => $row['matric'],
-            'nom' => mb_strtoupper($row['nom']),
-            'prenom' => mb_convert_case(strtolower($row['prenom']), MB_CASE_TITLE, "UTF-8"),
+            'nom' => mb_strtoupper($row['nom'] ?? ''),
+            'prenom' => mb_convert_case(strtolower($row['prenom'] ?? ''), MB_CASE_TITLE, "UTF-8"),
             'sexe' => $row['sexe'],
             'naissance' => $row['naissance'],
             'clubActuel' => $row['clubActuel'],
@@ -1418,8 +1418,8 @@ class AdminStatsController extends AbstractController
 
         return array_map(fn($row) => [
             'matric' => $row['matric'],
-            'nom' => mb_strtoupper($row['nom']),
-            'prenom' => mb_convert_case(strtolower($row['prenom']), MB_CASE_TITLE, "UTF-8"),
+            'nom' => mb_strtoupper($row['nom'] ?? ''),
+            'prenom' => mb_convert_case(strtolower($row['prenom'] ?? ''), MB_CASE_TITLE, "UTF-8"),
             'sexe' => $row['sexe'],
             'naissance' => $row['naissance'],
             'clubActuel' => $row['clubActuel'],

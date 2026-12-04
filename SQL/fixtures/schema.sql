@@ -258,7 +258,7 @@ CREATE TABLE `kp_competition_equipe_joueur` (
 
 DROP TABLE IF EXISTS `kp_match`;
 CREATE TABLE `kp_match` (
-  `Id` int(10) UNSIGNED NOT NULL,
+  `Id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,  -- comme la prod (kpi_structure.sql) : la copie de compétition insère sans Id
   `Id_journee` int(11) NOT NULL DEFAULT 0,
   `Libelle` varchar(30) DEFAULT NULL,
   `Type` char(1) NOT NULL DEFAULT 'C',
@@ -981,3 +981,24 @@ WHERE d.role = 'RC';
 ALTER TABLE `kp_user_mandat` ADD CONSTRAINT `chk_fixture_rename_failure` CHECK (`filtre_competition` NOT LIKE '%|TSTFAIL|%');
 SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------- fin ticket RSF-03
+
+-- ---------------------------------------------------------------- pupitre TV (PAGE_TV_CONTROL_PANEL.md)
+-- Consommé par tests/Integration/AdminTvTest.php. kp_tv : SQL/kpi_structure.sql ; kp_tv_label :
+-- SQL/20260304_create_kp_tv_label.sql.
+DROP TABLE IF EXISTS `kp_tv`;
+CREATE TABLE `kp_tv` (
+  `Voie` int(11) NOT NULL,
+  `Url` varchar(1024) NOT NULL,
+  `intervalle` int(11) NOT NULL DEFAULT 10000,
+  PRIMARY KEY (`Voie`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+DROP TABLE IF EXISTS `kp_tv_label`;
+CREATE TABLE `kp_tv_label` (
+  `id`     int(11)                    NOT NULL AUTO_INCREMENT,
+  `type`   enum('channel','scenario') NOT NULL,
+  `number` int(11)                    NOT NULL,
+  `label`  varchar(100)               NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `type_number` (`type`, `number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
