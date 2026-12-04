@@ -49,7 +49,12 @@ class PublicCompetitionController extends AbstractController
     }
 
     #[Route('/seasons', name: 'public_seasons', methods: ['GET'])]
-    #[OA\Get(path: '/seasons', summary: 'Seasons having published competitions, and the active season', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/seasons',
+        summary: 'Seasons having published competitions, and the active season',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/Seasons'))],
+    )]
     public function seasons(): JsonResponse
     {
         return $this->cached($this->competitions->seasons(), self::SLOW_MAX_AGE);
@@ -60,6 +65,7 @@ class PublicCompetitionController extends AbstractController
         path: '/group/{season}/{code}/competitions',
         summary: 'Published competitions of a group with their compact ranking, and the linked events',
         tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/GroupCompetitions'))],
     )]
     public function groupCompetitions(string $season, string $code): JsonResponse
     {
@@ -67,14 +73,24 @@ class PublicCompetitionController extends AbstractController
     }
 
     #[Route('/competition/{season}/{code}', name: 'public_competition', methods: ['GET'])]
-    #[OA\Get(path: '/competition/{season}/{code}', summary: 'Competition header, sibling competitions and linked events', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/competition/{season}/{code}',
+        summary: 'Competition header, sibling competitions and linked events',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/CompetitionDetails'))],
+    )]
     public function competition(string $season, string $code): JsonResponse
     {
         return $this->respond($season, $code, fn () => $this->competitions->competition($season, $code));
     }
 
     #[Route('/competition/{season}/{code}/games', name: 'public_competition_games', methods: ['GET'])]
-    #[OA\Get(path: '/competition/{season}/{code}/games', summary: 'Published games of a competition (format of /group/…/games)', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/competition/{season}/{code}/games',
+        summary: 'Published games of a competition (format of /group/…/games)',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/ResultsGame')))],
+    )]
     public function games(string $season, string $code): JsonResponse
     {
         return $this->respondForCompetition(
@@ -85,7 +101,12 @@ class PublicCompetitionController extends AbstractController
     }
 
     #[Route('/competition/{season}/{code}/charts', name: 'public_competition_charts', methods: ['GET'])]
-    #[OA\Get(path: '/competition/{season}/{code}/charts', summary: 'Rounds and phases of a competition (format of /event/{id}/charts)', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/competition/{season}/{code}/charts',
+        summary: 'Rounds and phases of a competition (format of /event/{id}/charts)',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/CompetitionChart')))],
+    )]
     public function charts(string $season, string $code): JsonResponse
     {
         return $this->respondForCompetition(
@@ -96,14 +117,24 @@ class PublicCompetitionController extends AbstractController
     }
 
     #[Route('/competition/{season}/{code}/ranking', name: 'public_competition_ranking', methods: ['GET'])]
-    #[OA\Get(path: '/competition/{season}/{code}/ranking', summary: 'General ranking of a competition, with medals', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/competition/{season}/{code}/ranking',
+        summary: 'General ranking of a competition, with medals',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/Ranking'))],
+    )]
     public function ranking(string $season, string $code): JsonResponse
     {
         return $this->respond($season, $code, fn () => $this->competitions->ranking($season, $code));
     }
 
     #[Route('/competition/{season}/{code}/info', name: 'public_competition_info', methods: ['GET'])]
-    #[OA\Get(path: '/competition/{season}/{code}/info', summary: 'Gamedays with officials, teams by pool, schema', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/competition/{season}/{code}/info',
+        summary: 'Gamedays with officials, teams by pool, schema',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/CompetitionInfo'))],
+    )]
     public function info(string $season, string $code): JsonResponse
     {
         return $this->respond($season, $code, fn () => $this->competitions->info($season, $code), self::SLOW_MAX_AGE);
@@ -115,6 +146,7 @@ class PublicCompetitionController extends AbstractController
         summary: 'Available statistics of a competition, timeline statistics published on the surface included',
         tags: [self::DOC_TAG],
         parameters: [new OA\Parameter(name: 'surface', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['app2', 'app3'], default: 'app3'))],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/StatKinds'))],
     )]
     public function statKinds(string $season, string $code, Request $request): JsonResponse
     {
@@ -152,6 +184,7 @@ class PublicCompetitionController extends AbstractController
             new OA\Parameter(name: 'limit', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, default: 20)),
             new OA\Parameter(name: 'surface', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['app2', 'app3'], default: 'app3')),
         ],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/Stat'))],
     )]
     public function stat(string $season, string $code, string $kind, Request $request): JsonResponse
     {
@@ -185,7 +218,12 @@ class PublicCompetitionController extends AbstractController
     }
 
     #[Route('/event/{id}/competitions', name: 'public_event_competitions', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[OA\Get(path: '/event/{id}/competitions', summary: 'Published event header and its published competitions', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/event/{id}/competitions',
+        summary: 'Published event header and its published competitions',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/EventCompetitions'))],
+    )]
     public function eventCompetitions(int $id): JsonResponse
     {
         $data = $this->competitions->eventCompetitions($id);

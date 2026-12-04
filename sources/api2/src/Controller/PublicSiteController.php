@@ -83,7 +83,12 @@ class PublicSiteController extends AbstractController
     }
 
     #[Route('/calendar/groups', name: 'public_calendar_groups', methods: ['GET'])]
-    #[OA\Get(path: '/calendar/groups', summary: 'Groups having published competitions, by section (Divers included): calendar filter', tags: [self::DOC_TAG])]
+    #[OA\Get(
+        path: '/calendar/groups',
+        summary: 'Groups having published competitions, by section (Divers included): calendar filter',
+        tags: [self::DOC_TAG],
+        responses: [new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(ref: '#/components/schemas/GroupSections'))],
+    )]
     public function calendarGroups(): JsonResponse
     {
         return $this->cached($this->site->calendarGroups(), self::SHORT_MAX_AGE);

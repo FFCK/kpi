@@ -77,7 +77,11 @@ class ScoringLiveController extends AbstractController
         summary: 'Program of a pitch: current match, next match, display settings (public)',
         tags: ['6. Scoring (public live)'],
         responses: [
-            new OA\Response(response: 200, description: 'Program + resolved display settings + Mercure addressing')
+            new OA\Response(
+                response: 200,
+                description: 'Program + resolved display settings + Mercure addressing',
+                content: new OA\JsonContent(ref: '#/components/schemas/OverlayProgram')
+            )
         ]
     )]
     public function program(int $event, string $pitch, Request $request): JsonResponse

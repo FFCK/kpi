@@ -1,0 +1,401 @@
+# Response schemas of the public endpoints consumed by app3 (public website) and app4 (video overlay).
+#
+# They are the CONTRACT between api2 and its Nuxt clients: each one mirrors the TypeScript type the client
+# reads (kpi-layer/app/utils/results/types.ts, app4/composables/useOverlayProgram.ts). The controllers
+# reference them from their #[OA\Get(responses: …)] attribute, and tests/Integration/PublicApiContractTest.php
+# checks the real responses against them: renaming a field, changing its type or making it nullable breaks
+# that test, not the client in production.
+#
+# `required` lists the fields the clients read; a property absent from the schema is allowed (an extra field
+# breaks nobody). OpenAPI 3.1: a nullable field is `type: [<type>, 'null']`.
+#
+# Kept apart from nelmio_api_doc.yaml for readability; `documentation.components` must be defined here only
+# (Symfony replaces, rather than merges, a key defined in two files).
+nelmio_api_doc:
+    documentation:
+        components:
+            schemas:
+                # ------------------------------------------------------------------ results (API_PUBLIC_RESULTS.md)
+                Seasons:
+                    type: object
+                    required: [active, seasons]
+                    properties:
+                        active: { type: [string, 'null'], example: '2026' }
+                        seasons: { type: array, items: { type: string, example: '2026' } }
+
+                CompetitionType: { type: string, enum: [CHPT, CP, MULTI] }
+                CompetitionStatus: { type: string, enum: [ATT, ON, END] }
+
+                TeamRef:
+                    type: object
+                    required: [id, number, label, logo]
+                    properties:
+                        id: { type: integer }
+                        number: { type: [integer, 'null'] }
+                        label: { type: string }
+                        logo: { type: [string, 'null'] }
+
+                RankingRow:
+                    description: Detail columns (won … goal_diff) only in the general ranking of a CHPT or a CP.
+                    type: object
+                    required: [rank, team, points, played, medal]
+                    properties:
+                        rank: { type: integer }
+                        team: { $ref: '#/components/schemas/TeamRef' }
+                        points: { type: number }
+                        played: { type: integer }
+                        won: { type: integer }
+                        drawn: { type: integer }
+                        lost: { type: integer }
+                        forfeits: { type: integer }
+                        goals_for: { type: integer }
+                        goals_against: { type: integer }
+                        goal_diff: { type: integer }
+                        medal: { type: [integer, 'null'], enum: [1, 2, 3, null] }
+
+                Ranking:
+                    type: object
+                    required: [status, type, qualified, eliminated, rows]
+                    properties:
+                        status: { $ref: '#/components/schemas/CompetitionStatus' }
+                        type: { $ref: '#/components/schemas/CompetitionType' }
+                        qualified: { type: integer }
+                        eliminated: { type: integer }
+                        rows: { type: array, items: { $ref: '#/components/schemas/RankingRow' } }
+
+                LinkedEvent:
+                    type: object
+                    required: [id, libelle, place, start, end, logo, share]
+                    properties:
+                        id: { type: integer }
+                        libelle: { type: string }
+                        place: { type: [string, 'null'] }
+                        start: { type: [string, 'null'], format: date }
+                        end: { type: [string, 'null'], format: date }
+                        logo: { type: [string, 'null'] }
+                        share: { type: number, description: Share of the scope's gamedays held at the event (0–1) }
+
+                CompetitionSummary:
+                    type: object
+                    required: [code, display_title, soustitre2]
+                    properties:
+                        code: { type: string }
+                        season: { type: string }
+                        display_title: { type: string }
+                        soustitre2: { type: [string, 'null'] }
+
+                CompetitionHeader:
+                    type: object
+                    required:
+                        - code
+                        - season
+                        - group
+                        - libelle
+                        - soustitre
+                        - soustitre2
+                        - display_title
+                        - type
+                        - status
+                        - level
+                        - banner
+                        - logo
+                        - web
+                        - qualified
+                        - eliminated
+                        - has_games
+                        - round
+                        - final
+                    properties:
+                        code: { type: string }
+                        season: { type: string }
+                        group:
+                            type: object
+                            required: [code, libelle, libelle_en]
+                            properties:
+                                code: { type: string }
+                                libelle: { type: [string, 'null'] }
+                                libelle_en: { type: [string, 'null'] }
+                        libelle: { type: [string, 'null'] }
+                        soustitre: { type: [string, 'null'] }
+                        soustitre2: { type: [string, 'null'] }
+                        display_title: { type: string }
+                        type: { $ref: '#/components/schemas/CompetitionType' }
+                        status: { $ref: '#/components/schemas/CompetitionStatus' }
+                        level: { type: [string, 'null'] }
+                        banner: { type: [string, 'null'] }
+                        logo: { type: [string, 'null'] }
+                        web: { type: [string, 'null'] }
+                        qualified: { type: integer }
+                        eliminated: { type: integer }
+                        has_games: { type: boolean }
+                        round: { type: [integer, 'null'] }
+                        final: { type: boolean }
+
+                CompetitionDetails:
+                    allOf:
+                        - $ref: '#/components/schemas/CompetitionHeader'
+                        - type: object
+                          required: [siblings, events]
+                          properties:
+                              siblings: { type: array, items: { $ref: '#/components/schemas/CompetitionSummary' } }
+                              events: { type: array, items: { $ref: '#/components/schemas/LinkedEvent' } }
+
+                GroupCompetitions:
+                    type: object
+                    required: [events, competitions]
+                    properties:
+                        events: { type: array, items: { $ref: '#/components/schemas/LinkedEvent' } }
+                        competitions:
+                            type: array
+                            items:
+                                allOf:
+                                    - $ref: '#/components/schemas/CompetitionHeader'
+                                    - type: object
+                                      required: [ranking]
+                                      properties:
+                                          ranking: { type: array, items: { $ref: '#/components/schemas/RankingRow' } }
+
+                EventCompetitions:
+                    type: object
+                    required: [event, competitions]
+                    properties:
+                        event:
+                            type: object
+                            required: [id, libelle, place, logo, start, end, single_group]
+                            properties:
+                                id: { type: integer }
+                                libelle: { type: string }
+                                place: { type: [string, 'null'] }
+                                logo: { type: [string, 'null'] }
+                                start: { type: [string, 'null'], format: date }
+                                end: { type: [string, 'null'], format: date }
+                                single_group: { type: boolean }
+                        competitions:
+                            type: array
+                            items:
+                                type: object
+                                required: [code, season, display_title, soustitre2, group, type, gamedays, total_gamedays]
+                                properties:
+                                    code: { type: string }
+                                    season: { type: string }
+                                    display_title: { type: string }
+                                    soustitre2: { type: [string, 'null'] }
+                                    group: { type: string, description: Code of the competition group (kp_groupe) }
+                                    type: { type: string }
+                                    gamedays: { type: integer, description: Gamedays of the competition held at the event }
+                                    total_gamedays: { type: integer }
+
+                ResultsGame:
+                    description: 'Game of a list: g_ game, t_a_/t_b_ teams, d_ gameday, c_ competition.'
+                    type: object
+                    required:
+                        - c_code
+                        - c_season
+                        - c_label
+                        - d_id
+                        - d_phase
+                        - d_level
+                        - d_place
+                        - d_label
+                        - g_id
+                        - g_number
+                        - g_date
+                        - g_time
+                        - g_pitch
+                        - g_code
+                        - g_validation
+                        - g_status
+                        - g_period
+                        - g_score_a
+                        - g_score_b
+                        - g_coef_a
+                        - g_coef_b
+                        - t_a_id
+                        - t_b_id
+                        - t_a_label
+                        - t_b_label
+                        - t_a_number
+                        - t_b_number
+                        - t_a_logo
+                        - t_b_logo
+                    properties:
+                        c_code: { type: string }
+                        c_season: { type: string }
+                        c_label: { type: [string, 'null'] }
+                        d_id: { type: integer }
+                        d_phase: { type: [string, 'null'] }
+                        d_level: { type: [integer, 'null'] }
+                        d_place: { type: [string, 'null'] }
+                        d_label: { type: [string, 'null'] }
+                        g_id: { type: integer }
+                        g_number: { type: [integer, 'null'] }
+                        g_date: { type: [string, 'null'], format: date }
+                        g_time: { type: [string, 'null'], example: '14:30' }
+                        g_pitch: { type: [string, 'null'] }
+                        g_code: { type: [string, 'null'] }
+                        g_validation: { type: string }
+                        g_status: { $ref: '#/components/schemas/CompetitionStatus' }
+                        g_period: { type: [string, 'null'] }
+                        g_score_a: { type: [string, 'null'] }
+                        g_score_b: { type: [string, 'null'] }
+                        g_coef_a: { type: number }
+                        g_coef_b: { type: number }
+                        t_a_id: { type: [integer, 'null'] }
+                        t_b_id: { type: [integer, 'null'] }
+                        t_a_label: { type: [string, 'null'] }
+                        t_b_label: { type: [string, 'null'] }
+                        t_a_number: { type: [integer, 'null'] }
+                        t_b_number: { type: [integer, 'null'] }
+                        t_a_logo: { type: [string, 'null'] }
+                        t_b_logo: { type: [string, 'null'] }
+                        r_1: { type: [string, 'null'] }
+                        r_2: { type: [string, 'null'] }
+
+                CompetitionChart:
+                    description: Rounds keyed by round number, phases keyed by "<100 - level>-<phase>".
+                    type: object
+                    required: [type, code, libelle, status, season, rounds]
+                    properties:
+                        type: { $ref: '#/components/schemas/CompetitionType' }
+                        code: { type: string }
+                        libelle: { type: [string, 'null'] }
+                        status: { $ref: '#/components/schemas/CompetitionStatus' }
+                        season: { type: string }
+                        rounds:
+                            type: object
+                            additionalProperties:
+                                type: object
+                                required: [type, phases]
+                                properties:
+                                    type: { type: string, enum: [C, E] }
+                                    phases:
+                                        type: object
+                                        additionalProperties:
+                                            type: object
+                                            required: [type, libelle, level, t_count, games]
+                                            properties:
+                                                type: { type: string, enum: [C, E] }
+                                                libelle: { type: [string, 'null'] }
+                                                level: { type: [integer, 'null'] }
+                                                t_count: { type: [integer, 'null'] }
+                                                d_id: { type: integer }
+                                                teams: { type: array, items: { type: object } }
+                                                games: { type: [array, 'null'] }
+
+                CompetitionInfo:
+                    type: object
+                    required: [gamedays, teams_by_pool, schema]
+                    properties:
+                        gamedays:
+                            type: array
+                            items:
+                                type: object
+                                required: [id, name, phase, start, end, place, department, organizer, officials]
+                                properties:
+                                    id: { type: integer }
+                                    name: { type: [string, 'null'] }
+                                    phase: { type: [string, 'null'] }
+                                    start: { type: [string, 'null'], format: date }
+                                    end: { type: [string, 'null'], format: date }
+                                    place: { type: [string, 'null'] }
+                                    department: { type: [string, 'null'] }
+                                    organizer: { type: [string, 'null'] }
+                                    officials:
+                                        type: object
+                                        required: [rc, r1, delegate, chief_referee]
+                                        properties:
+                                            rc: { type: [string, 'null'] }
+                                            r1: { type: [string, 'null'] }
+                                            delegate: { type: [string, 'null'] }
+                                            chief_referee: { type: [string, 'null'] }
+                        teams_by_pool:
+                            type: array
+                            items:
+                                type: object
+                                required: [pool, teams]
+                                properties:
+                                    pool: { type: string }
+                                    teams: { type: array, items: { $ref: '#/components/schemas/TeamRef' } }
+                        schema: { type: [string, 'null'], description: Path under /img/ of the competition schema }
+
+                StatKinds:
+                    type: object
+                    required: [kinds]
+                    properties:
+                        kinds: { type: array, items: { type: string, example: scorers } }
+
+                Stat:
+                    type: object
+                    required: [kind, columns, rows]
+                    properties:
+                        kind: { type: string }
+                        columns:
+                            type: array
+                            items:
+                                type: object
+                                required: [key, type]
+                                properties:
+                                    key: { type: string }
+                                    type: { type: string, enum: [integer, string, percent, decimal, seconds, histogram] }
+                        rows: { type: array, items: { type: object } }
+
+                GroupSections:
+                    type: object
+                    required: [sections]
+                    properties:
+                        sections:
+                            type: array
+                            items:
+                                type: object
+                                required: [section, label, groups]
+                                properties:
+                                    section: { type: integer }
+                                    label: { type: string }
+                                    groups:
+                                        type: array
+                                        items:
+                                            type: object
+                                            required: [code, libelle, libelle_en]
+                                            properties:
+                                                code: { type: string }
+                                                libelle: { type: string }
+                                                libelle_en: { type: [string, 'null'] }
+
+                # ------------------------------------------------------------------ video overlay (PAGE_INCRUSTATION.md)
+                OverlayProgramMatch:
+                    type: object
+                    required: [id, numero, heure, statut, type, equipeA, equipeB, categorie, phase]
+                    properties:
+                        id: { type: integer }
+                        numero: { type: [integer, 'null'] }
+                        heure: { type: [string, 'null'] }
+                        date: { type: [string, 'null'], format: date }
+                        statut: { $ref: '#/components/schemas/CompetitionStatus' }
+                        type: { type: string }
+                        equipeA: { type: [string, 'null'] }
+                        equipeB: { type: [string, 'null'] }
+                        categorie: { type: [string, 'null'] }
+                        phase: { type: [string, 'null'] }
+
+                OverlayProgram:
+                    type: object
+                    required: [event, pitch, current, next, settings, topicBase, mercureUrl, mercureToken]
+                    properties:
+                        event: { type: integer }
+                        pitch: { type: string }
+                        current: { anyOf: [{ $ref: '#/components/schemas/OverlayProgramMatch' }, { type: 'null' }] }
+                        next: { anyOf: [{ $ref: '#/components/schemas/OverlayProgramMatch' }, { type: 'null' }] }
+                        settings:
+                            type: object
+                            required: [halftimeScoreDelay, finalScoreDelay, finalScoreDuration, nextGameDelay, nextGameDuration, background, styleId]
+                            properties:
+                                halftimeScoreDelay: { type: integer }
+                                finalScoreDelay: { type: integer }
+                                finalScoreDuration: { type: integer }
+                                nextGameDelay: { type: integer }
+                                nextGameDuration: { type: integer, description: 0 = until kick-off }
+                                background: { type: string }
+                                styleId: { type: string }
+                        topicBase: { type: string, example: /scoring/event/77/pitch/1 }
+                        mercureUrl: { type: string, description: Browser-facing Mercure subscribe URL }
+                        mercureToken: { type: string, description: Subscriber JWT restricted to the display token's topics }

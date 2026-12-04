@@ -58,7 +58,7 @@ Tests : `scripts/ci/coverage-check.test.mjs`.
 |---|---|---|
 | app2 | Projet Vitest `nuxt` comme app3/app4 ; `utils/`, puis **tous les composables et stores** (ticket 06, option b retenue le 01/12/2026 : 93 à 100 % de lignes chacun) | Composants et pages : pas de ticket (app2 est remplacée par app3) ; un correctif d'app2 vient avec son test |
 | app4 | Projet Vitest `nuxt` (`@nuxt/test-utils`, happy-dom) comme app3 + premier test de composant (`ExperimentalBanner`) | 02 : pages et composants par domaine (scoring, présence, auth, éditorial) ; 03 : smoke Playwright en CI |
-| api2 | PHPStan niveau 5 sans baseline (ticket 04) | 05 : contrôleurs `Admin*` sans test d'intégration ; 07 : contrat OpenAPI |
+| api2 | PHPStan niveau 5 sans baseline (ticket 04) ; 07 : contrat OpenAPI des endpoints publics de résultats (app3) et du programme d'incrustation (app4), `PublicApiDocumentationTest` | 05 : contrôleurs `Admin*` sans test d'intégration ; contrat des autres endpoints publics (CMS, formulaires, équipes, clubs…) |
 
 **Étape 4 — socle commun** (livrée) : nomenclature `tests/unit|nuxt|e2e` ; `make test` (app2, app3, app4, api2, scripts de CI) ;
 `tests-ci-scripts` ajouté aux jobs requis de `ci-summary` ; les jobs de tests de chaque brique y figuraient déjà.
