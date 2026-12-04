@@ -15,7 +15,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage',
-      include: ['components/**', 'composables/**', 'pages/**', 'stores/**', 'services/**', 'utils/**', 'middleware/**', 'plugins/**', 'layouts/**'],
+      include: ['components/**', 'composables/**', 'pages/**', 'stores/**', 'utils/**', 'middleware/**', 'plugins/**', 'layouts/**'],
       exclude: ['**/*.d.ts'],
     },
     projects: [

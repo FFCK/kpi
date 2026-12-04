@@ -1,6 +1,6 @@
 {
   "name": "kpi-app2",
-  "version": "1.12.3",
+  "version": "1.12.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -36,7 +36,6 @@
     "dotenv-cli": "^8.0.0",
     "eslint": "^9.36.0",
     "happy-dom": "^21.0.4",
-    "idb": "^8.0.3",
     "nuxt": "^4.7.0",
     "pinia": "^3.0.3",
     "postcss": "^8.5.33",

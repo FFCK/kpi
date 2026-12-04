@@ -1,5 +1,9 @@
 import { useI18n } from 'vue-i18n'
 
+// Suffix of a rank (« 1st », « 12th », « 22nd »): the exact numbers first, then the last digit, else « th ».
+const ORDINAL_SUFFIX_KEYS = { 1: 'first', 2: 'second', 3: 'third', 11: 'eleven', 12: 'twelve', 13: 'thirteen' }
+const LAST_DIGIT_SUFFIX_KEYS = { 1: 'twentyone', 2: 'twentytwo', 3: 'twentythree' }
+
 export const useGameDisplay = () => {
   const { t } = useI18n()
 
@@ -13,43 +17,12 @@ export const useGameDisplay = () => {
   }
 
   const ordinalNumber = (val) => {
-    const test = ('' + val).slice(-1)
-    if (test === '') {
+    const lastDigit = ('' + val).slice(-1)
+    if (lastDigit === '') {
       return val
     }
-    let result
-    switch (val) {
-      case '1':
-        result = val + t('Games.Numbers.first')
-        break
-      case '2':
-        result = val + t('Games.Numbers.second')
-        break
-      case '3':
-        result = val + t('Games.Numbers.third')
-        break
-      case '11':
-        result = val + t('Games.Numbers.eleven')
-        break
-      case '12':
-        result = val + t('Games.Numbers.twelve')
-        break
-      case '13':
-        result = val + t('Games.Numbers.thirteen')
-        break
-      case test === '1':
-        result = val + t('Games.Numbers.twentyone')
-        break
-      case test === '2':
-        result = val + t('Games.Numbers.twentytwo')
-        break
-      case test === '3':
-        result = val + t('Games.Numbers.twentythree')
-        break
-      default:
-        result = val + t('Games.Numbers.th')
-    }
-    return result
+    const suffixKey = ORDINAL_SUFFIX_KEYS[val] ?? LAST_DIGIT_SUFFIX_KEYS[lastDigit] ?? 'th'
+    return val + t('Games.Numbers.' + suffixKey)
   }
 
   const teamNameResize = (name) => {

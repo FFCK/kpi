@@ -56,7 +56,7 @@ Tests : `scripts/ci/coverage-check.test.mjs`.
 
 | Brique | Livré | Reste (tickets `.scratch/test-coverage/issues/`) |
 |---|---|---|
-| app2 | Vitest + couverture, 19 tests sur `utils/` (`nameFormat`, `gameTimeline`, `medals`) | 06 : composables, stores, composants — **après décision sur sa durée de vie** (remplacée par app3) |
+| app2 | Projet Vitest `nuxt` comme app3/app4 ; `utils/`, puis **tous les composables et stores** (ticket 06, option b retenue le 01/12/2026 : 93 à 100 % de lignes chacun) | Composants et pages : pas de ticket (app2 est remplacée par app3) ; un correctif d'app2 vient avec son test |
 | app4 | Projet Vitest `nuxt` (`@nuxt/test-utils`, happy-dom) comme app3 + premier test de composant (`ExperimentalBanner`) | 02 : pages et composants par domaine (scoring, présence, auth, éditorial) ; 03 : smoke Playwright en CI |
 | api2 | PHPStan niveau 5 sans baseline (ticket 04) | 05 : contrôleurs `Admin*` sans test d'intégration ; 07 : contrat OpenAPI |
 
@@ -83,7 +83,7 @@ Mesurée en local le 19/11/2026 sur `3b02b69` + ces changements (Vitest 5.1.1, v
 
 | Brique | Lignes | Plancher | Remarque |
 |---|---|---|---|
-| app2 | **2,9 %** | 2,9 | 19 tests (3 fichiers), 73 fichiers dont 42 `.vue` |
+| app2 | **39,8 %** | 39,8 | 02/12/2026 (ticket 06) : 166 tests (17 fichiers), 71 fichiers dont 42 `.vue` ; 2,9 % au 19/11 |
 | app3 + kpi-layer | **91,5 %** | 91 | 440 tests (unit + nuxt + e2e), 192 fichiers dont 130 `.vue` |
 | app4 | **23,7 %** | 23,7 | 674 tests (unit + nuxt), 237 fichiers dont 153 `.vue` ; lots 1 à 4 du scoring et lot 5 (éditorial) livrés (ticket 02) |
 | api2 | **58,6 %** | 58 | Mesuré en CI à 51,0 % (PCOV, unit + integration, PR #408), puis 58,6 % en local le 02/12/2026 (ticket 04 ; plancher arrondi en dessous, PHP 8.3 et MariaDB 10.11 en local) |
