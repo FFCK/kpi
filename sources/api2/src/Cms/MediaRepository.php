@@ -116,7 +116,7 @@ final class MediaRepository
         $this->connection->executeStatement(
             "UPDATE kp_cms_media SET $assignments WHERE id IN (?)",
             [...array_values($values), $ids],
-            [...array_map(static fn (mixed $value): ParameterType => match (true) {
+            [...array_map(static fn (mixed $value): int => match (true) {
                 $value === null => ParameterType::NULL,
                 is_int($value) => ParameterType::INTEGER,
                 default => ParameterType::STRING,
