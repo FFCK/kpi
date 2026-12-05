@@ -116,7 +116,7 @@ final class AdminCmsMediaTest extends ApiTestCase
         self::assertSame([
             ['alt_fr' => 'Un', 'alt_en' => 'One', 'credit' => 'C. Martin', 'album_id' => $album],
             ['alt_fr' => 'Deux', 'alt_en' => 'Two', 'credit' => 'C. Martin', 'album_id' => $album],
-        ], array_map(static fn (array $row): array => ['album_id' => (int) $row['album_id']] + $row, $rows));
+        ], array_map(static fn (array $row): array => array_merge($row, ['album_id' => (int) $row['album_id']]), $rows));
 
         $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id']], 'album_id' => null]);
         self::assertNull($connection->fetchOne('SELECT album_id FROM kp_cms_media WHERE id = ?', [$first['id']]), 'album_id null retire de l\'album');
