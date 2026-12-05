@@ -69,8 +69,11 @@ réinsérer l'image (ADM-CMS-18).
   et une couleur de filet ; entrées (libellés FR / EN, type de cible : page, article ou adresse, et destination),
   ordre par boutons monter / descendre (accessibles au clavier) ; « Ajouter une entrée de niveau n+1 » sous chaque
   entrée des niveaux 1 et 2.
-- **Accueil** : blocs (à la une, dernières actualités, bandeau d'alerte, partenaires) : activer, ordonner,
-  configurer (articles à la une, texte et niveau de l'alerte avec dates, partenaires : nom, logo, lien).
+- **Accueil** : blocs (à la une, dernières actualités, bandeau d'alerte, partenaires, photo du jour) : activer,
+  ordonner, configurer (articles à la une, texte et niveau de l'alerte avec dates, partenaires : nom, logo, lien ;
+  photo du jour : albums utilisés). Chaque partenaire affiche la vignette de son logo à côté du bouton « Changer le
+  logo » (ADM-CMS-20). Le bloc « Photo du jour » propose les albums de la médiathèque (titre et nombre de médias)
+  en choix multiple (ADM-CMS-21).
 - **Redirections** : liste (de → vers, compteur), ajout, suppression ; celles de l'import WordPress y figurent.
 
 ## 6. Formulaires
@@ -139,6 +142,11 @@ réinsérer l'image (ADM-CMS-18).
   (CMS-16, CMS-17), sans réenregistrer l'article ou la page.
 - **ADM-CMS-19** — Les écrans d'édition d'un article, d'une page, d'un formulaire et la liste des inscriptions ont
   une flèche de retour en icône (20 px, cible de 32 px, libellé accessible « Retour : {liste} ») à gauche du titre.
+- **ADM-CMS-20** — Dans Accueil › Partenaires, chaque partenaire qui a un logo en montre la vignette ; choisir un
+  autre logo dans la médiathèque met la vignette à jour avant l'enregistrement. `GET /admin/cms/home-blocks`
+  renvoie, pour chaque partenaire, `logo` (URL de la vignette, `null` sans logo), ignoré à l'enregistrement.
+- **ADM-CMS-21** — Le bloc « Photo du jour » (désactivé à sa création) enregistre la liste des albums choisis
+  (`config.albums`, identifiants) ; un album inconnu est refusé (`blocks.{n}.albums` → `invalid`).
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

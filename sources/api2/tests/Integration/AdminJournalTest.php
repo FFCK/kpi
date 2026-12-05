@@ -80,4 +80,45 @@ final class AdminJournalTest extends ApiTestCase
         self::assertFalse($byKey['scoring']['defaultSelected']);
         self::assertTrue($byKey['connexion']['defaultSelected']);
     }
+
+    /**
+     * JRN-SRC-01 : la recherche globale porte sur toutes les colonnes affichées, pas seulement le détail et l'action.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function searchedColumns(): iterable
+    {
+        yield 'journée' => ['987654'];
+        yield 'saison' => ['2031'];
+        yield 'événement' => ['876543'];
+        yield 'match' => ['M765432'];
+        yield 'compétition' => ['ZZSRC'];
+        yield 'identité' => ['Admin Test'];
+        yield 'code utilisateur' => ['TADMIN'];
+        yield 'fonction' => ['Testeur de recherche'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('searchedColumns')]
+    public function testJrnSrc01SearchMatchesEveryDisplayedColumn(string $search): void
+    {
+        $connection = $this->beginWrites();
+        $connection->update('kp_user', ['Fonction' => 'Testeur de recherche'], ['Code' => 'TADMIN']);
+        $connection->insert('kp_journal', [
+            'Dates' => '2031-01-01 10:00:00', 'Users' => 'TADMIN', 'Actions' => 'Modif journee', 'Journal' => 'Ligne de recherche',
+            'Saisons' => '2031', 'Competitions' => 'ZZSRC', 'Evenements' => 876543, 'Journees' => 987654, 'Matchs' => 'M765432',
+        ]);
+
+        $result = $this->requestAs('TADMIN', 'GET', '/admin/journal?limit=200&search=' . urlencode($search));
+
+        self::assertContains('Ligne de recherche', array_column($result['items'], 'journal'), "recherche « $search »");
+        self::assertSame(count($result['items']), $result['total'], 'JRN-SRC-02 : le total compte les mêmes lignes');
+    }
+
+    public function testJrnSrc01SearchExcludesEntriesMatchingNoColumn(): void
+    {
+        $result = $this->requestAs('TADMIN', 'GET', '/admin/journal?search=' . urlencode('introuvable-xyz'));
+
+        self::assertSame([], $result['items']);
+        self::assertSame(0, $result['total']);
+    }
 }

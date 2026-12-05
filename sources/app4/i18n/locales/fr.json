@@ -2379,8 +2379,8 @@
     "search_placeholder": "Rechercher dans le journal...",
     "filters": {
       "user": "Utilisateur",
-      "user_all": "Tous",
       "user_placeholder": "Filtrer par utilisateur...",
+      "user_clear": "Effacer le filtre utilisateur",
       "action": "Action",
       "action_all": "Toutes",
       "action_group_ensemble": "Ensemble",
@@ -3370,7 +3370,8 @@
         "alert": "Bandeau d'alerte",
         "featured": "À la une",
         "latest_news": "Dernières actualités",
-        "partners": "Partenaires"
+        "partners": "Partenaires",
+        "photo_of_day": "Photo du jour"
       },
       "alert_level": "Niveau",
       "level": {
@@ -3388,7 +3389,12 @@
       "partner_url": "Site",
       "logo_pick": "Choisir le logo",
       "logo_change": "Changer le logo",
-      "add_partner": "Ajouter un partenaire"
+      "add_partner": "Ajouter un partenaire",
+      "logo_of": "Logo de {name}",
+      "photo_albums": "Albums utilisés",
+      "photo_help": "Chaque jour, une photo est tirée au hasard parmi les images de ces albums et affichée sous les dernières actualités, avec sa légende (texte alternatif) et son crédit. Rien n'est affiché sans album ou sans image.",
+      "pick_albums": "Choisir des albums de la médiathèque",
+      "album_item": "{title} ({count} médias)"
     },
     "redirects": {
       "title": "Redirections",

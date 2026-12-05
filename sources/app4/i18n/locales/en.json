@@ -2367,8 +2367,8 @@
     "search_placeholder": "Search in the log...",
     "filters": {
       "user": "User",
-      "user_all": "All",
       "user_placeholder": "Filter by user...",
+      "user_clear": "Clear the user filter",
       "action": "Action",
       "action_all": "All",
       "action_group_ensemble": "Groups",
@@ -3358,7 +3358,8 @@
         "alert": "Alert banner",
         "featured": "Featured",
         "latest_news": "Latest news",
-        "partners": "Partners"
+        "partners": "Partners",
+        "photo_of_day": "Photo of the day"
       },
       "alert_level": "Level",
       "level": {
@@ -3376,7 +3377,12 @@
       "partner_url": "Website",
       "logo_pick": "Pick the logo",
       "logo_change": "Change the logo",
-      "add_partner": "Add a partner"
+      "add_partner": "Add a partner",
+      "logo_of": "Logo of {name}",
+      "photo_albums": "Albums used",
+      "photo_help": "Every day, a photo is picked at random among the images of these albums and shown below the latest news, with its caption (alternative text) and credit. Nothing is shown without album or image.",
+      "pick_albums": "Pick albums of the media library",
+      "album_item": "{title} ({count} media)"
     },
     "redirects": {
       "title": "Redirections",

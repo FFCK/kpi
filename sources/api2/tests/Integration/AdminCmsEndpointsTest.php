@@ -212,4 +212,96 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertSame(['to' => '/news', 'code' => 301], $this->getJson('/redirect?path=' . urlencode('/?p=123')));
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/redirects/' . $id);
     }
+
+    public function testAdmCms20PartnersExposeTheThumbnailOfTheirLogo(): void
+    {
+        $partners = $this->block('partners');
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+            ['id' => $partners['id'], 'enabled' => true, 'config' => ['partners' => [
+                ['name' => 'Avec logo', 'url' => 'https://a.example', 'media_id' => 9501, 'logo' => 'ignoré'],
+                ['name' => 'Sans logo', 'url' => '', 'media_id' => null],
+            ]]],
+        ]]);
+
+        $saved = $this->block('partners')['config']['partners'];
+        self::assertStringContainsString('2999/01/finale', (string) $saved[0]['logo']);
+        self::assertSame(9501, $saved[0]['media_id']);
+        self::assertNull($saved[1]['logo']);
+        $stored = json_decode((string) $this->connection->fetchOne("SELECT config FROM kp_cms_home_block WHERE kind = 'partners'"), true);
+        self::assertSame(['name', 'url', 'media_id'], array_keys($stored['partners'][0]), 'la vignette n\'est pas stockée');
+    }
+
+    public function testAdmCms21PhotoOfDayIsCreatedDisabledAndKeepsKnownAlbumsOnly(): void
+    {
+        $photo = $this->block('photo_of_day');
+        self::assertFalse($photo['enabled']);
+        self::assertSame([], $photo['config']['albums']);
+
+        $errors = $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+            ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [999999]]],
+        ]], 400);
+        self::assertSame(['blocks.0.albums' => 'invalid'], $errors['errors']);
+
+        $album = $this->album('photos-test');
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+            ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [$album, $album]]],
+        ]]);
+        self::assertSame([$album], $this->block('photo_of_day')['config']['albums']);
+    }
+
+    public function testCnt10PhotoOfDayComesFromAnEnabledAlbumWithCaptionAndCredit(): void
+    {
+        $photos = $this->album('photos-test');
+        $this->connection->update('kp_cms_media', ['album_id' => $photos], ['id' => 9501]);
+        $this->enablePhotoOfDay([$photos]);
+
+        $home = $this->getJson('/home');
+        $blocks = array_column($home, null, 'kind');
+        self::assertArrayHasKey('photo_of_day', $blocks);
+        self::assertStringContainsString('2999/01/finale.jpg', $blocks['photo_of_day']['photo']['url']);
+        self::assertSame('La finale', $blocks['photo_of_day']['photo']['alt'], 'légende');
+        self::assertSame('CNA', $blocks['photo_of_day']['photo']['credit']);
+        self::assertSame('Photos test', $blocks['photo_of_day']['album']);
+        self::assertSame($blocks['photo_of_day'], array_column($this->getJson('/home'), null, 'kind')['photo_of_day'], 'même photo toute la journée');
+    }
+
+    public function testCnt10NoPhotoOfDayWithoutAlbumOrWithoutImage(): void
+    {
+        $this->enablePhotoOfDay([]);
+        self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'aucun album activé');
+
+        $documents = $this->album('documents-test');
+        $this->connection->update('kp_cms_media', ['album_id' => $documents], ['id' => 9502]);
+        $this->enablePhotoOfDay([$documents]);
+        self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'un PDF n\'est jamais tiré');
+
+        $this->connection->update('kp_cms_media', ['album_id' => $documents], ['id' => 9501]);
+        $photo = $this->block('photo_of_day');
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+            ['id' => $photo['id'], 'enabled' => false, 'config' => ['albums' => [$documents]]],
+        ]]);
+        self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'bloc désactivé');
+    }
+
+    /** @return array<string, mixed> bloc d'accueil tel que l'édite app4 */
+    private function block(string $kind): array
+    {
+        $blocks = array_column($this->requestAs('TADMIN', 'GET', '/admin/cms/home-blocks'), null, 'kind');
+        self::assertArrayHasKey($kind, $blocks);
+
+        return $blocks[$kind];
+    }
+
+    private function album(string $slug): int
+    {
+        return $this->requestAs('TADMIN', 'POST', '/admin/cms/albums', ['slug' => $slug, 'title_fr' => ucfirst(str_replace('-', ' ', $slug)), 'title_en' => ''], 201)['id'];
+    }
+
+    /** @param list<int> $albums */
+    private function enablePhotoOfDay(array $albums): void
+    {
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+            ['id' => $this->block('photo_of_day')['id'], 'enabled' => true, 'config' => ['albums' => $albums]],
+        ]]);
+    }
 }

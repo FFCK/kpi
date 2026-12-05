@@ -140,4 +140,52 @@ describe('editorial home (PAGE_CONTENT.md § 4)', () => {
     const important = await mountHome(async () => fixtures, async () => [alert('important')])
     expect(important.find('[data-testid="home-alert"]').attributes('role')).toBe('alert')
   })
+
+  it('CNT-09: each partner logo is followed by the partner name, centred below it, in the link to its website', async () => {
+    const logo = { url: '/img/content/kamin.png', mime: 'image/png', alt: '', credit: '', width: 200, height: 100, variants: [] }
+    const withLogo: HomeBlock = { kind: 'partners', partners: [{ name: 'Kamin', url: 'https://kamin.example', logo }, { name: 'Sans logo', url: 'https://nologo.example', logo: null }] }
+    const wrapper = await mountHome(async () => fixtures, async () => [withLogo])
+    const items = wrapper.findAll('[data-testid="home-partners"] li')
+    const first = items[0]!.find('a')
+    expect(first.attributes('href')).toBe('https://kamin.example')
+    expect(first.find('img').exists()).toBe(true)
+    const name = first.find('[data-testid="partner-name"]')
+    expect(name.text()).toBe('Kamin')
+    expect(name.classes()).toContain('text-center')
+    expect(first.element.firstElementChild?.tagName).toBe('IMG')
+    expect(items[1]!.find('[data-testid="partner-name"]').text()).toBe('Sans logo')
+    expect(items[1]!.find('img').exists()).toBe(false)
+  })
+})
+
+describe('photo of the day (PAGE_CONTENT.md § 4, CNT-10)', () => {
+  const photo: HomeBlock = {
+    kind: 'photo_of_day',
+    album: 'Championnat 2026',
+    photo: { url: '/img/content/2026/06/finale.jpg', mime: 'image/jpeg', alt: 'La finale à Acigné', credit: 'Angélique KPhoto', width: 1600, height: 900, variants: [] },
+  }
+
+  it('CNT-10: shows the photo below the latest news, with its caption and credit', async () => {
+    const wrapper = await mountHome(async () => fixtures, async () => [...fixtureBlocks, photo])
+    const block = wrapper.find('[data-testid="home-photo-of-day"]')
+    expect(block.exists()).toBe(true)
+    expect(block.find('img').attributes('alt')).toBe('La finale à Acigné')
+    expect(block.find('figcaption').text()).toContain('La finale à Acigné')
+    expect(block.find('[data-testid="photo-credit"]').text()).toBe('© Angélique KPhoto')
+    const news = wrapper.find('[data-testid="home-latest-news"]').element
+    expect(news.compareDocumentPosition(block.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(news.parentElement).toBe(block.element.parentElement)
+  })
+
+  it('CNT-10: no photo of the day when api2 sends none', async () => {
+    const wrapper = await mountHome(async () => fixtures)
+    expect(wrapper.find('[data-testid="home-photo-of-day"]').exists()).toBe(false)
+  })
+
+  it('CNT-10: without credit, no credit line', async () => {
+    const uncredited: HomeBlock = { ...photo, photo: { ...(photo as Extract<HomeBlock, { kind: 'photo_of_day' }>).photo, credit: '' } } as HomeBlock
+    const wrapper = await mountHome(async () => fixtures, async () => [uncredited])
+    expect(wrapper.find('[data-testid="home-photo-of-day"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="photo-credit"]').exists()).toBe(false)
+  })
 })

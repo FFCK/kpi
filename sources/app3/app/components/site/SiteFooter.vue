@@ -9,12 +9,11 @@ const year = new Date().getFullYear()
 
 const FFCK_URL = 'https://www.ffck.org'
 const FACEBOOK_URL = 'https://www.facebook.com/ffckkp/'
-const KIP_SPORT_URL = 'https://www.facebook.com/KIPsport'
 </script>
 
 <template>
   <footer class="bg-navy text-white">
-    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:px-8">
       <section>
         <h2 class="mb-3 text-xl">{{ $t('footer.kayakPolo') }}</h2>
         <img
@@ -34,12 +33,6 @@ const KIP_SPORT_URL = 'https://www.facebook.com/KIPsport'
           <li><SiteExternalLink :href="FACEBOOK_URL" new-tab class="underline">{{ $t('footer.facebook') }}</SiteExternalLink></li>
           <li><SiteExternalLink :href="app2BaseUrl" new-tab class="underline">{{ $t('footer.liveApp') }}</SiteExternalLink></li>
         </ul>
-      </section>
-      <section>
-        <h2 class="mb-3 text-xl">{{ $t('footer.partner') }}</h2>
-        <SiteExternalLink :href="KIP_SPORT_URL" new-tab class="inline-block rounded bg-white p-2">
-          <img src="/img/kip-sport.png" :alt="$t('footer.kipSportAlt')" width="72" height="72" loading="lazy">
-        </SiteExternalLink>
       </section>
       <section>
         <h2 class="mb-3 text-xl">{{ $t('footer.links') }}</h2>

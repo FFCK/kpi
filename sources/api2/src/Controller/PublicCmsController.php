@@ -118,7 +118,7 @@ class PublicCmsController extends AbstractController
     }
 
     #[Route('/home', name: 'public_home', methods: ['GET'])]
-    #[OA\Get(path: '/home', summary: 'Enabled, non-empty home blocks in order: alert, featured, latest news, partners', tags: [self::DOC_TAG])]
+    #[OA\Get(path: '/home', summary: 'Enabled, non-empty home blocks in order: alert, featured, latest news, partners, photo of the day', tags: [self::DOC_TAG])]
     public function home(Request $request): JsonResponse
     {
         return $this->cached($this->site->home(self::language($request)));

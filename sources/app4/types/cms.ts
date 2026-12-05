@@ -131,12 +131,14 @@ export interface CmsMenuItem {
   children?: CmsMenuItem[]
 }
 
-export type CmsHomeBlockKind = 'alert' | 'featured' | 'latest_news' | 'partners'
+export type CmsHomeBlockKind = 'alert' | 'featured' | 'latest_news' | 'partners' | 'photo_of_day'
 
 export interface CmsPartner {
   name: string
   url: string
   media_id: number | null
+  /** Thumbnail of the logo, read only (ADM-CMS-20). */
+  logo?: string | null
 }
 
 export interface CmsHomeBlock {
@@ -153,6 +155,7 @@ export interface CmsHomeBlock {
     articles?: number[]
     count?: number
     partners?: CmsPartner[]
+    albums?: number[]
   }
 }
 

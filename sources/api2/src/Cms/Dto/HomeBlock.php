@@ -6,7 +6,8 @@ namespace App\Cms\Dto;
  * Bloc d'accueil résolu (`GET /home`, PAGE_CONTENT.md § 4) :
  * - `alert` : `{ level, text }` ;
  * - `featured`, `latest_news` : `{ articles: NewsSummary[] }` ;
- * - `partners` : `{ partners: [{ name, url, logo: MediaView|null }] }`.
+ * - `partners` : `{ partners: [{ name, url, logo: MediaView|null }] }` ;
+ * - `photo_of_day` : `{ photo: MediaView, album: string }` (CNT-10).
  */
 final class HomeBlock implements \JsonSerializable
 {

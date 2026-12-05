@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { CmsArticleSummary, CmsHomeBlock, CmsMedia } from '~/types/cms'
+import type { CmsAlbum, CmsArticleSummary, CmsHomeBlock, CmsMedia } from '~/types/cms'
 import { moveItem, validationErrors } from '~/utils/cms'
 
 // Home blocks of the public site (PAGE_CMS.md § 5, PAGE_CONTENT.md § 4): enable, order and configure alert,
-// featured articles, latest news and partners.
+// featured articles, latest news, partners and photo of the day.
 definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialAdmin: true })
 
 const { t } = useI18n()
@@ -11,16 +11,21 @@ const toast = useToast()
 const cms = useCmsApi()
 const blocks = ref<CmsHomeBlock[]>([])
 const articles = ref<CmsArticleSummary[]>([])
+const albums = ref<CmsAlbum[]>([])
 const errors = ref<Record<string, string>>({})
 const saving = ref(false)
 const pickerFor = ref<number | null>(null)
 const MAX_FEATURED = 3
 const levelItems = computed(() => (['info', 'important'] as const).map(value => ({ label: t(`cms.home.level.${value}`), value })))
 const articleItems = computed(() => articles.value.map(article => ({ label: article.title, value: article.id })))
+const albumItems = computed(() => albums.value.map(album => ({ label: t('cms.home.album_item', { title: album.title_fr, count: album.media_count }), value: album.id })))
 
 function setPartnerLogo(block: CmsHomeBlock, media: CmsMedia) {
   const partner = block.config.partners?.[pickerFor.value ?? -1]
-  if (partner) partner.media_id = media.id
+  if (partner) {
+    partner.media_id = media.id
+    partner.logo = media.thumbnail
+  }
   pickerFor.value = null
 }
 
@@ -38,9 +43,10 @@ async function save() {
 }
 
 onMounted(async () => {
-  const [loaded, published] = await Promise.all([cms.homeBlocks(), cms.articles({ status: 'published', page: 1 })])
+  const [loaded, published, mediaAlbums] = await Promise.all([cms.homeBlocks(), cms.articles({ status: 'published', page: 1 }), cms.albums()])
   blocks.value = loaded
   articles.value = published.items
+  albums.value = mediaAlbums
 })
 </script>
 
@@ -76,14 +82,23 @@ onMounted(async () => {
         </UFormField>
 
         <template v-else-if="block.kind === 'partners'">
-          <div v-for="(partner, partnerIndex) in block.config.partners ?? []" :key="partnerIndex" class="flex flex-wrap items-end gap-2">
-            <UFormField :label="t('cms.home.partner_name')" :error="errors[`blocks.${index}.partners.${partnerIndex}.name`] ? t('cms.errors.required') : undefined"><UInput v-model="partner.name" class="w-48" /></UFormField>
-            <UFormField :label="t('cms.home.partner_url')" :error="errors[`blocks.${index}.partners.${partnerIndex}.url`] ? t('cms.errors.invalid') : undefined"><UInput v-model="partner.url" class="w-64" placeholder="https://…" /></UFormField>
-            <UButton size="sm" variant="outline" icon="heroicons:photo" @click="pickerFor = partnerIndex">{{ partner.media_id ? t('cms.home.logo_change') : t('cms.home.logo_pick') }}</UButton>
-            <UButton size="sm" variant="ghost" color="error" icon="heroicons:trash" :aria-label="t('common.delete')" @click="block.config.partners!.splice(partnerIndex, 1)" />
-          </div>
-          <UButton size="sm" variant="outline" icon="heroicons:plus" @click="(block.config.partners ??= []).push({ name: '', url: '', media_id: null })">{{ t('cms.home.add_partner') }}</UButton>
+          <CmsPartnerRow
+            v-for="(partner, partnerIndex) in block.config.partners ?? []"
+            :key="partnerIndex"
+            :model-value="partner"
+            :errors="errors"
+            :prefix="`blocks.${index}.partners.${partnerIndex}`"
+            @pick="pickerFor = partnerIndex"
+            @remove="block.config.partners!.splice(partnerIndex, 1)"
+          />
+          <UButton size="sm" variant="outline" icon="heroicons:plus" @click="(block.config.partners ??= []).push({ name: '', url: '', media_id: null, logo: null })">{{ t('cms.home.add_partner') }}</UButton>
           <CmsMediaPicker :open="pickerFor !== null" type="image" @close="pickerFor = null" @select="setPartnerLogo(block, $event)" />
+        </template>
+
+        <template v-else-if="block.kind === 'photo_of_day'">
+          <UFormField :label="t('cms.home.photo_albums')" :help="t('cms.home.photo_help')" :error="errors[`blocks.${index}.albums`] ? t('cms.errors.invalid') : undefined">
+            <USelectMenu v-model="block.config.albums" :items="albumItems" value-key="value" multiple class="w-full" :placeholder="t('cms.home.pick_albums')" data-testid="photo-of-day-albums" />
+          </UFormField>
         </template>
       </li>
     </ol>

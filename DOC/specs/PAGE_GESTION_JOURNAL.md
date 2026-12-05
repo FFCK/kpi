@@ -136,11 +136,18 @@ Page d'administration permettant de consulter le journal d'activite (audit log) 
 
 ### 5.1 Filtre Utilisateur
 
-- **Type** : Autocomplete (input avec suggestions)
-- **Source** : Endpoint `/admin/journal/users` (utilisateurs distincts ayant des entrees dans le journal)
+- **Type** : Autocomplete (champ de saisie avec suggestions, `UInputMenu`), bouton d'effacement
+- **Source** : Endpoint `/admin/journal/users` (utilisateurs distincts ayant des entrees dans le journal), charge une fois
+- **Suggestions** : libelle = identite (compte existant) ou « code (compte supprime) » ; detail = code et fonction ;
+  la saisie filtre sur l'identite, le code et la fonction, sans tenir compte de la casse
 - **Comportement** : Filtre les entrees dont `j.Users` correspond a l'utilisateur selectionne
 - **Valeur par defaut** : Tous (pas de filtre)
 - **Persistence** : Non (reset a chaque chargement de page)
+
+| ID | Critere | Test |
+|---|---|---|
+| JRN-USR-01 | Le filtre Utilisateur est un autocomplete (pas un select) : chaque suggestion porte le code en valeur, l'identite (ou « code (compte supprime) ») en libelle, et se trouve par identite, code ou fonction | `app4/tests/unit/journal.spec.ts` |
+| JRN-USR-02 | Choisir une suggestion filtre le journal sur ce code ; effacer le champ retire le filtre | `AdminJournalTest.php` (parametre `user`) |
 
 ### 5.2 Categories et filtre Action
 
@@ -213,8 +220,15 @@ Priorite d'evaluation des regles : scoring, pdf, connexion, presence, editorial,
 ### 5.6 Recherche Textuelle
 
 - **Type** : Champ recherche dans AdminToolbar
-- **Comportement** : Recherche dans `j.Journal`, `j.Actions`, `j.Competitions`, `j.Matchs`
+- **Comportement** : Recherche (contient, insensible a la casse) dans **toutes les colonnes affichees** : detail
+  (`j.Journal`), action (`j.Actions`), competition (`j.Competitions`), saison (`j.Saisons`), journee (`j.Journees`),
+  match (`j.Matchs`), evenement (`j.Evenements`), utilisateur (`j.Users`, `u.Identite`, `u.Fonction`)
 - **Debounce** : 300ms
+
+| ID | Critere | Test |
+|---|---|---|
+| JRN-SRC-01 | La recherche trouve une entree par n'importe quelle colonne : journee, saison, evenement, match, competition, identite, fonction ou code de l'utilisateur, en plus du detail et de l'action | `tests/Integration/AdminJournalTest.php` |
+| JRN-SRC-02 | Le total (`total`) compte les memes entrees que la liste quand la recherche porte sur l'identite (jointure `kp_user` dans le comptage aussi) | idem |
 
 ---
 
@@ -319,7 +333,13 @@ WHERE 1=1
   AND (:search IS NULL OR (j.Journal LIKE :searchPattern
        OR j.Actions LIKE :searchPattern
        OR j.Competitions LIKE :searchPattern
-       OR j.Matchs LIKE :searchPattern))
+       OR j.Saisons LIKE :searchPattern
+       OR CAST(j.Journees AS CHAR) LIKE :searchPattern
+       OR CAST(j.Evenements AS CHAR) LIKE :searchPattern
+       OR j.Matchs LIKE :searchPattern
+       OR j.Users LIKE :searchPattern
+       OR u.Identite LIKE :searchPattern
+       OR u.Fonction LIKE :searchPattern))
   AND (:dateFrom IS NULL OR j.Dates >= :dateFrom)
   AND (:dateTo IS NULL OR j.Dates <= :dateToEnd)
 ORDER BY j.Dates DESC

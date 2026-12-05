@@ -43,8 +43,6 @@
     "follow": "Follow",
     "facebook": "Official Facebook page",
     "liveApp": "Follow an event live",
-    "partner": "Partner",
-    "kipSportAlt": "KIP Sport",
     "links": "Links",
     "legacySite": "Current website",
     "admin": "Administration",
@@ -58,6 +56,7 @@
     "fixturesUnavailable": "Fixtures are temporarily unavailable.",
     "allNews": "All news",
     "partners": "Partners",
+    "photoOfDay": "Photo of the day",
     "when": {
       "now": "Happening now",
       "tomorrow": "Tomorrow",

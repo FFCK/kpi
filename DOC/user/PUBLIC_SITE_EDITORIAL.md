@@ -77,7 +77,13 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Menu « Le kayak-polo »** : jusqu'à **trois niveaux** (entrée, sous-entrée, sous-sous-entrée), chaque entrée
   menant à une page, un article ou une adresse ; ordre avec les flèches haut / bas.
 - **Accueil** : bandeau d'alerte (information ou important, avec dates d'affichage), articles à la une, dernières
-  actualités, partenaires ; chaque bloc s'active et s'ordonne.
+  actualités, partenaires, photo du jour ; chaque bloc s'active et s'ordonne.
+  - **Partenaires** : nom, site et logo (la vignette du logo s'affiche à côté du bouton « Changer le logo ») ; sur
+    le site, le nom apparaît centré sous le logo.
+  - **Photo du jour** : choisissez un ou plusieurs albums de la médiathèque. Chaque jour, une photo de ces albums est
+    tirée au hasard et affichée sous les dernières actualités, avec sa légende (le texte alternatif de la fiche) et
+    son crédit : renseignez-les dans la médiathèque. Sans album choisi, ou si les albums ne contiennent aucune image,
+    rien n'est affiché.
 - **Redirections** : anciennes adresses (notamment celles de WordPress) renvoyées vers les nouvelles pages.
 
 ## Formulaires d'inscription

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionGroups, categoriesParam, defaultCategoryKeys, type JournalCategory } from '~/utils/journal'
+import { actionGroups, categoriesParam, defaultCategoryKeys, JOURNAL_USER_FILTER_FIELDS, journalUserItems, type JournalCategory, type JournalUser } from '~/utils/journal'
 
 interface JournalEntry {
   id: number
@@ -24,13 +24,6 @@ interface JournalResponse {
   page: number
   limit: number
   totalPages: number
-}
-
-interface JournalUser {
-  code: string
-  identite: string | null
-  fonction: string | null
-  isDeleted: boolean
 }
 
 definePageMeta({
@@ -72,6 +65,7 @@ const categoriesDropdown = ref<HTMLElement | null>(null)
 const journalUsers = ref<JournalUser[]>([])
 const journalCategories = ref<JournalCategory[]>([])
 const seasons = ref<{ code: string; active: boolean }[]>([])
+const journalUserOptions = computed(() => journalUserItems(journalUsers.value, t('journal.deleted_account')))
 
 // Prefix groups of the "Ensemble" optgroup
 const actionPrefixGroups = [
@@ -269,15 +263,17 @@ onUnmounted(() => document.removeEventListener('click', closeCategoriesOnClickOu
         <!-- User filter -->
         <div class="flex flex-col gap-1">
           <label class="text-sm font-medium text-header-600 dark:text-header-300">{{ t('journal.filters.user') }}</label>
-          <select
-            v-model="filterUser"
-            class="px-3 py-2 text-sm border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-          >
-            <option value="">{{ t('journal.filters.user_all') }}</option>
-            <option v-for="u in journalUsers" :key="u.code" :value="u.code">
-              {{ u.isDeleted ? `${u.code} (${t('journal.deleted_account')})` : u.identite }}
-            </option>
-          </select>
+          <UInputMenu
+            :model-value="filterUser || undefined"
+            :items="journalUserOptions"
+            value-key="value"
+            :filter-fields="[...JOURNAL_USER_FILTER_FIELDS]"
+            :placeholder="t('journal.filters.user_placeholder')"
+            :clear="{ 'aria-label': t('journal.filters.user_clear') }"
+            class="w-56"
+            data-testid="journal-user-filter"
+            @update:model-value="filterUser = $event ?? ''"
+          />
         </div>
 
         <!-- Action filter with optgroups -->

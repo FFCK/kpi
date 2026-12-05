@@ -65,6 +65,7 @@ final class SiteContentService
                 'featured' => $this->articlesBlock('featured', $this->news->byIds(array_map('intval', $config['articles'] ?? []), $language)),
                 'latest_news' => $this->articlesBlock('latest_news', $this->news->latest((int) ($config['count'] ?? self::DEFAULT_LATEST_NEWS), $language)),
                 'partners' => $this->partners($config, $language),
+                'photo_of_day' => $this->photoOfDay($config, $language),
                 default => null,
             };
             if ($block !== null) {
@@ -223,6 +224,31 @@ final class SiteContentService
         ], $partners);
 
         return $items === [] ? null : new HomeBlock('partners', ['partners' => $items]);
+    }
+
+    /**
+     * Une image des albums activés, tirée au hasard une fois par jour (heure de Paris) : la même toute la journée,
+     * cohérente avec le cache de l'accueil (CNT-10). Pas de bloc sans album ou sans image.
+     *
+     * @param array<string, mixed> $config
+     */
+    private function photoOfDay(array $config, string $language): ?HomeBlock
+    {
+        $albums = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
+        $count = $this->media->countImagesOfAlbums($albums);
+        if ($count === 0) {
+            return null;
+        }
+        $photo = $this->media->imageOfAlbumsAt($albums, crc32(substr($this->now(), 0, 10)) % $count);
+        $album = $photo === null ? null : $this->media->findAlbum((int) $photo['album_id']);
+        if ($photo === null || $album === null) {
+            return null;
+        }
+
+        return new HomeBlock('photo_of_day', [
+            'photo' => MediaView::fromRow($photo, $language),
+            'album' => CmsRules::localized($album, 'title', $language),
+        ]);
     }
 
     private function now(): string

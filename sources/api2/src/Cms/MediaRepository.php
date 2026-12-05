@@ -158,6 +158,35 @@ final class MediaRepository
         return $this->connection->fetchAllAssociative('SELECT * FROM kp_cms_media WHERE album_id = ? ORDER BY created_at, id', [$albumId]);
     }
 
+    /** @param list<int> $albumIds nombre d'images (pas de PDF) rangées dans ces albums */
+    public function countImagesOfAlbums(array $albumIds): int
+    {
+        return $albumIds === [] ? 0 : (int) $this->connection->fetchOne(
+            "SELECT COUNT(*) FROM kp_cms_media WHERE album_id IN (?) AND mime LIKE 'image/%'",
+            [$albumIds],
+            [ArrayParameterType::INTEGER],
+        );
+    }
+
+    /**
+     * @param list<int> $albumIds
+     *
+     * @return array<string, mixed>|null la n-ième image (0 = la première) de ces albums, dans un ordre stable
+     */
+    public function imageOfAlbumsAt(array $albumIds, int $position): ?array
+    {
+        if ($albumIds === []) {
+            return null;
+        }
+        $row = $this->connection->fetchAssociative(
+            "SELECT * FROM kp_cms_media WHERE album_id IN (?) AND mime LIKE 'image/%' ORDER BY id LIMIT 1 OFFSET " . max(0, $position),
+            [$albumIds],
+            [ArrayParameterType::INTEGER],
+        );
+
+        return $row === false ? null : $row;
+    }
+
     public function albumSlugExists(string $slug, ?int $exceptId): bool
     {
         return $this->connection->fetchOne('SELECT 1 FROM kp_cms_album WHERE slug = ? AND id <> ?', [$slug, $exceptId ?? 0]) !== false;

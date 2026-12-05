@@ -21,6 +21,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[OA\Tag(name: '23. App4 - Journal')]
 class AdminJournalController extends AbstractController
 {
+    /** Colonnes de la recherche globale (PAGE_GESTION_JOURNAL.md § 5.6) : celles du tableau, utilisateur compris. */
+    private const SEARCHED_COLUMNS = [
+        'j.Journal', 'j.Actions', 'j.Competitions', 'j.Saisons', 'CAST(j.Journees AS CHAR)',
+        'CAST(j.Evenements AS CHAR)', 'j.Matchs', 'j.Users', 'u.Identite', 'u.Fonction',
+    ];
+
     public function __construct(
         private readonly Connection $connection
     ) {
@@ -78,12 +84,9 @@ class AdminJournalController extends AbstractController
         }
 
         if (!empty($search)) {
-            $conditions[] = '(j.Journal LIKE ? OR j.Actions LIKE ? OR j.Competitions LIKE ? OR j.Matchs LIKE ?)';
-            $searchPattern = '%' . $search . '%';
-            $params[] = $searchPattern;
-            $params[] = $searchPattern;
-            $params[] = $searchPattern;
-            $params[] = $searchPattern;
+            // JRN-SRC-01 : toutes les colonnes affichées, utilisateur compris (d'où la jointure du comptage).
+            $conditions[] = '(' . implode(' OR ', array_map(static fn (string $column): string => "$column LIKE ?", self::SEARCHED_COLUMNS)) . ')';
+            array_push($params, ...array_fill(0, count(self::SEARCHED_COLUMNS), '%' . addcslashes($search, '%_\\') . '%'));
         }
 
         if (!empty($dateFrom)) {
@@ -104,7 +107,7 @@ class AdminJournalController extends AbstractController
         $whereClause = !empty($conditions) ? 'WHERE ' . implode(' AND ', $conditions) : '';
 
         // Count total
-        $countSql = "SELECT COUNT(*) FROM kp_journal j $whereClause";
+        $countSql = "SELECT COUNT(*) FROM kp_journal j LEFT JOIN kp_user u ON u.Code = j.Users $whereClause";
         $stmt = $this->connection->prepare($countSql);
         $total = (int) $stmt->executeQuery($params)->fetchOne();
 

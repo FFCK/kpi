@@ -16,7 +16,12 @@ describe('homeLayout (PAGE_HOME.md § 2 bis)', () => {
   it('CNT-05 / CNT-06: the alert and the partners are picked whatever their position', () => {
     const partners: HomeBlock = { kind: 'partners', partners: [] }
     const alert: HomeBlock = { kind: 'alert', level: 'info', text: 'Bassin fermé' }
-    expect(homeLayout([partners, alert])).toEqual({ alert, news: [], partners })
-    expect(homeLayout([])).toEqual({ alert: null, news: [], partners: null })
+    expect(homeLayout([partners, alert])).toEqual({ alert, news: [], partners, photo: null })
+    expect(homeLayout([])).toEqual({ alert: null, news: [], partners: null, photo: null })
+  })
+
+  it('CNT-10: the photo of the day is picked whatever its position', () => {
+    const photo: HomeBlock = { kind: 'photo_of_day', album: 'Album', photo: { url: '/x.jpg', mime: 'image/jpeg', alt: '', credit: '', width: null, height: null, variants: [] } }
+    expect(homeLayout([photo]).photo).toEqual(photo)
   })
 })

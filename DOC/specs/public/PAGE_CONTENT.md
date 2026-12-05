@@ -38,6 +38,14 @@ actualités** (3 cartes + lien « Toutes les actualités ») · prochains évén
 
 - Bandeau d'alerte : texte FR / EN, niveau (`info` bleu clair, `important` rouge), dates d'affichage ; rôle
   `status` (info) ou `alert` (important), non masquable en phase 4a.
+- Partenaires : chaque logo est suivi du **nom du partenaire, centré sous le logo** (le nom seul s'il n'a pas de
+  logo) ; le tout est le lien vers le site du partenaire.
+- **Photo du jour** (04/12/2026) : une photo tirée au hasard parmi les images des albums activés pour cet usage
+  dans le bloc (Admin › Éditorial › Accueil), affichée **sous les dernières actualités** avec sa légende (texte
+  alternatif de la fiche, FR / EN) et son crédit. Le tirage est fait par api2 et change **chaque jour** (même photo
+  toute la journée, heure de Paris : cohérent avec le cache de l'accueil et avec le nom du bloc). Aucun affichage
+  si le bloc est désactivé, si aucun album n'est activé ou si les albums activés ne contiennent aucune image (un
+  PDF n'est jamais tiré). `GET /home` renvoie `{ kind: 'photo_of_day', photo: MediaView, album: titre }`.
 - Les blocs viennent de `GET /home` ; si api2 échoue, l'accueil garde les blocs « événements » (dégradation
   identique à HOME-05).
 
@@ -66,6 +74,11 @@ d'Ariane `BreadcrumbList` ; sommaire dans un `<nav aria-label="Sommaire">`.
 - **CNT-05** — L'accueil affiche les blocs actifs dans l'ordre configuré ; un bloc vide est masqué ; une erreur
   d'api2 laisse les blocs « événements ».
 - **CNT-06** — Le bandeau d'alerte n'apparaît qu'entre ses dates, avec le rôle ARIA de son niveau.
+- **CNT-09** — Le bloc Partenaires affiche, pour chaque partenaire, son logo puis son nom centré dessous (le nom
+  seul sans logo), le tout dans un lien vers son site ouvert dans un nouvel onglet.
+- **CNT-10** — Le bloc « Photo du jour » n'apparaît dans `GET /home` que s'il est actif et qu'au moins une image
+  existe dans les albums activés ; la photo vient de l'un de ces albums, est la même toute la journée et est
+  affichée sous les dernières actualités avec sa légende et son crédit (`©`).
 - **CNT-07** — `sitemap.xml` contient les pages et articles publiés, pas les brouillons.
 
 ## 8. Hors périmètre

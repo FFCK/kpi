@@ -28,3 +28,30 @@ export function actionGroups(categories: JournalCategory[], selected: string[]):
   const all = selectsEverything(selected, categories)
   return categories.filter(c => c.actions.length > 0 && (all || selected.includes(c.key)))
 }
+
+export interface JournalUser {
+  code: string
+  identite: string | null
+  fonction: string | null
+  isDeleted: boolean
+}
+
+export interface JournalUserItem {
+  value: string
+  label: string
+  description: string
+  fonction: string
+}
+
+/** Fields the user autocomplete searches in (JRN-USR-01): identity, code, function. */
+export const JOURNAL_USER_FILTER_FIELDS = ['label', 'value', 'fonction'] as const
+
+/** Suggestions of the user autocomplete (JRN-USR-01): a deleted account shows its code and `deletedLabel`. */
+export function journalUserItems(users: JournalUser[], deletedLabel: string): JournalUserItem[] {
+  return users.map(user => ({
+    value: user.code,
+    label: user.isDeleted || !user.identite ? `${user.code} (${deletedLabel})` : user.identite,
+    description: [user.code, user.fonction].filter(Boolean).join(' · '),
+    fonction: user.fonction ?? '',
+  }))
+}

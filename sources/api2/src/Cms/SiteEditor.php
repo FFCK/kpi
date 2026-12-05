@@ -76,13 +76,31 @@ final class SiteEditor
     /** @return list<array<string, mixed>> */
     public function homeBlocks(): array
     {
-        return array_map(static fn (array $row): array => [
+        return array_map(fn (array $row): array => [
             'id' => (int) $row['id'],
             'kind' => $row['kind'],
             'position' => (int) $row['position'],
             'enabled' => (int) $row['enabled'] === 1,
-            'config' => json_decode((string) $row['config'], true) ?: new \stdClass(),
+            'config' => $this->editedHomeConfig((string) $row['kind'], json_decode((string) $row['config'], true) ?: []),
         ], $this->site->homeBlocks());
+    }
+
+    /**
+     * Configuration d'un bloc telle qu'app4 l'édite : chaque partenaire porte la vignette de son logo (ADM-CMS-20),
+     * en lecture seule (homeConfig ne la garde pas).
+     *
+     * @param array<string, mixed> $config
+     */
+    private function editedHomeConfig(string $kind, array $config): array|\stdClass
+    {
+        if ($kind === 'partners' && is_array($config['partners'] ?? null)) {
+            $logos = $this->media->findByIds(array_map(static fn (array $partner): int => (int) ($partner['media_id'] ?? 0), $config['partners']));
+            $config['partners'] = array_map(static fn (array $partner): array => $partner + [
+                'logo' => isset($logos[(int) ($partner['media_id'] ?? 0)]) ? MediaLibrary::summary($logos[(int) $partner['media_id']])['thumbnail'] : null,
+            ], $config['partners']);
+        }
+
+        return $config === [] ? new \stdClass() : $config;
     }
 
     /** @param mixed $input liste `{ id, enabled, config }` dans l'ordre voulu */
@@ -200,6 +218,7 @@ final class SiteEditor
             'featured' => $this->featuredConfig($config, $field, $errors),
             'latest_news' => ['count' => max(1, min(self::MAX_LATEST, (int) ($config['count'] ?? 3)))],
             'partners' => $this->partnersConfig($config, $field, $errors),
+            'photo_of_day' => $this->photoOfDayConfig($config, $field, $errors),
             default => [],
         };
     }
@@ -264,6 +283,19 @@ final class SiteEditor
         }
 
         return ['partners' => $partners];
+    }
+
+    /** @param array<string, mixed> $config albums dont la photo du jour est tirée (ADM-CMS-21) */
+    private function photoOfDayConfig(array $config, string $field, ValidationErrors $errors): array
+    {
+        $ids = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
+        foreach ($ids as $id) {
+            if ($this->media->findAlbum($id) === null) {
+                $errors->add("$field.albums", 'invalid');
+            }
+        }
+
+        return ['albums' => $ids];
     }
 
     private static function isPath(string $value): bool
