@@ -49,15 +49,15 @@
       <div class="mb-1 inline-flex rounded-md shadow-sm" role="group">
         <button
           type="button"
-          @click="changeEventMode('group')"
           :class="['px-4 py-1 text-sm font-medium rounded-l-lg border border-gray-200 cursor-pointer', eventMode === 'group' ? 'bg-blue-600 text-white' : 'bg-surface text-gray-900 hover:bg-gray-100']"
+          @click="changeEventMode('group')"
         >
           {{ t('Event.Competitions') }}
         </button>
         <button
           type="button"
-          @click="changeEventMode('std')"
           :class="['px-4 py-1 text-sm font-medium rounded-r-md border border-gray-200 cursor-pointer', eventMode === 'std' ? 'bg-blue-600 text-white' : 'bg-surface text-gray-900 hover:bg-gray-100']"
+          @click="changeEventMode('std')"
         >
           {{ t('Event.StdEvents') }}
         </button>
@@ -73,8 +73,8 @@
           <label class="text-sm text-gray-600">{{ t('Season.Label') }}:</label>
           <select
             v-model="selectedEventSeason"
-            @change="onEventSeasonChange"
             class="px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer"
+            @change="onEventSeasonChange"
           >
             <option v-for="year in availableEventSeasons" :key="year" :value="year">
               {{ year }}
@@ -82,7 +82,7 @@
           </select>
         </div>
         <!-- Event dropdown -->
-        <select v-model="eventSelectedId" @change="changeButton = true" class="block w-full px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer">
+        <select v-model="eventSelectedId" class="block w-full px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer" @change="changeButton = true">
           <option disabled :value="null">
             ▼ {{ t('Event.PleaseSelectOne') }} ▼
           </option>
@@ -99,8 +99,8 @@
           <label class="text-sm text-gray-600">{{ t('Season.Label') }}:</label>
           <select
             v-model="selectedSeason"
-            @change="onSeasonChange"
             class="px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer"
+            @change="onSeasonChange"
           >
             <option v-for="year in availableSeasons" :key="year" :value="year">
               {{ year }}
@@ -108,7 +108,7 @@
           </select>
         </div>
         <!-- Group dropdown -->
-        <select v-model="selectedGroupCode" @change="changeButton = true" class="block w-full px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer">
+        <select v-model="selectedGroupCode" class="block w-full px-3 py-2 border border-gray-400 rounded focus:outline-none focus:ring focus:border-blue-500 cursor-pointer" @change="changeButton = true">
           <option disabled :value="null">
             ▼ {{ t('Event.PleaseSelectGroup') }} ▼
           </option>
@@ -122,10 +122,10 @@
 
       <!-- Action buttons -->
       <div class="flex justify-center space-x-4">
-        <button @click.prevent="cancelEvent" class="px-4 py-1 bg-gray-500 text-white text-sm rounded cursor-pointer">
+        <button class="px-4 py-1 bg-gray-500 text-white text-sm rounded cursor-pointer" @click.prevent="cancelEvent">
           {{ t('Event.Cancel') }}
         </button>
-        <button v-if="changeButton" @click.prevent="changeEvent" class="px-4 py-1 bg-blue-600 text-white text-sm rounded cursor-pointer">
+        <button v-if="changeButton" class="px-4 py-1 bg-blue-600 text-white text-sm rounded cursor-pointer" @click.prevent="changeEvent">
           {{ t('Event.Confirm') }}
         </button>
       </div>

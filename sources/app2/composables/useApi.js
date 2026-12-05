@@ -207,5 +207,18 @@ export const useApi = () => {
     return handleApiResponse(responsePromise, options)
   }
 
-  return { getApi, showCacheToast }
+  /**
+   * POST of a JSON body, with the same error handling as getApi (DOC/specs/APP2_RATING.md RATE-01)
+   */
+  const postApi = (url, data, options = {}) => {
+    const responsePromise = fetch(`${apiBaseUrl}${url}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+
+    return handleApiResponse(responsePromise, options)
+  }
+
+  return { getApi, postApi, showCacheToast }
 }

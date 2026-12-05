@@ -3,9 +3,9 @@
     <AppSecondaryNav show-event-info>
       <template #left>
         <button
-          @click="showFilters = !showFilters"
           class="ml-2 sm:ml-4 px-2 sm:px-3 py-1 border-2 rounded-md transition-colors flex items-center space-x-1 text-sm sm:text-base hover:bg-gray-100 cursor-pointer"
           :style="hasActiveFilters ? 'background-color: #dbeafe; border: 2px solid #60a5fa; color: #1e40af;' : 'border: 2px solid #d1d5db;'"
+          @click="showFilters = !showFilters"
         >
           <UIcon name="i-heroicons-funnel" class="h-4 w-4" />
           <span class="hidden sm:inline">{{ t('nav.Filters') }}</span>
@@ -16,9 +16,9 @@
         </button>
         <select
           v-model="fav_dates"
-          @change="changeFav"
           class="ml-2 block w-auto px-2 sm:px-3 py-1 sm:py-2 border-2 text-sm sm:text-base focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md transition-colors hover:bg-gray-100 cursor-pointer"
           :style="hasActiveDateFilter ? 'background-color: #dbeafe; border: 2px solid #60a5fa; color: #1e40af;' : 'border: 2px solid #d1d5db;'"
+          @change="changeFav"
         >
           <option value="">{{ t('Games.AllDates') }}</option>
           <option v-for="(game_date, index) in game_dates" :key="index" :value="game_date">
@@ -32,7 +32,7 @@
         </select>
       </template>
       <template #right>
-        <button v-if="visibleButton" @click="handleRefresh" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+        <button v-if="visibleButton" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" @click="handleRefresh">
           <UIcon name="i-heroicons-arrow-path" class="h-6 w-6" />
         </button>
       </template>
@@ -45,9 +45,9 @@
             <label class="block text-sm font-medium text-gray-700">{{ t('Games.Categories') }}</label>
             <button
               v-if="fav_categories.length > 0"
-              @click="resetCategories"
               class="flex items-center px-2 py-1 text-xs text-red-600 hover:text-red-800 dark:hover:text-red-400 hover:bg-red-50 rounded-md border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
               :title="t('Games.Reset')"
+              @click="resetCategories"
             >
               <UIcon name="i-heroicons-x-mark" class="h-3 w-3 mr-1" />
               {{ t('Games.Reset') }}
@@ -56,9 +56,9 @@
           <div class="max-h-48 overflow-y-auto border rounded-md p-3 bg-surface space-y-2">
             <div v-for="category in categories" :key="category" class="flex items-center">
               <UCheckbox
+                :id="`cat-${category}`"
                 :model-value="fav_categories.includes(category)"
                 @update:model-value="(checked) => toggleCategory(category, checked)"
-                :id="`cat-${category}`"
               />
               <label :for="`cat-${category}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                 {{ category }}
@@ -76,20 +76,20 @@
                   type="text"
                   :placeholder="t('Games.Search')"
                   class="text-xs px-2 py-1 border border-gray-300 rounded-md pr-6 w-32"
-                />
+                >
                 <button
                   v-if="teamSearchQuery"
-                  @click="teamSearchQuery = ''"
                   class="absolute right-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  @click="teamSearchQuery = ''"
                 >
                   <UIcon name="i-heroicons-x-mark" class="h-3 w-3" />
                 </button>
               </div>
               <button
                 v-if="fav_teams.length > 0"
-                @click="resetTeams"
                 class="flex items-center px-2 py-1 text-xs text-red-600 hover:text-red-800 dark:hover:text-red-400 hover:bg-red-50 rounded-md border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
                 :title="t('Games.Reset')"
+                @click="resetTeams"
               >
                 <UIcon name="i-heroicons-x-mark" class="h-3 w-3 mr-1" />
                 {{ t('Games.Reset') }}
@@ -104,9 +104,9 @@
               </div>
               <div v-for="item in filteredTeams" :key="`team-${item}`" class="flex items-center">
                 <UCheckbox
+                  :id="`team-${item}`"
                   :model-value="fav_teams.includes(item)"
                   @update:model-value="(checked) => toggleTeam(item, checked)"
-                  :id="`team-${item}`"
                 />
                 <label :for="`team-${item}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                   {{ item }}
@@ -120,9 +120,9 @@
               </div>
               <div v-for="item in filteredRefs" :key="`ref-${item}`" class="flex items-center">
                 <UCheckbox
+                  :id="`ref-${item}`"
                   :model-value="fav_teams.includes(item)"
                   @update:model-value="(checked) => toggleTeam(item, checked)"
-                  :id="`ref-${item}`"
                 />
                 <label :for="`ref-${item}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                   {{ item }}
@@ -134,36 +134,36 @@
         <div class="flex items-center">
           <label class="relative inline-flex items-center cursor-pointer">
             <input
-              type="checkbox"
               v-model="showRefs"
-              @change="changeFav"
+              type="checkbox"
               class="sr-only peer"
-            />
-            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              @change="changeFav"
+            >
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
           </label>
           <label class="ml-2 block text-sm font-medium text-gray-700">{{ t('Games.ShowRefs') }}</label>
         </div>
         <div class="flex items-center">
           <label class="relative inline-flex items-center cursor-pointer">
             <input
-              type="checkbox"
               v-model="showShotclock"
-              @change="changeFav"
+              type="checkbox"
               class="sr-only peer"
-            />
-            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              @change="changeFav"
+            >
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
           </label>
           <label class="ml-2 block text-sm font-medium text-gray-700">{{ t('Games.ShowShotclock') }}</label>
         </div>
         <div class="hidden md:flex items-center">
           <label class="relative inline-flex items-center cursor-pointer">
             <input
-              type="checkbox"
               v-model="showFlags"
-              @change="changeFav"
+              type="checkbox"
               class="sr-only peer"
-            />
-            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              @change="changeFav"
+            >
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
           </label>
           <label class="ml-2 block text-sm font-medium text-gray-700">{{ t('Games.ShowFlags') }}</label>
         </div>
@@ -173,7 +173,7 @@
     <div v-if="isEmpty" class="flex items-center justify-center py-12 text-gray-400 italic text-sm">
       {{ t('Games.NoGames') }}
     </div>
-    <GameList v-else :games="filteredGames" :show-refs="showRefs" :show-shotclock="showShotclock" :show-flags="showFlags" :games-count="gamesCount" :filtered-games-count="filteredGamesCount" :is-group-mode="isGroupMode" :key="locale" />
+    <GameList v-else :key="locale" :games="filteredGames" :show-refs="showRefs" :show-shotclock="showShotclock" :show-flags="showFlags" :games-count="gamesCount" :filtered-games-count="filteredGamesCount" :is-group-mode="isGroupMode" />
 
     <AppScrollButtons />
     <AppFooter />

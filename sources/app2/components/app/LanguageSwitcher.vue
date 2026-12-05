@@ -26,7 +26,6 @@ const changeLanguage = async (code: string) => {
       <button
         v-for="loc in availableLocales"
         :key="loc.code"
-        @click="changeLanguage(loc.code)"
         :class="[
           'text-2xl transition-all duration-200 cursor-pointer',
           locale === loc.code
@@ -34,6 +33,7 @@ const changeLanguage = async (code: string) => {
             : 'opacity-50 hover:opacity-75 hover:scale-105'
         ]"
         :title="loc.name"
+        @click="changeLanguage(loc.code)"
       >
         {{ flagEmojis[loc.code] }}
       </button>

@@ -3,9 +3,9 @@
     <AppSecondaryNav show-event-info>
       <template #left>
         <button
-          @click="showFilters = !showFilters"
           class="ml-2 px-2 sm:px-3 py-1 border-2 rounded-md transition-colors flex items-center space-x-1 text-sm sm:text-base hover:bg-gray-100 cursor-pointer"
           :style="hasActiveFilters ? 'background-color: #dbeafe; border: 2px solid #60a5fa; color: #1e40af;' : 'border: 2px solid #d1d5db;'"
+          @click="showFilters = !showFilters"
         >
           <UIcon name="i-heroicons-funnel" class="h-4 w-4" />
           <span class="hidden sm:inline">{{ t('nav.Filters') }}</span>
@@ -16,7 +16,7 @@
         </button>
       </template>
       <template #right>
-        <button v-if="visibleButton" @click="handleRefresh" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+        <button v-if="visibleButton" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" @click="handleRefresh">
           <UIcon name="i-heroicons-arrow-path" class="h-6 w-6" />
         </button>
       </template>
@@ -29,9 +29,9 @@
             <label class="block text-sm font-medium text-gray-700">{{ t('Games.Categories') }}</label>
             <button
               v-if="fav_categories.length > 0"
-              @click="resetCategories"
               class="flex items-center px-2 py-1 text-xs text-red-600 hover:text-red-800 dark:hover:text-red-400 hover:bg-red-50 rounded-md border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
               :title="t('Games.Reset')"
+              @click="resetCategories"
             >
               <UIcon name="i-heroicons-x-mark" class="h-3 w-3 mr-1" />
               {{ t('Games.Reset') }}
@@ -40,9 +40,9 @@
           <div class="max-h-32 overflow-y-auto border rounded-md p-3 bg-surface space-y-2">
             <div v-for="category in categories" :key="category" class="flex items-center">
               <UCheckbox
+                :id="`cat-${category}`"
                 :model-value="fav_categories.includes(category)"
                 @update:model-value="(checked) => toggleCategory(category, checked)"
-                :id="`cat-${category}`"
               />
               <label :for="`cat-${category}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                 {{ category }}
@@ -60,20 +60,20 @@
                   type="text"
                   :placeholder="t('Games.Search')"
                   class="text-xs px-2 py-1 border border-gray-300 rounded-md pr-6 w-32"
-                />
+                >
                 <button
                   v-if="teamSearchQuery"
-                  @click="teamSearchQuery = ''"
                   class="absolute right-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  @click="teamSearchQuery = ''"
                 >
                   <UIcon name="i-heroicons-x-mark" class="h-3 w-3" />
                 </button>
               </div>
               <button
                 v-if="fav_teams.length > 0"
-                @click="resetTeams"
                 class="flex items-center px-2 py-1 text-xs text-red-600 hover:text-red-800 dark:hover:text-red-400 hover:bg-red-50 rounded-md border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
                 :title="t('Games.Reset')"
+                @click="resetTeams"
               >
                 <UIcon name="i-heroicons-x-mark" class="h-3 w-3 mr-1" />
                 {{ t('Games.Reset') }}
@@ -83,9 +83,9 @@
           <div class="max-h-32 overflow-y-auto border rounded-md p-3 bg-surface space-y-2">
             <div v-for="team in filteredTeams" :key="team" class="flex items-center">
               <UCheckbox
+                :id="`team-${team}`"
                 :model-value="fav_teams.includes(team)"
                 @update:model-value="(checked) => toggleTeam(team, checked)"
-                :id="`team-${team}`"
               />
               <label :for="`team-${team}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                 {{ team }}

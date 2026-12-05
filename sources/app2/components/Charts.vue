@@ -5,8 +5,8 @@
         {{ category.libelle || category.code }}
       </div>
       <div
-        class="container-fluid"
         v-if="category.type === 'CHPT' && category.status !== 'ATT'"
+        class="container-fluid"
       >
         <ChartChptRanking
           :chart-ranking="category.ranking"

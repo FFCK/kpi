@@ -1,4 +1,4 @@
-// composables/useApi.js — GET on the public API with error classification and toasts.
+// composables/useApi.js — GET and POST on the public API with error classification and toasts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { useRuntimeConfig } from '#imports'
@@ -79,6 +79,30 @@ describe('useApi.getApi', () => {
     setOnline(false)
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
     await expect((await api()).getApi('/x')).rejects.toThrow()
+    expect(toastAdd).not.toHaveBeenCalled()
+  })
+})
+
+describe('useApi.postApi (APP2_RATING.md RATE-01)', () => {
+  it('posts the data as JSON to the API base URL and returns the response', async () => {
+    const fetch = vi.fn(async () => response(200, { success: true }))
+    vi.stubGlobal('fetch', fetch)
+    const result = await (await api()).postApi('/rating', { uid: 'u', stars: 4 })
+    expect(fetch).toHaveBeenCalledWith(`${useRuntimeConfig().public.apiBaseUrl}/rating`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: 'u', stars: 4 }),
+    })
+    expect(await result.json()).toEqual({ success: true })
+  })
+
+  it('rejects an HTTP error and says so in a toast, unless asked to stay silent', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response(405)))
+    await expect((await api()).postApi('/rating', {})).rejects.toThrow('HTTP 405')
+    expect(lastToast()).toMatchObject({ title: t('errors.http.4xx.title') })
+
+    toastAdd.mockClear()
+    await expect((await api()).postApi('/rating', {}, { silentErrors: true })).rejects.toThrow('HTTP 405')
     expect(toastAdd).not.toHaveBeenCalled()
   })
 })

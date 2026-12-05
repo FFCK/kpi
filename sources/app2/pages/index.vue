@@ -4,7 +4,7 @@
       <template #center>
         <h1 class="text-2xl font-bold text-gray-800">KPI Application</h1>
       </template>
-      <template #right></template>
+      <template #right />
     </AppSecondaryNav>
 
     <!-- Home page (PAGE_HOME.md § 7): what is followed, its views, what comes next, then sharing and help. -->

@@ -2,7 +2,7 @@
   <div class="py-1 px-1 bg-surface border-b border-gray-200">
     <div class="grid grid-cols-3 items-center">
       <div class="flex items-center justify-start">
-        <button v-if="!hideLeft" @click="navigateTo(previousPage)" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+        <button v-if="!hideLeft" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" @click="navigateTo(previousPage)">
           <UIcon name="i-heroicons-arrow-left" class="h-6 w-6" />
         </button>
         <slot name="left" />
@@ -22,7 +22,7 @@
       </div>
       <div class="flex items-center justify-end">
         <slot name="right" />
-        <button v-if="!hideRight" @click="navigateTo(nextPage)" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+        <button v-if="!hideRight" class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" @click="navigateTo(nextPage)">
           <UIcon name="i-heroicons-arrow-right" class="h-6 w-6" />
         </button>
       </div>

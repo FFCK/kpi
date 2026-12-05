@@ -46,6 +46,7 @@ export const createFakeDb = () => ({
   preferences: new FakeTable('id'),
   games: new FakeTable('eventId'),
   charts: new FakeTable('id', true),
+  stars: new FakeTable('id'),
 })
 
 export type FakeDb = ReturnType<typeof createFakeDb>

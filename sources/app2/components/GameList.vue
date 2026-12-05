@@ -51,7 +51,7 @@
                     :is-winner="isWinner(game, 'A')"
                     :is-highlighted="game.t_a_highlighted"
                   />
-                  <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_a_logo}`" class="h-8 inline-block ml-1" alt="" />
+                  <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_a_logo}`" class="h-8 inline-block ml-1" alt="" >
                 </div>
               </td>
               <td class="px-2 py-2 text-center">
@@ -80,7 +80,7 @@
               </td>
               <td class="px-2 py-2">
                 <div class="inline-block">
-                  <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_b_logo}`" class="h-8 inline-block mr-1" alt="" />
+                  <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_b_logo}`" class="h-8 inline-block mr-1" alt="" >
                   <TeamName
                     :team-label="showCode(game.t_b_label)"
                     :team-id="game.t_b_id"
@@ -149,7 +149,7 @@
                         :is-winner="isWinner(game, 'A')"
                         :is-highlighted="game.t_a_highlighted"
                       />
-                      <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_a_logo}`" class="h-8 inline-block ml-1" alt="" />
+                      <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_a_logo}`" class="h-8 inline-block ml-1" alt="" >
                     </div>
                   </td>
                   <td class="px-2 py-2 text-center">
@@ -178,7 +178,7 @@
                   </td>
                   <td class="px-2 py-2">
                     <div class="inline-block">
-                      <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_b_logo}`" class="h-8 inline-block mr-1" alt="" />
+                      <img v-if="showFlags" :src="`${baseUrl}/img/${game.t_b_logo}`" class="h-8 inline-block mr-1" alt="" >
                       <TeamName
                         :team-label="showCode(game.t_b_label)"
                         :team-id="game.t_b_id"

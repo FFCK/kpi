@@ -2,7 +2,7 @@
   <header class="bg-bar-strong text-white shadow-md">
     <div class="flex items-center justify-between px-4 py-2">
       <NuxtLink to="/" class="flex items-center space-x-2">
-        <img src="/img/logo_kp.png" width="30" height="30" alt="logo" class="inline-block align-middle" />
+        <img src="/img/logo_kp.png" width="30" height="30" alt="logo" class="inline-block align-middle" >
         <span class="font-bold text-lg">KPI App</span>
         <ClientOnly>
           <UTooltip :text="isOnline ? t('status.Online') : t('status.Offline')">

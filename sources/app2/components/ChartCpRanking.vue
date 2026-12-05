@@ -21,7 +21,7 @@
               <td class="px-6 py-3 text-center font-bold text-lg">{{ team.t_clt_cp || 0 }}</td>
               <td class="px-6 py-3">
                 <div class="flex items-center">
-                  <img v-if="showFlags && team.t_logo" :src="getTeamLogo(team.t_logo)" class="h-8 w-8 mr-3" alt="" />
+                  <img v-if="showFlags && team.t_logo" :src="getTeamLogo(team.t_logo)" class="h-8 w-8 mr-3" alt="" >
                   <TeamName
                     :team-label="team.t_label"
                     :team-id="team.t_id"

@@ -3,8 +3,8 @@
     <AppSecondaryNav hide-left hide-right show-event-info>
       <template #left>
         <button
-          @click="goBack"
           class="flex items-center gap-2 px-3 py-1 text-sm border-2 border-gray-300 rounded-md hover:bg-gray-100 transition-colors cursor-pointer"
+          @click="goBack"
         >
           <UIcon name="i-heroicons-arrow-left" class="h-4 w-4" />
           {{ t('MatchSheet.Back') }}
@@ -14,9 +14,9 @@
         <div class="flex items-center gap-2">
           <button
             v-if="refreshButtonVisible"
-            @click="handleRefresh"
             class="flex items-center gap-2 p-2 rounded-md hover:bg-gray-100 cursor-pointer"
             :title="t('MatchSheet.Refresh')"
+            @click="handleRefresh"
           >
             <UIcon name="i-heroicons-arrow-path" class="h-6 w-6" />
             <span class="hidden sm:inline text-sm">{{ t('MatchSheet.Refresh') }}</span>

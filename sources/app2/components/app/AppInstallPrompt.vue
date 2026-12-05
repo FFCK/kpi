@@ -5,7 +5,7 @@
   >
     <div class="p-4">
       <div class="flex items-start gap-3">
-        <img src="/img/logo_kp.png" alt="KPI Logo" class="h-12 w-12 flex-shrink-0" />
+        <img src="/img/logo_kp.png" alt="KPI Logo" class="h-12 w-12 flex-shrink-0" >
         <div class="flex-1 min-w-0">
           <h3 class="font-semibold text-gray-900 mb-1">{{ t('AddToHomeScreen.message') }}</h3>
           <p class="text-sm text-gray-600 mb-3">
@@ -13,23 +13,23 @@
           </p>
           <div class="flex gap-2">
             <button
-              @click="install"
               class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors"
+              @click="install"
             >
               {{ t('AddToHomeScreen.Install') }}
             </button>
             <button
-              @click="dismiss"
               class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md font-medium transition-colors"
+              @click="dismiss"
             >
               {{ t('AddToHomeScreen.Dismiss') }}
             </button>
           </div>
         </div>
         <button
-          @click="dismiss"
           class="text-gray-400 hover:text-gray-600 flex-shrink-0"
           aria-label="Close"
+          @click="dismiss"
         >
           <UIcon name="i-heroicons-x-mark" class="h-5 w-5" />
         </button>

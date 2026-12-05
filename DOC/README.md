@@ -66,6 +66,7 @@ Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
 [MENU_REORGANIZATION.md](specs/MENU_REORGANIZATION.md), [DARK_MODE.md](specs/DARK_MODE.md),
 [PWA_AUTO_UPDATE.md](specs/PWA_AUTO_UPDATE.md), [TUTORIEL_ADMIN2.md](specs/TUTORIEL_ADMIN2.md),
 [PDF_GOTENBERG.md](specs/PDF_GOTENBERG.md) (génération PDF modernisée, api2 + Gotenberg).
+App2 (application bord de terrain) : [APP2_RATING.md](specs/APP2_RATING.md) (note de l'application, page « À propos »).
 État PDF des valeurs des catalogues de règles métier (profil 1, validation bureau CNA) :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :

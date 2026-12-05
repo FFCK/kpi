@@ -4,9 +4,9 @@
       <template #left>
         <div class="flex items-center gap-1 sm:gap-2">
           <button
-            @click="showFilters = !showFilters"
             class="px-2 sm:px-3 py-1 border-2 rounded-md transition-colors flex items-center space-x-1 text-sm sm:text-base hover:bg-gray-100 cursor-pointer"
             :style="hasActiveFilters ? 'background-color: #dbeafe; border: 2px solid #60a5fa; color: #1e40af;' : 'border: 2px solid #d1d5db;'"
+            @click="showFilters = !showFilters"
           >
             <UIcon name="i-heroicons-funnel" class="h-4 w-4" />
             <UIcon
@@ -16,8 +16,8 @@
           </button>
           <select
             v-model="selectedTeamModel"
-            @change="onTeamChange"
             class="px-2 sm:px-3 py-1 text-sm sm:text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-40 sm:min-w-64 cursor-pointer"
+            @change="onTeamChange"
           >
             <option value="">{{ t('Teams.PleaseSelectOne') }}</option>
             <option v-for="team in filteredAvailableTeams" :key="team" :value="team">
@@ -29,8 +29,8 @@
       <template #right>
         <button
           v-if="showRefreshButton && visibleButton"
-          @click="handleRefresh"
           class="p-2 rounded-md hover:bg-gray-100 cursor-pointer"
+          @click="handleRefresh"
         >
           <UIcon name="i-heroicons-arrow-path" class="h-6 w-6" />
         </button>
@@ -44,9 +44,9 @@
             <label class="block text-sm font-medium text-gray-700">{{ t('Games.Categories') }}</label>
             <button
               v-if="fav_categories.length > 0"
-              @click="resetCategories"
               class="flex items-center px-2 py-1 text-xs text-red-600 hover:text-red-800 dark:hover:text-red-400 hover:bg-red-50 rounded-md border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
               :title="t('Games.Reset')"
+              @click="resetCategories"
             >
               <UIcon name="i-heroicons-x-mark" class="h-3 w-3 mr-1" />
               {{ t('Games.Reset') }}
@@ -55,9 +55,9 @@
           <div class="max-h-32 overflow-y-auto border rounded-md p-3 bg-surface space-y-2">
             <div v-for="category in categories" :key="category" class="flex items-center">
               <UCheckbox
+                :id="`teampage-cat-${category}`"
                 :model-value="fav_categories.includes(category)"
                 @update:model-value="(checked) => toggleCategory(category, checked)"
-                :id="`teampage-cat-${category}`"
               />
               <label :for="`teampage-cat-${category}`" class="ml-2 text-sm text-gray-700 cursor-pointer">
                 {{ category }}
@@ -86,7 +86,7 @@
             class="h-12 w-12"
             :src="getTeamLogo(selectedTeamLogo)"
             alt="Logo"
-          />
+          >
           <h2 class="text-xl font-bold text-gray-800">{{ selectedTeam }}</h2>
         </div>
       </div>
@@ -232,7 +232,7 @@
                     <td class="px-2 md:px-6 py-3 text-center font-bold text-lg">{{ ranking.type === 'CP' ? team.t_clt_cp || (index + 1) : team.t_clt || '' }}</td>
                     <td class="px-2 md:px-6 py-3">
                       <div class="flex items-center">
-                        <img v-if="showFlags && team.t_logo" :src="getTeamLogo(team.t_logo)" class="h-6 w-6 mr-3" alt="" />
+                        <img v-if="showFlags && team.t_logo" :src="getTeamLogo(team.t_logo)" class="h-6 w-6 mr-3" alt="" >
                         <TeamName
                           :team-label="team.t_label"
                           :team-id="team.t_id"
