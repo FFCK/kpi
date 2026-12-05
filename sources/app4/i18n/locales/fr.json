@@ -3339,7 +3339,19 @@
       "replace": "Remplacer le fichier",
       "replace_help": "Le nouveau fichier garde la même adresse (même type requis).",
       "replaced": "Fichier remplacé",
-      "in_use": "Ce média est utilisé : retirez-le des contenus avant de le supprimer."
+      "in_use": "Ce média est utilisé : retirez-le des contenus avant de le supprimer.",
+      "upload_title": "Envoyer {n} fichier | Envoyer {n} fichiers",
+      "applies_to_all": "Ces informations s'appliquent à chaque fichier.",
+      "resize": "Réduire les photos trop grandes (2560 px au plus)",
+      "resize_help": "Recommandé : une photo de téléphone passe de 4–12 Mo à 0,5–2 Mo, sans perte visible à l'écran.",
+      "uploaded": "{n} fichier envoyé | {n} fichiers envoyés",
+      "select_item": "Sélectionner {name}",
+      "select_page": "Tout sélectionner (page)",
+      "selected": "{n} média sélectionné | {n} médias sélectionnés",
+      "clear_selection": "Désélectionner",
+      "multiple_values": "Valeurs multiples",
+      "bulk_help": "Seuls les champs modifiés sont enregistrés, sur tous les médias sélectionnés.",
+      "bulk_saved": "{n} média modifié | {n} médias modifiés"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",

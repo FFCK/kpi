@@ -3327,7 +3327,19 @@
       "replace": "Replace the file",
       "replace_help": "The new file keeps the same address (same type required).",
       "replaced": "File replaced",
-      "in_use": "This media is used: remove it from the contents before deleting it."
+      "in_use": "This media is used: remove it from the contents before deleting it.",
+      "upload_title": "Upload {n} file | Upload {n} files",
+      "applies_to_all": "This information applies to every file.",
+      "resize": "Reduce oversized photos (2560 px at most)",
+      "resize_help": "Recommended: a phone photo goes from 4–12 MB down to 0.5–2 MB, with no visible loss on screen.",
+      "uploaded": "{n} file uploaded | {n} files uploaded",
+      "select_item": "Select {name}",
+      "select_page": "Select all (page)",
+      "selected": "{n} media selected | {n} media selected",
+      "clear_selection": "Clear selection",
+      "multiple_values": "Multiple values",
+      "bulk_help": "Only the fields you change are saved, on every selected media.",
+      "bulk_saved": "{n} media updated | {n} media updated"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",

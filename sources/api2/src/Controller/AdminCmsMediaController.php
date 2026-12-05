@@ -77,6 +77,22 @@ class AdminCmsMediaController extends AdminCmsBaseController
         return $media === null ? $this->notFound() : $this->ok($media);
     }
 
+    /** Édition groupée (ADM-CMS-24) : `ids` + les seuls champs à changer (alt_fr, alt_en, credit, album_id). */
+    #[Route('/media/bulk', name: 'admin_cms_media_bulk_update', methods: ['PUT'])]
+    public function bulkUpdate(Request $request): JsonResponse
+    {
+        try {
+            $updated = $this->library->bulkUpdate(self::body($request));
+        } catch (ValidationErrors $errors) {
+            return $this->validationFailed($errors);
+        }
+        if ($updated > 0) {
+            $this->journal('Modification médias', sprintf('%d médias', $updated));
+        }
+
+        return $this->ok(['updated' => $updated]);
+    }
+
     /** POST (pas PUT) : PHP ne lit les fichiers multipart que sur POST. */
     #[Route('/media/{id}/file', name: 'admin_cms_media_replace', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function replace(int $id, Request $request): JsonResponse

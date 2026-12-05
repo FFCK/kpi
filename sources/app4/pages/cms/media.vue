@@ -2,7 +2,8 @@
 import type { CmsAlbum, CmsMedia } from '~/types/cms'
 import { formatBytes, mediaSrc, validationErrors } from '~/utils/cms'
 
-// Media library (PAGE_CMS.md § 4, CMS-04): grid, drag and drop upload, details with alt text, replace, albums.
+// Media library (PAGE_CMS.md § 4, CMS-04): grid, drag and drop upload through a dialog (album, alt texts, credit, photo
+// reduction: ADM-CMS-22/23), details with alt text, replace, albums, multiple selection with bulk edit (ADM-CMS-24).
 definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'] })
 
 const { t, locale } = useI18n()
@@ -19,13 +20,17 @@ const album = ref(ALL)
 const page = ref(1)
 const pages = ref(1)
 const loading = ref(false)
-const uploading = ref(false)
+const pendingFiles = ref<File[]>([])
 const dragging = ref(false)
 const selected = ref<CmsMedia | null>(null)
 const errors = ref<Record<string, string>>({})
 const albumTitle = ref('')
 const albumOpen = ref(false)
 const replaceInput = useTemplateRef<HTMLInputElement>('replaceInput')
+/** Checked media by id: kept across pages and filters, refreshed after each load. */
+const checked = ref(new Map<number, CmsMedia>())
+const selection = computed(() => [...checked.value.values()])
+const pageChecked = computed(() => items.value.length > 0 && items.value.every(media => checked.value.has(media.id)))
 
 const typeItems = computed(() => [
   { label: t('cms.media.all_types'), value: ALL },
@@ -41,6 +46,10 @@ async function load() {
     const result = await cms.media({ page: page.value, type: type.value === ALL ? '' : type.value, album: album.value === ALL ? '' : album.value })
     items.value = result.items
     pages.value = result.pages
+    for (const media of result.items) {
+      if (checked.value.has(media.id)) checked.value.set(media.id, media)
+    }
+    checked.value = new Map(checked.value)
   } finally {
     loading.value = false
   }
@@ -50,27 +59,54 @@ async function loadAlbums() {
   albums.value = await cms.albums()
 }
 
-async function uploadFiles(files: FileList | File[]) {
-  uploading.value = true
-  try {
-    for (const file of Array.from(files)) {
-      try {
-        const media = await cms.uploadMedia(file, album.value !== ALL ? { album_id: album.value } : {})
-        selected.value = media
-      } catch (failure) {
-        const code = validationErrors(failure).file
-        toast.add({ title: file.name, description: code ? t(`cms.errors.file_${code}`) : t('common.error'), color: 'error', duration: 5000 })
-      }
-    }
-    await load()
-  } finally {
-    uploading.value = false
-  }
+function chooseFiles(files: FileList | null | undefined) {
+  if (files?.length) pendingFiles.value = Array.from(files)
+}
+
+function onPick(event: Event) {
+  const input = event.target as HTMLInputElement
+  chooseFiles(input.files)
+  input.value = '' // the same files can be chosen again
 }
 
 function onDrop(event: DragEvent) {
   dragging.value = false
-  if (event.dataTransfer?.files.length) uploadFiles(event.dataTransfer.files)
+  chooseFiles(event.dataTransfer?.files)
+}
+
+async function onUploaded() {
+  pendingFiles.value = []
+  await Promise.all([load(), loadAlbums()])
+}
+
+function toggle(media: CmsMedia) {
+  if (checked.value.has(media.id)) checked.value.delete(media.id)
+  else checked.value.set(media.id, media)
+  checked.value = new Map(checked.value)
+}
+
+function togglePage() {
+  const check = !pageChecked.value
+  for (const media of items.value) {
+    if (check) checked.value.set(media.id, media)
+    else checked.value.delete(media.id)
+  }
+  checked.value = new Map(checked.value)
+}
+
+function clearSelection() {
+  checked.value = new Map()
+}
+
+/** While media are checked, a click on a tile checks it too; otherwise it opens its details. */
+function onTileClick(media: CmsMedia) {
+  if (checked.value.size > 0) toggle(media)
+  else selected.value = { ...media }
+}
+
+async function onBulkSaved() {
+  await Promise.all([load(), loadAlbums()])
+  if (selected.value) selected.value = { ...(items.value.find(media => media.id === selected.value?.id) ?? selected.value) }
 }
 
 async function saveDetails() {
@@ -151,19 +187,39 @@ onMounted(() => Promise.all([load(), loadAlbums()]))
       @dragleave="dragging = false"
       @drop.prevent="onDrop"
     >
-      <UIcon :name="uploading ? 'heroicons:arrow-path' : 'heroicons:arrow-up-tray'" class="h-8 w-8" :class="{ 'animate-spin': uploading }" />
+      <UIcon name="heroicons:arrow-up-tray" class="h-8 w-8" />
       <span>{{ t('cms.media.drop') }}</span>
       <span class="text-sm text-header-600 dark:text-header-300">{{ t('cms.media.limits') }}</span>
-      <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" @change="uploadFiles(($event.target as HTMLInputElement).files ?? [])">
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" data-testid="media-input" @change="onPick">
     </label>
 
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <div>
+        <div v-if="items.length > 0" class="mb-2 flex flex-wrap items-center gap-3 text-sm">
+          <UCheckbox :model-value="pageChecked" :label="t('cms.media.select_page')" data-testid="media-select-page" @update:model-value="togglePage" />
+          <template v-if="checked.size > 0">
+            <span data-testid="media-selected-count">{{ t('cms.media.selected', { n: checked.size }, checked.size) }}</span>
+            <UButton size="xs" variant="link" @click="clearSelection">{{ t('cms.media.clear_selection') }}</UButton>
+          </template>
+        </div>
         <p v-if="loading && items.length === 0" class="py-6 text-center">{{ t('common.loading') }}</p>
         <p v-else-if="items.length === 0" class="py-6 text-center">{{ t('cms.media.empty') }}</p>
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-6">
-          <li v-for="media in items" :key="media.id">
-            <button type="button" class="w-full rounded border p-1 text-left" :class="selected?.id === media.id ? 'border-primary-500 ring-2 ring-primary-500' : 'border-header-200 dark:border-header-700'" @click="selected = { ...media }">
+          <li v-for="media in items" :key="media.id" class="relative">
+            <input
+              type="checkbox"
+              class="absolute left-2 top-2 z-10 h-5 w-5 cursor-pointer accent-primary-600"
+              :checked="checked.has(media.id)"
+              :aria-label="t('cms.media.select_item', { name: media.name })"
+              data-testid="media-check"
+              @change="toggle(media)"
+            >
+            <button
+              type="button"
+              class="w-full rounded border p-1 text-left"
+              :class="checked.has(media.id) || (checked.size === 0 && selected?.id === media.id) ? 'border-primary-500 ring-2 ring-primary-500' : 'border-header-200 dark:border-header-700'"
+              @click="onTileClick(media)"
+            >
               <img v-if="media.mime.startsWith('image/')" :src="mediaSrc(media.thumbnail, legacyBaseUrl)" :alt="media.alt_fr" class="h-24 w-full object-cover" loading="lazy">
               <span v-else class="flex h-24 items-center justify-center"><UIcon name="heroicons:document" class="h-10 w-10" /></span>
               <span class="mt-1 block truncate text-sm">{{ media.name }}</span>
@@ -173,7 +229,8 @@ onMounted(() => Promise.all([load(), loadAlbums()]))
         <CmsPager v-if="pages > 1" v-model:page="page" :pages="pages" class="mt-4" />
       </div>
 
-      <aside v-if="selected" class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="media-details">
+      <CmsMediaBulkPanel v-if="checked.size > 0" :selection="selection" :albums="albums" @saved="onBulkSaved" @clear="clearSelection" />
+      <aside v-else-if="selected" class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="media-details">
         <img v-if="selected.mime.startsWith('image/')" :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-48 w-full rounded object-contain">
         <p class="break-all text-sm font-medium">{{ selected.name }}</p>
         <p class="text-sm text-header-600 dark:text-header-300">
@@ -201,6 +258,14 @@ onMounted(() => Promise.all([load(), loadAlbums()]))
         <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.media.replace_help') }}</p>
       </aside>
     </div>
+
+    <CmsMediaUploadDialog
+      :files="pendingFiles"
+      :albums="albums"
+      :album-id="album === ALL ? null : Number(album)"
+      @close="pendingFiles = []"
+      @uploaded="onUploaded"
+    />
 
     <AdminModal :open="albumOpen" :title="t('cms.media.new_album')" @close="albumOpen = false">
       <form class="space-y-3" @submit.prevent="createAlbum">

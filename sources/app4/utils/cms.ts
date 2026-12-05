@@ -145,6 +145,12 @@ export function validationErrors(error: unknown): Record<string, string> {
 }
 
 /** Browser storage key of the local draft of a content being edited. */
+/** Value shared by every item, or undefined when they differ or there is none (media bulk edit, ADM-CMS-24). */
+export function commonValue<T, K extends keyof T>(items: readonly T[], key: K): T[K] | undefined {
+  const first = items[0]
+  return first !== undefined && items.every(item => item[key] === first[key]) ? first[key] : undefined
+}
+
 export function draftStorageKey(kind: 'article' | 'page', id: number | 'new'): string {
   return `kpi-cms-draft-${kind}-${id}`
 }

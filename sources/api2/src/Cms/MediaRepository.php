@@ -4,6 +4,7 @@ namespace App\Cms;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 
 /** Accès à kp_cms_media et kp_cms_album (FEATURE_CMS.md § 3, § 5.3). */
 final class MediaRepository
@@ -103,6 +104,24 @@ final class MediaRepository
     public function update(int $id, array $values): void
     {
         $this->connection->update('kp_cms_media', $values, ['id' => $id]);
+    }
+
+    /**
+     * @param list<int>            $ids
+     * @param array<string, mixed> $values colonnes de kp_cms_media (noms fixés par l'appelant, jamais par l'utilisateur)
+     */
+    public function updateMany(array $ids, array $values): void
+    {
+        $assignments = implode(', ', array_map(static fn (string $column): string => "$column = ?", array_keys($values)));
+        $this->connection->executeStatement(
+            "UPDATE kp_cms_media SET $assignments WHERE id IN (?)",
+            [...array_values($values), $ids],
+            [...array_map(static fn (mixed $value): ParameterType => match (true) {
+                $value === null => ParameterType::NULL,
+                is_int($value) => ParameterType::INTEGER,
+                default => ParameterType::STRING,
+            }, array_values($values)), ArrayParameterType::INTEGER],
+        );
     }
 
     public function delete(int $id): void

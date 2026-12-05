@@ -59,6 +59,25 @@ copier, **Remplacer le fichier** (même URL), suppression (profils 1–2, refus�
 Albums : créer, renommer, choisir la couverture. Le sélecteur de médias de l'éditeur réutilise cette grille dans
 une fenêtre modale.
 
+**Envoi (06/12/2026)** : déposer ou choisir un ou plusieurs fichiers ouvre la fenêtre **« Envoyer N fichiers »** :
+liste des fichiers (nom, poids), **album** (par défaut l'album filtré, sinon aucun), **texte alternatif FR**
+(pré-rempli avec le titre FR de l'album choisi, tant qu'il n'a pas été modifié à la main), **texte alternatif EN**
+(pré-rempli de même avec le titre EN de l'album, s'il existe), **crédit**, case **« Réduire les photos trop
+grandes »** (cochée). Ces valeurs s'appliquent à chaque fichier envoyé ; un fichier refusé est signalé sans bloquer
+les autres.
+
+**Réduction des photos** : une image dont le plus grand côté dépasse **2560 px** est ramenée à 2560 px (proportions
+gardées) avant d'être enregistrée, à l'envoi comme au remplacement. 2560 px couvre un affichage plein écran sur un
+écran haute densité ; la plus grande variante servie par le site fait 1920 px. Réencodée en JPEG qualité 88, une
+photo de 2560 px pèse en général 0,5 à 2 Mo (au lieu de 4 à 12 Mo sortie d'un téléphone). La limite d'envoi reste de
+20 Mo : on ne demande pas à l'utilisateur de réduire ses photos lui-même.
+
+**Sélection multiple** : chaque vignette a une case à cocher (et « Tout sélectionner » pour la page affichée). Dès
+qu'au moins un média est coché, la colonne de droite devient **« N médias sélectionnés »** : texte alternatif FR,
+EN, crédit, album. Un champ dont la valeur est identique pour toute la sélection l'affiche ; sinon il est vide avec
+l'indication « Valeurs multiples ». Seuls les champs modifiés sont enregistrés, sur tous les médias cochés
+(`PUT /admin/cms/media/bulk`). « Désélectionner » vide la sélection.
+
 Une image insérée dans un corps garde le lien avec sa fiche : le texte alternatif et le crédit affichés sur le site
 sont ceux de la fiche **au moment de l'affichage** (FEATURE_CMS.md § 3.2). Corriger la fiche suffit ; inutile de
 réinsérer l'image (ADM-CMS-18).
@@ -147,6 +166,17 @@ réinsérer l'image (ADM-CMS-18).
   renvoie, pour chaque partenaire, `logo` (URL de la vignette, `null` sans logo), ignoré à l'enregistrement.
 - **ADM-CMS-21** — Le bloc « Photo du jour » (désactivé à sa création) enregistre la liste des albums choisis
   (`config.albums`, identifiants) ; un album inconnu est refusé (`blocks.{n}.albums` → `invalid`).
+- **ADM-CMS-22** — Déposer un ou plusieurs fichiers ouvre la fenêtre d'envoi ; l'album choisi pré-remplit le
+  texte alternatif FR (et EN si l'album a un titre EN) tant qu'il n'a pas été saisi ; album, textes alternatifs et
+  crédit sont enregistrés sur chaque média envoyé (`POST /admin/cms/media` : `album_id`, `alt_fr`, `alt_en`,
+  `credit`).
+- **ADM-CMS-23** — Une image de plus de 2560 px sur son plus grand côté est enregistrée à 2560 px (proportions
+  gardées), à l'envoi et au remplacement ; `resize=0` à l'envoi garde la taille d'origine. Une image plus petite
+  n'est pas agrandie.
+- **ADM-CMS-24** — `PUT /admin/cms/media/bulk` (`ids` + champs parmi `alt_fr`, `alt_en`, `credit`, `album_id`)
+  met à jour les seuls champs présents sur tous les médias listés et renvoie `{updated: N}` ; `ids` vide →
+  `ids: required`, identifiant inconnu ou plus de 200 → `ids: invalid`, album inconnu → `album_id: invalid`,
+  aucun média modifié en cas d'erreur. Dans la médiathèque, la sélection multiple n'envoie que les champs modifiés.
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

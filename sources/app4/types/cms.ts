@@ -32,6 +32,9 @@ export interface CmsMedia {
   updated_at: string
 }
 
+/** PUT /admin/cms/media/bulk: only the fields present change, on every media of `ids` (ADM-CMS-24). */
+export type CmsMediaBulkUpdate = { ids: number[] } & Partial<Pick<CmsMedia, 'alt_fr' | 'alt_en' | 'credit' | 'album_id'>>
+
 export interface CmsAlbum {
   id: number
   slug: string

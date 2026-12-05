@@ -62,8 +62,15 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 
 ## Médiathèque
 
-- Envoi par glisser-déposer : JPEG, PNG, WebP, PDF (20 Mo maximum). Les photos sont redimensionnées
-  automatiquement et leurs métadonnées (position GPS…) supprimées.
+- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : JPEG, PNG, WebP, PDF (20 Mo
+  maximum). Une fenêtre demande alors l'**album**, le **texte alternatif** FR / EN (pré-rempli avec le titre de
+  l'album, modifiable) et le **crédit**, appliqués à tous les fichiers envoyés. La case **« Réduire les photos trop
+  grandes »** (cochée par défaut) ramène le plus grand côté d'une photo à 2560 px : largement assez pour un affichage
+  plein écran, pour un poids de 0,5 à 2 Mo au lieu de 4 à 12 Mo. Les métadonnées des photos (position GPS…) sont
+  toujours supprimées, et les variantes affichées par le site (jusqu'à 1920 px) générées automatiquement.
+- **Sélection multiple** : cochez des vignettes (ou « Tout sélectionner » pour la page) ; la colonne de droite permet
+  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection. Seuls les champs que
+  vous modifiez sont enregistrés (« Valeurs multiples » signale un champ qui diffère d'un média à l'autre).
 - **Texte alternatif** obligatoire pour une image (accessibilité) : c'est lui que lisent les lecteurs d'écran et
   qui s'affiche si l'image ne se charge pas. Le **crédit** saisi s'affiche sous l'image (« © … »), dans le corps des
   articles et des pages, sous l'image de une et dans la visionneuse. Le site reprend toujours la fiche **actuelle** :

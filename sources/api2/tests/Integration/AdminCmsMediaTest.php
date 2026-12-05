@@ -4,7 +4,10 @@ namespace App\Tests\Integration;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/** CMS-04 : médiathèque (contrôle du type réel, suppression des métadonnées, variantes WebP, remplacement à URL constante). */
+/**
+ * CMS-04 : médiathèque (contrôle du type réel, suppression des métadonnées, variantes WebP, remplacement à URL constante) ;
+ * ADM-CMS-22 à 24 : métadonnées à l'envoi, réduction des grandes photos, édition groupée (PAGE_CMS.md § 4).
+ */
 final class AdminCmsMediaTest extends ApiTestCase
 {
     private string $root;
@@ -68,6 +71,69 @@ final class AdminCmsMediaTest extends ApiTestCase
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/9501', expectedStatus: 409);
         $this->requestAs('TEDIT', 'DELETE', '/admin/cms/media/9502', expectedStatus: 403);
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/9502');
+    }
+
+    public function testCms22UploadStoresAlbumAlternativeTextsAndCredit(): void
+    {
+        $album = $this->requestAs('TEDIT', 'POST', '/admin/cms/albums', ['title_fr' => 'Championnat de France', 'slug' => 'cdf-test-22'], 201)['id'];
+
+        $media = $this->upload($this->jpegWithExif(200, 100), 'match.jpg', [
+            'album_id' => (string) $album, 'alt_fr' => 'Championnat de France', 'alt_en' => 'French championship', 'credit' => 'J. Dupont',
+        ]);
+
+        self::assertSame(
+            [$album, 'Championnat de France', 'French championship', 'J. Dupont'],
+            [$media['album_id'], $media['alt_fr'], $media['alt_en'], $media['credit']],
+        );
+    }
+
+    public function testCms23LargeImageIsReducedTo2560PixelsUnlessAskedOtherwise(): void
+    {
+        $reduced = $this->upload($this->jpegWithExif(3000, 1500), 'grande.jpg');
+        self::assertSame([2560, 1280], [$reduced['width'], $reduced['height']], 'plus grand côté ramené à 2560 px, proportions gardées');
+
+        $portrait = $this->upload($this->jpegWithExif(1000, 3200), 'portrait.jpg');
+        self::assertSame([800, 2560], [$portrait['width'], $portrait['height']], 'le plus grand côté est la hauteur');
+
+        $original = $this->upload($this->jpegWithExif(3000, 1500), 'originale.jpg', ['resize' => '0']);
+        self::assertSame([3000, 1500], [$original['width'], $original['height']], 'resize=0 garde la taille d\'origine');
+
+        $replaced = $this->upload($this->jpegWithExif(2800, 1400), 'autre.jpg', uri: '/admin/cms/media/' . $original['id'] . '/file', expectedStatus: 200);
+        self::assertSame([2560, 1280], [$replaced['width'], $replaced['height']], 'le remplacement réduit aussi');
+    }
+
+    public function testCms24BulkUpdateChangesOnlyTheFieldsSent(): void
+    {
+        $album = $this->requestAs('TEDIT', 'POST', '/admin/cms/albums', ['title_fr' => 'Coupe', 'slug' => 'coupe-test-24'], 201)['id'];
+        $first = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['alt_fr' => 'Un', 'alt_en' => 'One', 'credit' => 'A']);
+        $second = $this->upload($this->jpegWithExif(100, 100), 'deux.jpg', ['alt_fr' => 'Deux', 'alt_en' => 'Two', 'credit' => 'B']);
+
+        $result = $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id'], $second['id']], 'credit' => 'C. Martin', 'album_id' => $album]);
+
+        self::assertSame(['updated' => 2], $result);
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        $rows = $connection->fetchAllAssociative('SELECT alt_fr, alt_en, credit, album_id FROM kp_cms_media WHERE id IN (?, ?) ORDER BY id', [$first['id'], $second['id']]);
+        self::assertSame([
+            ['alt_fr' => 'Un', 'alt_en' => 'One', 'credit' => 'C. Martin', 'album_id' => $album],
+            ['alt_fr' => 'Deux', 'alt_en' => 'Two', 'credit' => 'C. Martin', 'album_id' => $album],
+        ], array_map(static fn (array $row): array => ['album_id' => (int) $row['album_id']] + $row, $rows));
+
+        $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id']], 'album_id' => null]);
+        self::assertNull($connection->fetchOne('SELECT album_id FROM kp_cms_media WHERE id = ?', [$first['id']]), 'album_id null retire de l\'album');
+    }
+
+    public function testCms24BulkUpdateRejectsInvalidSelectionsWithoutChangingAnything(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['credit' => 'A']);
+
+        self::assertSame(['ids' => 'required'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [], 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id'], 999999], 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => range(1, 201), 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['album_id' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id']], 'credit' => 'X', 'album_id' => 999999], 400)['errors']);
+        self::assertSame(['credit' => 'too_long'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id']], 'credit' => str_repeat('x', 256)], 400)['errors']);
+
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame('A', $connection->fetchOne('SELECT credit FROM kp_cms_media WHERE id = ?', [$media['id']]));
     }
 
     /**

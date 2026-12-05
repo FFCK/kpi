@@ -9,13 +9,17 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 /**
  * Médiathèque éditoriale (FEATURE_CMS.md § 5.3, PAGE_CMS.md § 4, CMS-04) : envoi, remplacement à URL constante,
  * variantes WebP, albums. Les images sont réencodées avec GD, ce qui supprime leurs métadonnées (EXIF : position GPS,
- * appareil) ; l'orientation EXIF est appliquée avant. Fichiers sous `{racine}/AAAA/MM/`.
+ * appareil) ; l'orientation EXIF est appliquée avant, et une photo plus grande que {@see MAX_DIMENSION} est réduite.
+ * Fichiers sous `{racine}/AAAA/MM/`.
  */
 final class MediaLibrary
 {
     public const MAX_BYTES = 20 * 1024 * 1024;
     public const PAGE_SIZE = 48;
     public const ALLOWED_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+    /** Plus grand côté d'une photo enregistrée (ADM-CMS-23) : plein écran haute densité ; variante max 1920. */
+    public const MAX_DIMENSION = 2560;
+    public const BULK_MAX = 200;
     private const MAX_PIXELS = 40_000_000;
     private const JPEG_QUALITY = 88;
     private const WEBP_QUALITY = 82;
@@ -69,7 +73,7 @@ final class MediaLibrary
     }
 
     /**
-     * @param array<string, mixed> $meta alt_fr, alt_en, credit, album_id
+     * @param array<string, mixed> $meta alt_fr, alt_en, credit, album_id ; resize = '0' garde la taille d'origine
      *
      * @return array<string, mixed> fiche du média créé
      */
@@ -81,7 +85,8 @@ final class MediaLibrary
         $errors->throwIfAny();
 
         $path = $this->uniquePath($file->getClientOriginalName(), self::ALLOWED_TYPES[$mime]);
-        $dimensions = $this->store($file->getPathname(), $mime, $path);
+        $reduce = (string) ($meta['resize'] ?? '1') !== '0';
+        $dimensions = $this->store($file->getPathname(), $mime, $path, $reduce);
         $now = $this->now();
         $id = $this->media->insert($values + $dimensions + [
             'path' => $path,
@@ -126,7 +131,7 @@ final class MediaLibrary
             throw (new ValidationErrors())->add('file', 'type_mismatch');
         }
         $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
-        $dimensions = $this->store($file->getPathname(), $mime, (string) $row['path']);
+        $dimensions = $this->store($file->getPathname(), $mime, (string) $row['path'], true);
         $this->media->update($id, $dimensions + ['size' => (int) filesize($this->absolute((string) $row['path'])), 'updated_at' => $this->now()]);
 
         return self::summary((array) $this->media->find($id));
@@ -144,6 +149,41 @@ final class MediaLibrary
         $this->media->update($id, $values + ['updated_at' => $this->now()]);
 
         return self::summary((array) $this->media->find($id));
+    }
+
+    /**
+     * Édition groupée (ADM-CMS-24) : seuls les champs présents dans `$input` changent, sur tous les médias de `ids`.
+     *
+     * @param array<string, mixed> $input ids + alt_fr, alt_en, credit, album_id
+     *
+     * @return int nombre de médias modifiés
+     */
+    public function bulkUpdate(array $input): int
+    {
+        $errors = new ValidationErrors();
+        $ids = $this->bulkIds($input['ids'] ?? null, $errors);
+        $values = array_intersect_key($this->metadata($input, $errors), array_flip(array_keys($input)));
+        $errors->throwIfAny();
+        if ($values === []) {
+            return 0;
+        }
+        $this->media->updateMany($ids, $values + ['updated_at' => $this->now()]);
+
+        return count($ids);
+    }
+
+    /**
+     * @return array{int, int} dimensions après réduction : le plus grand côté ne dépasse pas {@see MAX_DIMENSION},
+     *                         proportions gardées ; une image plus petite garde sa taille
+     */
+    public static function reducedSize(int $width, int $height): array
+    {
+        $ratio = self::MAX_DIMENSION / max($width, $height);
+        if ($ratio >= 1) {
+            return [$width, $height];
+        }
+
+        return [max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio))];
     }
 
     /** Supprime un média inutilisé ; false s'il n'existe pas. */
@@ -232,7 +272,24 @@ final class MediaLibrary
         return $mime;
     }
 
-    /** @param array<string, mixed> $meta */
+    /** @return list<int> identifiants existants, sans doublon */
+    private function bulkIds(mixed $raw, ValidationErrors $errors): array
+    {
+        $ids = is_array($raw) ? array_values(array_unique(array_map('intval', $raw))) : [];
+        if ($ids === []) {
+            $errors->add('ids', 'required');
+        } elseif (count($ids) > self::BULK_MAX || count($this->media->findByIds($ids)) !== count($ids)) {
+            $errors->add('ids', 'invalid');
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     *
+     * @return array{alt_fr: string, alt_en: string, credit: string, album_id: ?int} valeurs nettoyées
+     */
     private function metadata(array $meta, ValidationErrors $errors): array
     {
         $album = $meta['album_id'] ?? null;
@@ -263,7 +320,7 @@ final class MediaLibrary
     }
 
     /** @return array{width: ?int, height: ?int} */
-    private function store(string $source, string $mime, string $path): array
+    private function store(string $source, string $mime, string $path, bool $reduce): array
     {
         $target = $this->absolute($path);
         if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0775, true) && !is_dir(dirname($target))) {
@@ -284,6 +341,9 @@ final class MediaLibrary
         $previousLimit = ini_set('memory_limit', self::PROCESSING_MEMORY);
         try {
             $image = $this->load($source, $mime);
+            if ($reduce) {
+                $image = $this->reduce($image);
+            }
             $this->save($image, $mime, $target);
             $width = imagesx($image);
             foreach (MediaUrls::variantWidths($width) as $variant) {
@@ -320,6 +380,18 @@ final class MediaLibrary
         }
 
         return $image;
+    }
+
+    private function reduce(\GdImage $image): \GdImage
+    {
+        [$width, $height] = self::reducedSize(imagesx($image), imagesy($image));
+        if ([$width, $height] === [imagesx($image), imagesy($image)]) {
+            return $image;
+        }
+        imagepalettetotruecolor($image);
+        imagealphablending($image, false);
+
+        return imagescale($image, $width, $height, IMG_BICUBIC) ?: $image;
     }
 
     /** Réencode l'image : le fichier écrit ne contient plus aucune métadonnée. */

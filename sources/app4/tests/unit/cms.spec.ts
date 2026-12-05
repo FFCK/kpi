@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canAdministerContent, canEditContent, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
+  canAdministerContent, canEditContent, commonValue, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
   canHaveMenuChildren, isReservedPageSlug, opensInNewTab, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
@@ -119,5 +119,22 @@ describe('links of the rich text editor (ADM-CMS-17)', () => {
     ['', false],
   ])('%s opens in a new tab by default: %s', (href, expected) => {
     expect(opensInNewTab(href)).toBe(expected)
+  })
+})
+
+describe('media bulk edit (PAGE_CMS.md § 4, ADM-CMS-24)', () => {
+  const items = [{ credit: 'A', album_id: 3 }, { credit: 'A', album_id: null }]
+
+  it('gives the value shared by every item', () => {
+    expect(commonValue(items, 'credit')).toBe('A')
+  })
+
+  it('gives undefined when the items differ, null being a value of its own', () => {
+    expect(commonValue(items, 'album_id')).toBeUndefined()
+    expect(commonValue([{ album_id: null }, { album_id: null }], 'album_id')).toBeNull()
+  })
+
+  it('gives undefined for an empty selection', () => {
+    expect(commonValue([] as { credit: string }[], 'credit')).toBeUndefined()
   })
 })
