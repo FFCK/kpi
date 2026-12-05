@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 import { version as appVersion } from './package.json'
+import { pwaIdentity } from './utils/campaignLinks'
 
 const baseUrl = process.env.BASE_URL ?? ''
 const apiBaseUrl = process.env.API_BASE_URL ?? 'https://kpi.localhost/api'
@@ -96,7 +97,8 @@ export default defineNuxtConfig({
       display: 'standalone',
       orientation: 'portrait',
       scope: pwaScope,
-      start_url: pwaScope,
+      // Launch from the icon = visit of the Matomo `pwa` campaign; `id` keeps installed apps the same (ANA-22).
+      ...pwaIdentity(pwaScope),
       icons: [
         {
           src: pwaPath('pwa-192x192.png'),

@@ -149,6 +149,7 @@ final class PdfEndpointsTest extends ApiTestCase
         }
         self::assertArrayHasKey('qrcode.svg', $this->gotenberg()->files, 'PDF-DESIGN-08');
         self::assertStringContainsString('/competitions/2999/RCH/ranking', (string) $this->gotenberg()->footer);
+        self::assertStringNotContainsString('mtm_', (string) $this->gotenberg()->footer, 'ANA-20: the written address stays clean');
     }
 
     public function testPdfData01PublicRankingIsThePublishedOne(): void
@@ -516,6 +517,7 @@ final class PdfEndpointsTest extends ApiTestCase
         self::assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('/events/77/games', (string) $this->gotenberg()->html);
         self::assertArrayHasKey('qrcode-2.svg', $this->gotenberg()->files, 'games and progress');
+        self::assertStringNotContainsString('mtm_', (string) $this->gotenberg()->html, 'ANA-19: the written address stays clean');
 
         $this->client->request('GET', '/pdf/qrcode-app?season=2999&event=77');
         self::assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());

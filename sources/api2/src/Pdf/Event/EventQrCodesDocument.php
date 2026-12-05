@@ -56,7 +56,8 @@ abstract class EventQrCodesDocument implements PdfDocumentProvider
         $cards = [];
         foreach ($this->links($id) as $index => [$labelKey, $url]) {
             $file = sprintf('qrcode-%d.svg', $index + 1);
-            $images[$file] = PdfQrCode::svg($url);
+            // The QR code is tagged, the address written under it stays clean (ANA-19).
+            $images[$file] = PdfQrCode::svg(PdfQrCode::tracked($url, PdfQrCode::SOURCE_POSTER, 'evt-' . $id));
             $cards[] = ['label' => $labels[$labelKey], 'url' => $url, 'file' => $file];
         }
 

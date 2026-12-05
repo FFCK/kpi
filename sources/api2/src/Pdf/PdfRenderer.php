@@ -33,7 +33,8 @@ class PdfRenderer
             $files[$name] = $image;
         }
         if ($context['qr_url'] !== null) {
-            $files[PdfQrCode::FILE] = PdfQrCode::svg($context['qr_url']);
+            // The QR code is tagged, the address written in the footer stays clean (ANA-20).
+            $files[PdfQrCode::FILE] = PdfQrCode::svg(PdfQrCode::tracked($context['qr_url'], PdfQrCode::SOURCE_PDF));
         }
 
         return $this->gotenberg->render(

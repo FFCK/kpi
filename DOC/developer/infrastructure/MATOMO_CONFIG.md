@@ -217,6 +217,84 @@ grep -r "MATOMO_SITE_ID" sources/smarty/templates/*.tpl | wc -l
 https://matomo.kayak-polo.info/matomo.php?idsite=1&rec=1&...
 ```
 
+## 📈 Configuration de l'instance Matomo (objectifs, segments, rapports)
+
+Réglages faits dans l'interface de `https://matomo.kayak-polo.info` par un administrateur (aucun code). Ils servent
+les indicateurs du [plan de communication](../in-progress/PLAN_COMMUNICATION_SAISON_2027.md) § 1 et le marquage
+décrit dans [FEATURE_ANALYTICS.md](../../specs/public/FEATURE_ANALYTICS.md) § 6.6. Relevé du 5 décembre 2026.
+
+### Segment « Humains » (à utiliser pour tous les relevés)
+
+Une large part du trafic vient de robots qui exécutent le JavaScript : sur 30 jours, 72 % des visites d'app2 (653 →
+181) et 22 % du site 1 (2 608 → 2 029). Profils repérés : Chrome Windows 10 en 1600x1600 (États-Unis), « iOS 13.2 » en
+375x667, Linux en 1920x1080 depuis les États-Unis, écrans 2000x2000 et 800x600, Headless Chrome.
+
+*Tous les sites → Segment → Ajouter un nouveau segment → Modifier la définition en texte* :
+
+```
+resolution!=1600x1600;resolution!=2000x2000;resolution!=800x600;operatingSystemVersion!=13.2;browserCode!=HC;operatingSystemCode!=LIN,countryCode!=us
+```
+
+Nom « Humains (hors robots) », visible pour **tous les sites** et **tous les utilisateurs**, traité **à l'avance**
+(« segmenté et traité en temps réel » ralentit l'affichage). La dernière condition exclut Linux *et* États-Unis
+ensemble (`,` = OU : « pas Linux, ou pas aux États-Unis »). À revoir chaque trimestre : *Visiteurs → Périphériques*
+et *Lieux* sur le segment, à la recherche de nouveaux profils répétés.
+
+### Segments de campagne
+
+| Nom | Définition | Sites | Objectif du plan |
+|---|---|---|---|
+| Campagne saison 2027 | `referrerName==saison2027` | 1, 6, 7, 8 | O2 |
+| Campagne Europe 2027 | `referrerName==euro2027` | 6, 8 | O6 |
+| Kit de relais | `campaignSource==relais` | 6, 7, 8 | O1 |
+| QR codes imprimés | `referrerName==qrcode` | 6, 8 | O2, O6 |
+| App installée (PWA) | `referrerName==pwa` | 6 | O2, O6 |
+
+Les segments se combinent avec « Humains » dans le sélecteur. Le rapport *Acquisition → Campagnes* (module
+MarketingCampaignsReporting, installé) donne nom, source, support et contenu : `mtm_content=evt-77` y identifie
+l'affiche de l'événement 77.
+
+### Objectifs
+
+*Administration → Sites web → (site) → Objectifs → Gérer les objectifs → Ajouter un objectif*. Conversion **une fois
+par visite**, sans revenu.
+
+| Site | Objectif | Atteint lorsque | Objectif du plan |
+|---|---|---|---|
+| 6 app2 | Feuille de match vue | visite une URL qui **contient** `/game/` | O2, O7 |
+| 6 app2 | Événement suivi | visite une URL qui **contient** `/event/` | O2, O6 |
+| 8 app3 | Suivre en direct | envoie un événement dont la **catégorie est exactement** `Direct` | O2 |
+| 8 app3 | Abonnement calendrier | envoie un événement dont la **catégorie est exactement** `Calendrier` | O3 |
+| 8 app3 | Partage d'un article | envoie un événement dont la **catégorie est exactement** `Partage` | O3, O7 |
+| 8 app3 | Médailles consultées | visite une URL qui **correspond à l'expression régulière** `/medals\|stat=medals` | O7 |
+| 7 app4 | Feuille de présence ouverte | visite une URL qui **contient** `/admin2/presence/` | O4 |
+| 7 app4 | Contrôle équipement | visite une URL qui **contient** `/admin2/scrutineering` | O5 |
+| 7 app4 | Console de scoring | visite une URL qui **correspond à l'expression régulière** `/admin2/games/[0-9]+/scoring` | O5 |
+
+Une fois créés, *Objectifs → Vue d'ensemble* croisé avec le segment d'une campagne dit quelles campagnes font
+consulter des feuilles de match ou ouvrir le direct.
+
+### Rapport hebdomadaire par e-mail
+
+Prérequis : envoi d'e-mails configuré (dépôt `matomo`, serveur SMTP Hostinger). *Personnel → Rapports par e-mail →
+Créer et planifier un rapport*, un par site 6 et 8 :
+
+- segment « Humains (hors robots) », période **semaine**, envoi le **lundi à 8 h**, format HTML ;
+- rapports : *Résumé des visites*, *Noms de campagne*, *Sources et supports de campagne*, *Objectifs*, *Pays*,
+  *Pages* (app2) ou *Titres de page* et *Événements* (app3).
+
+### Annotations
+
+Sur le graphique d'évolution (*Tableau de bord* ou *Visiteurs → Vue d'ensemble*), *Annotations → Créer* sur les sites
+concernés : plénières (21-22 nov. 2026), relais de l'Avent (5, 17 et 19 déc.), **bascule d'app3 sur `www` (7 déc.,
+sites 1 et 8)**, mise en production du marquage des campagnes et QR codes (date du déploiement), formation arbitres
+(16-17 janv.), Moreuil (23-24 janv.), J1 (13-14 mars), révélation des médailles, Europe (22-26 sept.).
+
+### Site 8 après la bascule
+
+*Administration → Sites web → site 8* : ajouter `https://www.kayak-polo.info` aux URL du site (en plus de
+`https://beta.kayak-polo.info`), sinon les rapports affichent des URL d'un domaine inconnu du site.
+
 ## 📊 Avantages de cette configuration
 
 1. **Centralisée** : Toute la configuration Matomo est dans `MyParams.php`
@@ -305,5 +383,5 @@ Si vous voyez `<!-- Matomo non configuré -->` dans le HTML :
 
 ---
 
-**Dernière mise à jour** : 2026-11-12
+**Dernière mise à jour** : 2026-12-05
 **Auteur** : Équipe KPI

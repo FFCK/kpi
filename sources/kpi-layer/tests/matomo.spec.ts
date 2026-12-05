@@ -8,6 +8,7 @@ import {
   matomoQueue,
   matomoTarget,
   notFoundTitle,
+  withLandingCampaign,
 } from '../app/utils/matomo'
 
 const MATOMO = { url: 'https://matomo.kayak-polo.info/', siteId: 8 }
@@ -15,12 +16,14 @@ const MATOMO = { url: 'https://matomo.kayak-polo.info/', siteId: 8 }
 /** A fake browser: the test moves `href` / `title` like a navigation would, hits are sent on `flush()`. */
 function fakeBrowser(start: { href: string, title: string, referrer?: string }) {
   const state = { ...start, referrer: start.referrer ?? '' }
+  const landing = start.href
   const pending: (() => void)[] = []
   const commands: MatomoCommand[] = []
   const tracker = createMatomoTracker(command => commands.push(command), {
     href: () => state.href,
     title: () => state.title,
     referrer: () => state.referrer,
+    landing,
     defer: send => pending.push(send),
   })
   return {
@@ -150,6 +153,47 @@ describe('createMatomoTracker — page views', () => {
     browser.tracker.pageView()
     browser.flush()
     expect(browser.hits()).toHaveLength(2)
+  })
+})
+
+describe('campaign of the landing URL (ANA-17, ANA-18)', () => {
+  const CAMPAIGN = 'mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-zero-papier'
+
+  it('ANA-17: a redirect keeps the campaign of the landing URL on the page view', () => {
+    // app4: /admin2?mtm_… is redirected to /admin2/login by the auth middleware, which drops the query.
+    const browser = fakeBrowser({ href: `https://www.kayak-polo.info/admin2?${CAMPAIGN}`, title: 'KPI Admin' })
+    browser.go('https://www.kayak-polo.info/admin2/login', 'Connexion')
+    browser.tracker.pageView()
+    browser.flush()
+    expect(browser.commands).toContainEqual(['setCustomUrl', `https://www.kayak-polo.info/admin2/login?${CAMPAIGN}`])
+  })
+
+  it('ANA-17: only campaign parameters are carried over (mtm_, utm_, pk_, matomo_, piwik_)', () => {
+    expect(withLandingCampaign(
+      'https://app.kayak-polo.info/event/77?tab=games#live',
+      'https://app.kayak-polo.info/?event=77&utm_source=newsletter&pk_kwd=j1&matomo_campaign=x&piwik_kwd=y&fbclid=abc',
+    )).toBe('https://app.kayak-polo.info/event/77?tab=games&utm_source=newsletter&pk_kwd=j1&matomo_campaign=x&piwik_kwd=y#live')
+  })
+
+  it('ANA-18: the final URL keeps its own campaign', () => {
+    expect(withLandingCampaign('https://app.kayak-polo.info/?mtm_campaign=pwa', `https://app.kayak-polo.info/?${CAMPAIGN}`))
+      .toBe('https://app.kayak-polo.info/?mtm_campaign=pwa')
+  })
+
+  it('ANA-18: without campaign on the landing URL, the final URL is unchanged', () => {
+    expect(withLandingCampaign('https://www.kayak-polo.info/admin2/login', 'https://www.kayak-polo.info/admin2/'))
+      .toBe('https://www.kayak-polo.info/admin2/login')
+  })
+
+  it('ANA-18: only the first page view carries the campaign', () => {
+    const browser = fakeBrowser({ href: `https://app.kayak-polo.info/?${CAMPAIGN}`, title: 'KPI' })
+    browser.tracker.pageView()
+    browser.flush()
+    browser.go('https://app.kayak-polo.info/games', 'Matchs')
+    browser.tracker.pageView()
+    browser.flush()
+    const urls = browser.commands.filter(([name]) => name === 'setCustomUrl').map(([, url]) => url)
+    expect(urls).toEqual([`https://app.kayak-polo.info/?${CAMPAIGN}`, 'https://app.kayak-polo.info/games'])
   })
 })
 

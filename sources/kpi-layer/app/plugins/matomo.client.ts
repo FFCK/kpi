@@ -34,6 +34,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     href: () => window.location.href,
     title: () => document.title,
     referrer: () => document.referrer,
+    // Read now: the router's first navigation, and its redirects, run after every plugin (app:created).
+    landing: window.location.href,
     // The head of the new page is rendered by a setTimeout(0) of unhead: send after it, with the right title (ANA-06).
     defer: send => setTimeout(send, 0),
   })

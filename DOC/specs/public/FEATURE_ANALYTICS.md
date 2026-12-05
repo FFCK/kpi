@@ -112,6 +112,32 @@ Déclarés sur l'élément cliqué par `data-analytics-category`, `-action`, `-n
 | `Partage` | `facebook`, `email`… / `copie` / `natif` | URL de l'article | Bouton « Partager » |
 | `Langue` | `fr` / `en` | — | Sélecteur de langue |
 
+### 6.6 Campagnes, QR codes et application installée (app2, app3, app4, api2)
+
+Le plan de communication ([PLAN_COMMUNICATION_SAISON_2027.md](../../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md) § 2)
+marque chaque lien `?mtm_campaign=…&mtm_source=…&mtm_content=…`. Matomo lit ces paramètres dans l'URL de la page vue.
+
+**Paramètres conservés après une redirection.** La première page vue d'une visite reprend les paramètres de campagne
+(`mtm_*`, `utm_*`, `pk_*`, `matomo_*`, `piwik_*`) de l'URL d'arrivée quand une redirection côté client les a retirés
+(`/admin2?mtm_…` → `/admin2/login`). Elle les ajoute seulement s'ils manquent à l'URL finale. Les pages suivantes ne
+les portent pas.
+
+**QR codes marqués.** L'adresse encodée dans un QR code généré par KPI porte une campagne permanente ;
+l'adresse **écrite** à côté du QR code reste l'adresse propre, sans paramètres.
+
+| QR code | Généré par | Paramètres ajoutés |
+|---|---|---|
+| Affiches d'un événement : site public (`qrcodes`) et application (`qrcode-app`) | api2, `EventQrCodesDocument` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=affiche&mtm_content=evt-{id}` |
+| Pied de page des PDF publics (PDF-DESIGN-08) | api2, `PdfRenderer` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=pdf` |
+| « Partager » d'app2 : événement ou groupe sélectionné | app2, `EventQrCode.vue` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=app2&mtm_content=evt-{id}` ou `grp-{saison}-{code}` |
+
+Non marqués : le QR code de la feuille de marque vers la console de scoring (outil interne) et les QR codes des
+supports de communication, qui portent déjà leur propre campagne (kit de relais).
+
+**Application installée (app2).** Le manifeste de la PWA lance `start_url` = `{scope}?mtm_campaign=pwa&mtm_source=ecran-accueil` :
+chaque ouverture depuis l'icône est une visite de la campagne `pwa`. Le manifeste fixe `id` = `{scope}` (l'ancien
+`start_url`), pour que les applications déjà installées restent la même application.
+
 ## 7. Vie privée
 
 - Aucun cookie, aucun identifiant utilisateur (`setUserId` jamais utilisé, y compris dans app4).
@@ -139,6 +165,12 @@ Déclarés sur l'élément cliqué par `data-analytics-category`, `-action`, `-n
 | ANA-14 | app2 et app4 utilisent une copie identique du code du layer. |
 | ANA-15 | Les gabarits legacy envoient `disableCookies` avant la page vue. |
 | ANA-16 | Une commande envoyée après le chargement de `matomo.js` (qui remplace `window._paq`) atteint Matomo : les navigations suivantes sont comptées. |
+| ANA-17 | Une arrivée sur une URL avec paramètres de campagne, suivie d'une redirection côté client, produit une page vue dont l'URL porte ces paramètres. |
+| ANA-18 | Les paramètres de campagne ne sont ajoutés qu'à la première page vue, et jamais quand l'URL finale porte déjà les siens. |
+| ANA-19 | Le QR code d'une affiche d'événement encode l'adresse marquée `mtm_source=affiche&mtm_content=evt-{id}` ; l'adresse écrite sous le QR code n'a pas de paramètre. |
+| ANA-20 | Le QR code du pied de page d'un PDF public encode l'adresse marquée `mtm_source=pdf` ; l'adresse écrite dans le pied de page n'a pas de paramètre. |
+| ANA-21 | Le QR code « Partager » d'app2 encode l'adresse de l'événement ou du groupe marquée `mtm_source=app2`. |
+| ANA-22 | Le manifeste d'app2 a `start_url` marquée `mtm_campaign=pwa&mtm_source=ecran-accueil` et `id` égal au scope. |
 
 Vérification en navigateur (12/11/2026, builds locaux, Matomo simulé) : app4 `/admin2/` → `/admin2/login` = 1 page vue
 avec `/admin2` ; app3 accueil → navigation → redirection, recherche, 404 et rendu serveur conformes.
@@ -147,4 +179,4 @@ avec `/admin2` ; app3 accueil → navigation → redirection, recherche, 404 et 
 
 - Tableau de bord Matomo intégré à app4.
 - Mesure côté serveur (journaux Traefik) et suivi de l'API api2.
-- Événements dans app2 et app4 (pages vues seulement).
+- Événements dans app2 et app4 (pages vues seulement ; le marquage du § 6.6 passe par l'URL).

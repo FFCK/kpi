@@ -16,6 +16,7 @@
 <script setup>
 import { ref, watch, onMounted, nextTick, computed } from 'vue'
 import QRCode from 'qrcode'
+import { shareLink } from '~/utils/campaignLinks'
 
 const { t } = useI18n()
 const preferenceStore = usePreferenceStore()
@@ -36,27 +37,13 @@ const hasSelection = computed(() => {
 })
 
 /**
- * Get the share URL based on current selection (event or group)
+ * Link of the current selection (event or group): copied as is, encoded with its Matomo campaign (ANA-21).
  */
-const getShareUrl = () => {
-  const baseUrl = runtimeConfig.public.baseUrl || ''
-  const origin = window.location.origin
-
-  // Check if we have an event selected
-  const eventId = preferenceStore.preferences.lastEvent?.id
-  if (eventId) {
-    return `${origin}${baseUrl}/event/${eventId}`
-  }
-
-  // Check if we have a group selected
-  const groupCode = preferenceStore.preferences.lastGroup?.code
-  const season = preferenceStore.preferences.lastSeason
-  if (groupCode && season) {
-    return `${origin}${baseUrl}/group/${season}/${groupCode}`
-  }
-
-  return null
-}
+const getShareLink = () => shareLink(window.location.origin, runtimeConfig.public.baseUrl || '', {
+  eventId: preferenceStore.preferences.lastEvent?.id,
+  season: preferenceStore.preferences.lastSeason,
+  groupCode: preferenceStore.preferences.lastGroup?.code,
+})
 
 /**
  * Generate QR code with centered logo
@@ -66,15 +53,15 @@ const generateQRCode = async () => {
     return
   }
 
-  const shareUrl = getShareUrl()
-  if (!shareUrl) return
+  const link = getShareLink()
+  if (!link) return
 
   try {
     const canvas = qrcodeCanvas.value
     const ctx = canvas.getContext('2d')
 
     // Generate QR code on canvas with high error correction (to allow logo overlay)
-    await QRCode.toCanvas(canvas, shareUrl, {
+    await QRCode.toCanvas(canvas, link.qr, {
       errorCorrectionLevel: 'H',
       margin: 2,
       width: QR_SIZE,
@@ -121,7 +108,7 @@ const copyLinkToClipboard = async () => {
     return
   }
 
-  const shareUrl = getShareUrl()
+  const shareUrl = getShareLink()?.url
   if (!shareUrl) return
 
   try {

@@ -672,7 +672,7 @@ Chaque critère donne lieu à au moins un test nommé d'après son identifiant.
 - **PDF-DESIGN-05** : modifier une couleur dans `admin.css` ou `kpi-theme.css` sans relancer `make pdf_tokens_sync` fait échouer la suite de tests api2.
 - **PDF-DESIGN-06** : les maquettes de référence (`teams-groups` admin, `ranking` public) sont validées côte à côte avec les pages app4/app3 correspondantes avant la migration des autres documents.
 - **PDF-DESIGN-07** : imprimé en noir & blanc, chaque état (qualifié, provisoire, non conforme…) reste identifiable par un libellé ou une icône.
-- **PDF-DESIGN-08** : un PDF public dont la page app3 équivalente est livrée porte un QR code vers `PUBLIC_SITE_URL` + chemin de cette page ; si elle n'est pas livrée, aucun QR code.
+- **PDF-DESIGN-08** : un PDF public dont la page app3 équivalente est livrée porte un QR code vers `PUBLIC_SITE_URL` + chemin de cette page ; si elle n'est pas livrée, aucun QR code. L'adresse encodée porte la campagne Matomo `qrcode` (`mtm_source=pdf`), l'adresse écrite reste propre ([FEATURE_ANALYTICS.md](public/FEATURE_ANALYTICS.md) § 6.6, ANA-20).
 
 **Robustesse**
 - **PDF-PERF-01** : sur le VPS de prod (2 cœurs, `cpus: 1.0`), `scoresheet` de 100 matchs généré en < 30 s et `ranking` en < 3 s ; mesuré d'abord en préprod (`cpus: 0.5`, cibles × 2).

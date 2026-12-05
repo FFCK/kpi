@@ -2,7 +2,7 @@ api_platform:
     title: KPI API
     # Alignée sur nelmio_api_doc.yaml (info.version) ; bumpée par
     # .github/workflows/version-bump.yml
-    version: 2.22.7
+    version: 2.22.8
     defaults:
         stateless: true
         cache_headers:
