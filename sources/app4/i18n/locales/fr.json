@@ -93,6 +93,7 @@
     "cms_articles": "Articles",
     "cms_pages": "Pages",
     "cms_media": "Médiathèque",
+    "cms_albums": "Albums",
     "cms_forms": "Formulaires",
     "cms_menu": "Menu du site",
     "cms_home": "Accueil du site",
@@ -3324,6 +3325,20 @@
     "replay": "Rejouer"
   },
   "cms": {
+    "albums": {
+      "title": "Albums",
+      "help": "Un album public apparaît sur la page Photos du site, avec ses images seulement. La photo du jour de l'accueil est tirée des albums cochés.",
+      "images": "Images",
+      "documents": "Documents",
+      "public": "Public",
+      "photo_of_day": "Photo du jour",
+      "rename": "Renommer",
+      "rename_of": "Renommer : {title}",
+      "public_of": "Rendre public : {title}",
+      "photo_of_day_of": "Photo du jour : {title}",
+      "title_en": "Titre (anglais)",
+      "empty": "Aucun album. Créez-en dans la médiathèque."
+    },
     "back_to": "Retour : {label}",
     "all_categories": "Toutes les catégories",
     "all_statuses": "Tous les statuts",
@@ -3557,8 +3572,10 @@
         "page": "Page",
         "article": "Article",
         "url": "Adresse",
-        "group": "Sous-menu seul"
+        "group": "Sous-menu seul",
+        "photos": "Galerie photos"
       },
+      "photos_help": "Mène à la page Photos du site ; montrée s'il existe un album public.",
       "group_help": "Simple libellé sans destination : il déroule les entrées du niveau suivant (sans entrée en dessous, il n'apparaît pas).",
       "published": "Publiée",
       "published_help": "Décochée, l'entrée et tout son sous-menu sont masqués sur le site.",
@@ -3594,11 +3611,7 @@
       "logo_pick": "Choisir le logo",
       "logo_change": "Changer le logo",
       "add_partner": "Ajouter un partenaire",
-      "logo_of": "Logo de {name}",
-      "photo_albums": "Albums utilisés",
-      "photo_help": "Chaque jour, une photo est tirée au hasard parmi les images de ces albums et affichée sous les dernières actualités, avec sa légende (texte alternatif) et son crédit. Rien n'est affiché sans album ou sans image.",
-      "pick_albums": "Choisir des albums de la médiathèque",
-      "album_item": "{title} ({count} médias)"
+      "logo_of": "Logo de {name}"
     },
     "redirects": {
       "title": "Redirections",

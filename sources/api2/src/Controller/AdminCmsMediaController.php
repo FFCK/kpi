@@ -187,11 +187,38 @@ class AdminCmsMediaController extends AdminCmsBaseController
         return $this->saveAlbum($id, $request);
     }
 
+    /** Publication (ADM-CMS-38) : la photo du jour, choix de la page d'accueil, reste aux profils 1–2. */
+    #[Route('/albums/{id}/publication', name: 'admin_cms_album_publication', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function publishAlbum(int $id, Request $request): JsonResponse
+    {
+        $input = self::body($request);
+        if (array_key_exists('in_photo_of_day', $input)) {
+            $this->denyAccessUnlessGranted(EditorialVoter::ADMIN);
+        }
+        try {
+            $album = $this->library->setAlbumPublication($id, $input);
+        } catch (ValidationErrors $errors) {
+            return $this->validationFailed($errors);
+        }
+        if ($album === null) {
+            return $this->notFound();
+        }
+        $this->journal('Publication album', sprintf('%s : public %d, photo du jour %d', $album['slug'], $album['is_public'], $album['in_photo_of_day']));
+        $this->purgeGalleries();
+
+        return $this->ok($album);
+    }
+
     #[Route('/albums/{id}', name: 'admin_cms_album_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     #[IsGranted(EditorialVoter::ADMIN)]
     public function deleteAlbum(int $id): JsonResponse
     {
-        return $this->library->deleteAlbum($id) ? $this->ok(['deleted' => true]) : $this->notFound();
+        if (!$this->library->deleteAlbum($id)) {
+            return $this->notFound();
+        }
+        $this->purgeGalleries();
+
+        return $this->ok(['deleted' => true]);
     }
 
     private function saveAlbum(?int $id, Request $request): JsonResponse
@@ -202,6 +229,16 @@ class AdminCmsMediaController extends AdminCmsBaseController
             return $this->validationFailed($errors);
         }
 
+        if ($id !== null) {
+            $this->purgeGalleries();
+        }
+
         return $this->ok(['id' => $albumId], $id === null ? 201 : 200);
+    }
+
+    /** Un album touche la galerie, l'accueil (photo du jour) et le menu, présent sur toutes les pages. */
+    private function purgeGalleries(): void
+    {
+        $this->purge(['/*']);
     }
 }

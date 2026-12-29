@@ -53,6 +53,12 @@ describe('CmsKeywordsInput', () => {
     expect(lastValue(wrapper)).toEqual(['jeunes', 'situation de jeu'])
   })
 
+  it('offers every known keyword, not only the first ones (ADM-CMS-41)', async () => {
+    const known = Array.from({ length: 30 }, (_, index) => `mot ${index}`)
+    const wrapper = await mount([], known)
+    expect(wrapper.findAll('[data-testid="keywords-suggestions"] button').map(button => button.text())).toEqual(known)
+  })
+
   it('shows no chip list and no suggestion when there is none', async () => {
     const wrapper = await mount([])
     await nextTick()

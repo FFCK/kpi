@@ -10,6 +10,12 @@ const { t } = useI18n()
 
 const SEARCH_DELAY_MS = 300
 const ALL = 'all'
+// Album names are long: the list and the field grow to show them in full (ADM-CMS-40).
+const FULL_NAMES = {
+  content: 'z-50 w-auto min-w-(--reka-select-trigger-width) max-w-[calc(100vw-2rem)]',
+  value: 'whitespace-normal',
+  itemLabel: 'whitespace-normal',
+}
 const search = ref(filters.value.q)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -59,8 +65,8 @@ onBeforeUnmount(() => clearTimeout(timer))
       v-model="album"
       :items="[{ label: t('cms.media.all_albums'), value: ALL }, ...albums.map(item => ({ label: `${item.title_fr} (${item.media_count})`, value: String(item.id) }))]"
       :portal="false"
-      :ui="{ content: 'z-50' }"
-      class="w-52"
+      :ui="FULL_NAMES"
+      class="min-w-52 max-w-full"
       :aria-label="t('cms.media.album')"
       data-testid="media-filter-album"
     />

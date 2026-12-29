@@ -43,6 +43,6 @@ describe('sitemap (PAGE_CONTENT.md § 5)', () => {
     expect(xml).toContain('<url><loc>https://beta.kpi.localhost/</loc></url>')
     expect(xml).toContain('<url><loc>https://beta.kpi.localhost/en</loc></url>')
     expect(xml).toContain('<url><loc>https://beta.kpi.localhost/en/news/finale-resultats</loc><lastmod>2020-06-01T12:00:00+02:00</lastmod></url>')
-    expect(xml.match(/<url>/g)).toHaveLength(18)
+    expect(xml.match(/<url>/g)).toHaveLength(20)
   })
 })

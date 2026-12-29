@@ -69,7 +69,8 @@
     "latestResults": "Latest results",
     "fullCalendar": "Full calendar",
     "weekendMedals": "Medals of the weekend",
-    "allMedals": "All the medals"
+    "allMedals": "All the medals",
+    "allAlbums": "Browse the photo albums"
   },
   "error": {
     "notFoundTitle": "Page not found",
@@ -505,6 +506,17 @@
     "past": "Already played",
     "noMatch": "No event matches. Try another name or season."
   },
+  "share": {
+    "button": "Share",
+    "on": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "copyLink": "Copy link",
+    "copied": "Link copied"
+  },
   "news": {
     "title": "News",
     "description": "Kayak polo news: results, selections, announcements and federation life.",
@@ -530,15 +542,6 @@
     "previous": "Previous article",
     "next": "Next article",
     "siblings": "Other articles",
-    "share": "Share",
-    "shareOn": {
-      "facebook": "Facebook",
-      "x": "X",
-      "whatsapp": "WhatsApp",
-      "email": "Email"
-    },
-    "copyLink": "Copy link",
-    "copied": "Link copied",
     "preview": "Preview: this article is not published.",
     "video": "Play the video ({provider})",
     "gallery": "Image viewer",
@@ -791,5 +794,18 @@
       "empty": "No medal yet.",
       "seeLatest": "See the latest medals"
     }
+  },
+  "photos": {
+    "title": "Photos",
+    "description": "Canoe polo photo albums.",
+    "empty": "No photo album yet.",
+    "unavailable": "The albums are temporarily unavailable.",
+    "count": "{n} photo | {n} photos",
+    "open": "Enlarge photo {index} of {count}",
+    "slideshowPlay": "Start the slideshow",
+    "slideshowPause": "Pause the slideshow",
+    "backToAlbum": "Back to the album",
+    "backToAlbums": "All albums",
+    "thumbnails": "Thumbnails"
   }
 }

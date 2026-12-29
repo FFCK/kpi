@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { fakeApi2 } from '../fixtures/api2'
 import { expectNotFound, mountRoute } from './results-setup'
@@ -29,6 +30,18 @@ describe('editorial pages (PAGE_CONTENT.md § 2)', () => {
     api2.mockClear()
     await mountRoute('/calendar')
     expect(api2.mock.calls.some(([path]) => String(path).startsWith('/pages/'))).toBe(false)
+  })
+
+  it('CNT-12: a published page is shared like an article, a preview is not', async () => {
+    const share = (await mountRoute('/le-kayak-polo/arbitrage')).find('[data-testid="share"]')
+    expect(share.find('[data-share="facebook"]').attributes('href'))
+      .toBe('https://www.facebook.com/sharer/sharer.php?u=https:%2F%2Fkpi.localhost%2Fle-kayak-polo%2Farbitrage')
+    api2.mockImplementation(async (path: string) => ({ ...(await fakeApi2<object>('/pages/le-kayak-polo')), preview: path.includes('preview') }))
+    clearNuxtData()
+    const preview = await mountRoute('/le-kayak-polo?preview=t0k3n')
+    await flushPromises()
+    expect(preview.find('[data-testid="page-preview"]').exists()).toBe(true)
+    expect(preview.find('[data-testid="share"]').exists()).toBe(false)
   })
 
   it('CNT-02: a child page is served under its parent path, with the parents in the breadcrumb', async () => {

@@ -149,6 +149,8 @@ profil d'un utilisateur, quel que soit son niveau. Les profils 1–2 ont les dro
 | Fonctionnalité | Rédacteur | Profil 2 | Profil 1 | Autres |
 |---|---|---|---|---|
 | Articles, pages, médiathèque, albums : consulter, créer, modifier | ✅ | ✅ | ✅ | ❌ |
+| Albums : renommer, rendre public | ✅ | ✅ | ✅ | ❌ |
+| Albums : inclure dans la photo du jour | ✅ | ✅ | ❌ | ❌ |
 | Publier / dépublier / programmer | ✅ | ✅ | ✅ | ❌ |
 | Archiver (corbeille) | ✅ | ✅ | ✅ | ❌ |
 | Formulaires : créer, modifier, inscriptions, export | ✅ | ✅ | ✅ | ❌ |

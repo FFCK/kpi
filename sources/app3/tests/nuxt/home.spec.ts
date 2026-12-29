@@ -193,6 +193,8 @@ describe('photo of the day (PAGE_CONTENT.md § 4, CNT-10)', () => {
   const photo: HomeBlock = {
     kind: 'photo_of_day',
     album: 'Championnat 2026',
+    album_slug: 'cdf-2026',
+    photo_id: 7,
     photo: { url: '/img/content/2026/06/finale.jpg', mime: 'image/jpeg', alt: 'La finale à Acigné', credit: 'Angélique KPhoto', width: 1600, height: 900, variants: [] },
   }
 
@@ -206,6 +208,13 @@ describe('photo of the day (PAGE_CONTENT.md § 4, CNT-10)', () => {
     const news = wrapper.find('[data-testid="home-latest-news"]').element
     expect(news.compareDocumentPosition(block.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(news.parentElement).toBe(block.element.parentElement)
+  })
+
+  it('PHO-07: the photo leads to its album, the button to every album', async () => {
+    const wrapper = await mountHome(async () => fixtures, async () => [photo])
+    const block = wrapper.find('[data-testid="home-photo-of-day"]')
+    expect(block.find('[data-testid="photo-link"]').attributes('href')).toBe('/photos/cdf-2026?photo=7')
+    expect(block.find('[data-testid="photo-albums"]').attributes('href')).toBe('/photos')
   })
 
   it('CNT-10: no photo of the day when api2 sends none', async () => {

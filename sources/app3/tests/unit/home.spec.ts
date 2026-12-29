@@ -21,7 +21,7 @@ describe('homeLayout (PAGE_HOME.md § 2 bis)', () => {
   })
 
   it('CNT-10: the photo of the day is picked whatever its position', () => {
-    const photo: HomeBlock = { kind: 'photo_of_day', album: 'Album', photo: { url: '/x.jpg', mime: 'image/jpeg', alt: '', credit: '', width: null, height: null, variants: [] } }
+    const photo: HomeBlock = { kind: 'photo_of_day', photo_id: 1, album_slug: 'a', album: 'Album', photo: { url: '/x.jpg', mime: 'image/jpeg', alt: '', credit: '', width: null, height: null, variants: [] } }
     expect(homeLayout([photo]).photo).toEqual(photo)
   })
 })

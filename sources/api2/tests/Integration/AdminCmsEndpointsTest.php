@@ -309,29 +309,23 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertSame(['name', 'url', 'media_id'], array_keys($stored['partners'][0]), 'la vignette n\'est pas stockée');
     }
 
-    public function testAdmCms21PhotoOfDayIsCreatedDisabledAndKeepsKnownAlbumsOnly(): void
+    public function testAdmCms21PhotoOfDayIsCreatedDisabledWithoutSettings(): void
     {
         $photo = $this->block('photo_of_day');
         self::assertFalse($photo['enabled']);
-        self::assertSame([], $photo['config']['albums']);
+        self::assertSame([], (array) $photo['config']);
 
-        $errors = $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
-            ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [999999]]],
-        ]], 400);
-        self::assertSame(['blocks.0.albums' => 'invalid'], $errors['errors']);
-
-        $album = $this->album('photos-test');
         $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
-            ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [$album, $album]]],
+            ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [999999]]],
         ]]);
-        self::assertSame([$album], $this->block('photo_of_day')['config']['albums']);
+        self::assertSame([], (array) $this->block('photo_of_day')['config'], 'les albums se choisissent dans Éditorial › Albums');
     }
 
-    public function testCnt10PhotoOfDayComesFromAnEnabledAlbumWithCaptionAndCredit(): void
+    public function testCnt10PhotoOfDayComesFromAnIncludedAlbumWithCaptionAndCredit(): void
     {
         $photos = $this->album('photos-test');
         $this->connection->update('kp_cms_media', ['album_id' => $photos], ['id' => 9501]);
-        $this->enablePhotoOfDay([$photos]);
+        $this->includeInPhotoOfDay($photos);
 
         $home = $this->getJson('/home');
         $blocks = array_column($home, null, 'kind');
@@ -345,19 +339,16 @@ final class AdminCmsEndpointsTest extends ApiTestCase
 
     public function testCnt10NoPhotoOfDayWithoutAlbumOrWithoutImage(): void
     {
-        $this->enablePhotoOfDay([]);
-        self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'aucun album activé');
+        $this->setPhotoOfDayEnabled(true);
+        self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'aucun album inclus');
 
         $documents = $this->album('documents-test');
         $this->connection->update('kp_cms_media', ['album_id' => $documents], ['id' => 9502]);
-        $this->enablePhotoOfDay([$documents]);
+        $this->includeInPhotoOfDay($documents);
         self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'un PDF n\'est jamais tiré');
 
         $this->connection->update('kp_cms_media', ['album_id' => $documents], ['id' => 9501]);
-        $photo = $this->block('photo_of_day');
-        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
-            ['id' => $photo['id'], 'enabled' => false, 'config' => ['albums' => [$documents]]],
-        ]]);
+        $this->setPhotoOfDayEnabled(false);
         self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'bloc désactivé');
     }
 
@@ -375,11 +366,16 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         return $this->requestAs('TADMIN', 'POST', '/admin/cms/albums', ['slug' => $slug, 'title_fr' => ucfirst(str_replace('-', ' ', $slug)), 'title_en' => ''], 201)['id'];
     }
 
-    /** @param list<int> $albums */
-    private function enablePhotoOfDay(array $albums): void
+    private function includeInPhotoOfDay(int $album): void
+    {
+        $this->setPhotoOfDayEnabled(true);
+        $this->requestAs('TADMIN', 'PUT', "/admin/cms/albums/$album/publication", ['is_public' => true, 'in_photo_of_day' => true]);
+    }
+
+    private function setPhotoOfDayEnabled(bool $enabled): void
     {
         $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
-            ['id' => $this->block('photo_of_day')['id'], 'enabled' => true, 'config' => ['albums' => $albums]],
+            ['id' => $this->block('photo_of_day')['id'], 'enabled' => $enabled, 'config' => []],
         ]]);
     }
 }

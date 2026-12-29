@@ -7,7 +7,7 @@ namespace App\Cms\Dto;
  * - `alert` : `{ level, text }` ;
  * - `featured`, `latest_news` : `{ articles: NewsSummary[] }` ;
  * - `partners` : `{ partners: [{ name, url, logo: MediaView|null }] }` ;
- * - `photo_of_day` : `{ photo: MediaView, album: string }` (CNT-10).
+ * - `photo_of_day` : `{ photo: MediaView, photo_id: int, album: string, album_slug: string }` (CNT-10).
  */
 final class HomeBlock implements \JsonSerializable
 {

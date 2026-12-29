@@ -111,7 +111,7 @@ envoyé seulement avec un nom, à la position que Matomo lui donne), ou envoyés
 |---|---|---|---|
 | `Direct` | `Suivre en direct` | URL app2 visée | Boutons « Suivre en direct » (accueil, compétition, événement, groupe) |
 | `Calendrier` | `Abonnement` / `Copie du lien` | URL du flux ICS | Bloc « Dans votre agenda » (le téléchargement `.ics` est compté comme téléchargement) |
-| `Partage` | `facebook`, `email`… / `copie` / `natif` | URL de l'article | Bouton « Partager » |
+| `Partage` | `facebook`, `email`… / `copie` / `natif` | URL partagée (article, page, album, photo) | Bouton « Partager » |
 | `Médaille` | `ouvrir` | code de la médaille | Fenêtre Médaille (app2, app3 ; [FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) § 12) |
 | `Partage` | `natif`, `facebook`, `x`, `linkedin`, `whatsapp`, `email`, `copie`, `telechargement` | code de la médaille, **valeur** 1 (carré) ou 2 (story) | Actions de la fenêtre Médaille |
 | `Langue` | `fr` / `en` | — | Sélecteur de langue |

@@ -2,13 +2,12 @@
 import { normalizeKeyword } from '~/utils/cms'
 
 // Keywords of a media (PAGE_CMS.md § 4, ADM-CMS-27): chips that can be removed, a field that adds what is typed on
-// Enter, comma or leaving the field (completion from the known keywords), and the known keywords not chosen yet, to
-// add in one click.
+// Enter, comma or leaving the field (completion from the known keywords), and every known keyword not chosen yet, to
+// add in one click (ADM-CMS-41).
 const keywords = defineModel<string[]>({ required: true })
 const props = withDefaults(defineProps<{ suggestions?: string[], label?: string }>(), { suggestions: () => [], label: '' })
 const { t } = useI18n()
 
-const SHOWN_SUGGESTIONS = 12
 const draft = ref('')
 const listId = useId()
 const remaining = computed(() => props.suggestions.filter(keyword => !keywords.value.includes(keyword)))
@@ -61,9 +60,9 @@ function remove(keyword: string) {
     <datalist :id="listId">
       <option v-for="keyword in remaining" :key="keyword" :value="keyword" />
     </datalist>
-    <div v-if="remaining.length > 0" class="flex flex-wrap gap-1" data-testid="keywords-suggestions">
+    <div v-if="remaining.length > 0" class="flex max-h-40 flex-wrap gap-1 overflow-y-auto" data-testid="keywords-suggestions">
       <UButton
-        v-for="keyword in remaining.slice(0, SHOWN_SUGGESTIONS)"
+        v-for="keyword in remaining"
         :key="keyword"
         size="xs"
         color="neutral"

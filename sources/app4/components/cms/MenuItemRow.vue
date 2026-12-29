@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CmsMenuItem } from '~/types/cms'
 
-// One entry of the editorial menu: labels, target (page, article id, URL, or a group = label only, its sub-entries are the drop-down), move up / down, remove.
+// One entry of the editorial menu: labels, target (page, article id, URL, a group = label only, its sub-entries are the drop-down, or the photo gallery), move up / down, remove.
 const item = defineModel<CmsMenuItem>({ required: true })
 defineProps<{
   pageItems: { label: string, value: string }[]
@@ -31,6 +31,7 @@ const { t } = useI18n()
       <USelect v-model="item.target_kind" :items="targetItems" class="w-44" @update:model-value="item.target_ref = ''" />
     </UFormField>
     <p v-if="item.target_kind === 'group'" class="min-w-56 flex-1 pb-2 text-sm text-header-600 dark:text-header-300" data-testid="group-help">{{ t('cms.menu.group_help') }}</p>
+    <p v-else-if="item.target_kind === 'photos'" class="min-w-56 flex-1 pb-2 text-sm text-header-600 dark:text-header-300" data-testid="photos-help">{{ t('cms.menu.photos_help') }}</p>
     <UFormField v-else :label="t('cms.menu.destination')" :error="errors[`${prefix}.target_ref`] ? t(`cms.errors.${errors[`${prefix}.target_ref`]}`) : undefined" class="min-w-56 flex-1">
       <USelect v-if="item.target_kind === 'page'" v-model="item.target_ref" :items="pageItems" class="w-full" />
       <UInput v-else v-model="item.target_ref" class="w-full" :placeholder="item.target_kind === 'url' ? 'https://… ou /calendar' : t('cms.menu.article_id')" />

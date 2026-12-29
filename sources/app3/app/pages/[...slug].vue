@@ -9,6 +9,7 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { legacyBaseUrl } = useRuntimeConfig().public
+const absoluteUrl = useAbsoluteUrl()
 
 const segments = computed(() => route.params.slug ?? [])
 const slug = computed(() => pageSlug(segments.value))
@@ -86,6 +87,9 @@ useHead(() => ({
           </li>
         </ul>
       </section>
+      <div v-if="!page.preview" class="mt-8.5 border-t border-line pt-4.5">
+        <SiteShare :url="absoluteUrl(page.path)" :title="page.title" />
+      </div>
     </article>
     <nav
       v-if="toc.length > 0"

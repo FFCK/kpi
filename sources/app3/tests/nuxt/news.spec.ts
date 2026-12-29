@@ -116,7 +116,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
   })
 
   it('NEWS-05: sharing falls back to plain links of the networks, without third-party script', async () => {
-    const share = (await mountRoute('/news/finale-resultats')).find('[data-testid="news-share"]')
+    const share = (await mountRoute('/news/finale-resultats')).find('[data-testid="share"]')
     expect(share.findAll('a').map(link => link.attributes('data-share'))).toEqual(['facebook', 'x', 'whatsapp', 'email'])
     expect(share.find('[data-share="facebook"]').attributes('href')).toBe('https://www.facebook.com/sharer/sharer.php?u=https:%2F%2Fkpi.localhost%2Fnews%2Ffinale-resultats')
     expect(share.find('script').exists()).toBe(false)
@@ -126,7 +126,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
     const share = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { ...navigator, share })
     const wrapper = await mountRoute('/news/finale-resultats')
-    await wrapper.find('[data-testid="news-share"] summary').trigger('click')
+    await wrapper.find('[data-testid="share"] summary').trigger('click')
     expect(share).toHaveBeenCalledWith({ url: 'https://kpi.localhost/news/finale-resultats', title: 'Finale des résultats' })
     vi.unstubAllGlobals()
   })
@@ -166,7 +166,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
     await flushPromises()
     expect(api2).toHaveBeenCalledWith('/news/brouillon?preview=t0k3n')
     expect(wrapper.find('[data-testid="news-preview"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="news-share"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="share"]').exists()).toBe(false)
   })
 })
 

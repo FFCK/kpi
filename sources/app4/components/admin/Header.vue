@@ -303,6 +303,7 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
       { to: '/cms/articles', icon: 'heroicons:newspaper', label: t('menu.cms_articles') },
       { to: '/cms/pages', icon: 'heroicons:document-duplicate', label: t('menu.cms_pages') },
       { to: '/cms/media', icon: 'heroicons:photo', label: t('menu.cms_media') },
+      { to: '/cms/albums', icon: 'heroicons:rectangle-stack', label: t('menu.cms_albums') },
       { to: '/cms/forms', icon: 'heroicons:clipboard-document-list', label: t('menu.cms_forms') },
     ]
     // Structure of the public website: profile 1 only (ADM-CMS-01, ADM-CMS-33).

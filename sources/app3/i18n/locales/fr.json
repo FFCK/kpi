@@ -69,7 +69,8 @@
     "latestResults": "Derniers résultats",
     "fullCalendar": "Calendrier complet",
     "weekendMedals": "Médailles du week-end",
-    "allMedals": "Toutes les médailles"
+    "allMedals": "Toutes les médailles",
+    "allAlbums": "Voir les albums photos"
   },
   "error": {
     "notFoundTitle": "Page introuvable",
@@ -505,6 +506,17 @@
     "past": "Déjà joués",
     "noMatch": "Aucun événement ne correspond. Essayez un autre nom ou une autre saison."
   },
+  "share": {
+    "button": "Partager",
+    "on": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié"
+  },
   "news": {
     "title": "Actualités",
     "description": "Actualités du kayak-polo : résultats, sélections, annonces et vie fédérale.",
@@ -530,15 +542,6 @@
     "previous": "Article précédent",
     "next": "Article suivant",
     "siblings": "Autres articles",
-    "share": "Partager",
-    "shareOn": {
-      "facebook": "Facebook",
-      "x": "X",
-      "whatsapp": "WhatsApp",
-      "email": "E-mail"
-    },
-    "copyLink": "Copier le lien",
-    "copied": "Lien copié",
     "preview": "Prévisualisation : cet article n'est pas publié.",
     "video": "Lire la vidéo ({provider})",
     "gallery": "Visionneuse d'images",
@@ -791,5 +794,18 @@
       "empty": "Aucune médaille pour l’instant.",
       "seeLatest": "Voir les dernières médailles"
     }
+  },
+  "photos": {
+    "title": "Photos",
+    "description": "Les albums photos du kayak-polo.",
+    "empty": "Aucun album photo pour le moment.",
+    "unavailable": "Les albums sont momentanément indisponibles.",
+    "count": "{n} photo | {n} photos",
+    "open": "Agrandir la photo {index} sur {count}",
+    "slideshowPlay": "Lancer le diaporama",
+    "slideshowPause": "Mettre le diaporama en pause",
+    "backToAlbum": "Retour à l'album",
+    "backToAlbums": "Tous les albums",
+    "thumbnails": "Miniatures"
   }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Cms;
 
+use App\Cms\Dto\AlbumPhoto;
+use App\Cms\Dto\AlbumSummary;
 use App\Cms\Dto\AlbumView;
 use App\Cms\Dto\HomeBlock;
 use App\Cms\Dto\MediaView;
@@ -17,6 +19,8 @@ final class SiteContentService
     public const RSS_ITEMS = 20;
     private const DEFAULT_LATEST_NEWS = 3;
     private const ALERT_LEVELS = ['info', 'important'];
+    /** Page des albums du site public (PAGE_PHOTOS.md § 2). */
+    private const GALLERY_PATH = '/photos';
 
     public function __construct(
         private readonly SiteRepository $site,
@@ -65,7 +69,7 @@ final class SiteContentService
                 'featured' => $this->articlesBlock('featured', $this->news->byIds(array_map('intval', $config['articles'] ?? []), $language)),
                 'latest_news' => $this->articlesBlock('latest_news', $this->news->latest((int) ($config['count'] ?? self::DEFAULT_LATEST_NEWS), $language)),
                 'partners' => $this->partners($config, $language),
-                'photo_of_day' => $this->photoOfDay($config, $language),
+                'photo_of_day' => $this->photoOfDay($language),
                 default => null,
             };
             if ($block !== null) {
@@ -76,17 +80,35 @@ final class SiteContentService
         return $blocks;
     }
 
+    /** @return list<AlbumSummary> albums publics ayant une image (PHO-01) */
+    public function albums(string $language): array
+    {
+        $rows = $this->media->publicAlbums();
+        $covers = $this->media->coversOf(array_map(static fn (array $row): int => (int) $row['id'], $rows));
+
+        return array_map(static fn (array $row): AlbumSummary => new AlbumSummary(
+            slug: (string) $row['slug'],
+            title: CmsRules::localized($row, 'title', $language),
+            count: (int) $row['image_count'],
+            cover: MediaView::fromRow($covers[(int) $row['id']], $language),
+        ), $rows);
+    }
+
+    /** Images d'un album public (PHO-02) ; null s'il est privé ou inconnu. */
     public function album(string $slug, string $language): ?AlbumView
     {
         $album = $this->media->findAlbumBySlug($slug);
-        if ($album === null) {
+        if ($album === null || (int) $album['is_public'] !== 1) {
             return null;
         }
 
         return new AlbumView(
             slug: (string) $album['slug'],
             title: CmsRules::localized($album, 'title', $language),
-            media: array_map(static fn (array $row): MediaView => MediaView::fromRow($row, $language), $this->media->albumMedia((int) $album['id'])),
+            media: array_map(
+                static fn (array $row): AlbumPhoto => new AlbumPhoto((int) $row['id'], MediaView::fromRow($row, $language)),
+                $this->media->albumImages((int) $album['id']),
+            ),
         );
     }
 
@@ -175,6 +197,7 @@ final class SiteContentService
             'page' => $tree->isPublic((int) $ref) ? $tree->path((int) $ref) : null,
             'article' => $this->publicArticlePath((int) $ref, $now),
             'url' => $ref,
+            'photos' => $this->media->hasPublicImage() ? self::GALLERY_PATH : null,
             default => null,
         };
         if ($path === null) {
@@ -227,14 +250,12 @@ final class SiteContentService
     }
 
     /**
-     * Une image des albums activés, tirée au hasard une fois par jour (heure de Paris) : la même toute la journée,
-     * cohérente avec le cache de l'accueil (CNT-10). Pas de bloc sans album ou sans image.
-     *
-     * @param array<string, mixed> $config
+     * Une image des albums publics inclus dans la photo du jour, tirée au hasard une fois par jour (heure de Paris) :
+     * la même toute la journée, cohérente avec le cache de l'accueil (CNT-10). Pas de bloc sans album ou sans image.
      */
-    private function photoOfDay(array $config, string $language): ?HomeBlock
+    private function photoOfDay(string $language): ?HomeBlock
     {
-        $albums = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
+        $albums = $this->media->photoOfDayAlbumIds();
         $count = $this->media->countImagesOfAlbums($albums);
         if ($count === 0) {
             return null;
@@ -247,7 +268,9 @@ final class SiteContentService
 
         return new HomeBlock('photo_of_day', [
             'photo' => MediaView::fromRow($photo, $language),
+            'photo_id' => (int) $photo['id'],
             'album' => CmsRules::localized($album, 'title', $language),
+            'album_slug' => (string) $album['slug'],
         ]);
     }
 

@@ -62,6 +62,11 @@ export interface CmsAlbum {
   title_en: string
   cover_media_id: number | null
   media_count: number
+  image_count: number
+  document_count: number
+  is_public: boolean
+  /** Only a public album can be in the photo of the day (ADM-CMS-38). */
+  in_photo_of_day: boolean
 }
 
 export interface CmsArticleSummary {
@@ -142,7 +147,7 @@ export interface CmsPage extends CmsSeoFields {
   imported?: boolean
 }
 
-export type CmsMenuTarget = 'page' | 'article' | 'url' | 'group'
+export type CmsMenuTarget = 'page' | 'article' | 'url' | 'group' | 'photos'
 
 export interface CmsMenuItem {
   label_fr: string
@@ -178,7 +183,6 @@ export interface CmsHomeBlock {
     articles?: number[]
     count?: number
     partners?: CmsPartner[]
-    albums?: number[]
   }
 }
 

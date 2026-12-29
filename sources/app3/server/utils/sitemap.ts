@@ -6,7 +6,7 @@ export interface SitemapEntry {
 }
 
 /** Application pages listed in the sitemap (their data pages come with the switch-over, phase 5). */
-export const APPLICATION_PATHS = ['/', '/news', '/calendar', '/events', '/competitions', '/history', '/teams', '/clubs'] as const
+export const APPLICATION_PATHS = ['/', '/news', '/calendar', '/events', '/competitions', '/history', '/teams', '/clubs', '/photos'] as const
 /** Listed when a medal is published on app3 (FEATURE_MEDAL_SHARING.md § 13). */
 export const LATEST_MEDALS_ENTRY: SitemapEntry = { path: '/medals/latest' }
 const LANGUAGE_PREFIXES = ['', '/en']

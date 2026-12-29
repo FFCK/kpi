@@ -100,6 +100,9 @@ export default defineNuxtConfig({
       [`${prefix}/clubs/*`, NO_CACHE],
       // Rate-limited per visitor by api2: a shared cache would serve one visitor's search to another.
       [`${prefix}/search`, NO_CACHE],
+      // Photo albums (PAGE_PHOTOS.md § 5): purged by api2 when an album is published or renamed.
+      ...cachedPage(`${prefix}/photos`, SLOW_CACHE),
+      ...cachedPage(`${prefix}/photos/*`, SLOW_CACHE),
       // Phase 4 (PAGE_NEWS.md § 3, FEATURE_FORMS.md § 3). Editorial pages (`/{slug}`) have free paths: they are not
       // cached by app3 (a rule on `/**` would also cache the server routes); each rendering reads them from api2.
       ...cachedPage(`${prefix}/news`, NEWS_CACHE),

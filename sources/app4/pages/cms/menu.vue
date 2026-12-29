@@ -12,7 +12,7 @@ const items = ref<CmsMenuItem[]>([])
 const pages = ref<CmsPageSummary[]>([])
 const errors = ref<Record<string, string>>({})
 const saving = ref(false)
-const TARGETS: CmsMenuTarget[] = ['page', 'article', 'url', 'group']
+const TARGETS: CmsMenuTarget[] = ['page', 'article', 'url', 'group', 'photos']
 const targetItems = computed(() => TARGETS.map(value => ({ label: t(`cms.menu.target.${value}`), value })))
 const pageItems = computed(() => pages.value.map(page => ({ label: `${page.title} (${page.path})`, value: String(page.id) })))
 const emptyItem = (): CmsMenuItem => ({ label_fr: '', label_en: '', target_kind: 'page', target_ref: '', published: true, children: [] })

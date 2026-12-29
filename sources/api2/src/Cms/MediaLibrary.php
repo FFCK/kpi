@@ -303,24 +303,35 @@ final class MediaLibrary
             'title_en' => $row['title_en'],
             'cover_media_id' => $row['cover_media_id'] === null ? null : (int) $row['cover_media_id'],
             'media_count' => (int) $row['media_count'],
+            'image_count' => (int) $row['image_count'],
+            'document_count' => (int) $row['media_count'] - (int) $row['image_count'],
+            'is_public' => (int) $row['is_public'] === 1,
+            'in_photo_of_day' => (int) $row['in_photo_of_day'] === 1,
         ], $this->media->albums());
     }
 
-    /** @param array<string, mixed> $input */
+    /**
+     * À la modification, une adresse ou une couverture absente de `$input` est gardée (ADM-CMS-37 : renommer ne
+     * change pas l'adresse publique de l'album).
+     *
+     * @param array<string, mixed> $input
+     */
     public function saveAlbum(?int $id, array $input): int
     {
+        $existing = $id === null ? null : $this->media->findAlbum($id);
         $errors = new ValidationErrors();
         $title = $errors->maxLength('title_fr', (string) ($input['title_fr'] ?? ''), 255);
         if ($title === '') {
             $errors->add('title_fr', 'required');
         }
-        $slug = trim((string) ($input['slug'] ?? '')) ?: CmsRules::slugify($title);
+        $slug = trim((string) ($input['slug'] ?? '')) ?: (string) ($existing['slug'] ?? CmsRules::slugify($title));
         if (!CmsRules::isValidSlug($slug)) {
             $errors->add('slug', 'invalid');
         } elseif ($this->media->albumSlugExists($slug, $id)) {
             $errors->add('slug', 'taken');
         }
-        $cover = isset($input['cover_media_id']) ? (int) $input['cover_media_id'] : null;
+        $cover = array_key_exists('cover_media_id', $input) ? $input['cover_media_id'] : ($existing['cover_media_id'] ?? null);
+        $cover = $cover === null ? null : (int) $cover;
         if ($cover !== null && $this->media->find($cover) === null) {
             $errors->add('cover_media_id', 'invalid');
         }
@@ -333,6 +344,32 @@ final class MediaLibrary
         $this->media->updateAlbum($id, $values);
 
         return $id;
+    }
+
+    /**
+     * Publication d'un album (ADM-CMS-38) : seuls les champs présents changent ; seul un album public peut être dans
+     * la photo du jour, et le rendre privé l'en retire.
+     *
+     * @param array<string, mixed> $input is_public, in_photo_of_day
+     *
+     * @return array<string, mixed>|null fiche de l'album modifié, null s'il n'existe pas
+     */
+    public function setAlbumPublication(int $id, array $input): ?array
+    {
+        $album = $this->media->findAlbum($id);
+        if ($album === null) {
+            return null;
+        }
+        $public = (bool) ($input['is_public'] ?? $album['is_public']);
+        if (!$public && ($input['in_photo_of_day'] ?? false)) {
+            throw (new ValidationErrors())->add('in_photo_of_day', 'not_public');
+        }
+        $this->media->updateAlbum($id, [
+            'is_public' => (int) $public,
+            'in_photo_of_day' => (int) ($public && ($input['in_photo_of_day'] ?? $album['in_photo_of_day'])),
+        ]);
+
+        return array_column($this->albums(), null, 'id')[$id];
     }
 
     public function deleteAlbum(int $id): bool

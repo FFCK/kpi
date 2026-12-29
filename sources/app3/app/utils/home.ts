@@ -6,7 +6,7 @@ export type HomeBlock =
   | { kind: 'alert', level: 'info' | 'important', text: string }
   | { kind: 'featured' | 'latest_news', articles: NewsSummary[] }
   | { kind: 'partners', partners: { name: string, url: string, logo: MediaView | null }[] }
-  | { kind: 'photo_of_day', photo: MediaView, album: string }
+  | { kind: 'photo_of_day', photo: MediaView, photo_id: number, album: string, album_slug: string }
 
 export type AlertBlock = Extract<HomeBlock, { kind: 'alert' }>
 

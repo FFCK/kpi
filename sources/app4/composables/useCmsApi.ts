@@ -58,6 +58,8 @@ export const useCmsApi = () => {
       ? api.put<{ id: number }>(`${base}/albums/${album.id}`, album)
       : api.post<{ id: number }>(`${base}/albums`, album),
     deleteAlbum: (id: number) => api.del(`${base}/albums/${id}`),
+    setAlbumPublication: (id: number, values: Partial<Pick<CmsAlbum, 'is_public' | 'in_photo_of_day'>>) =>
+      api.put<CmsAlbum>(`${base}/albums/${id}/publication`, values),
 
     menu: () => api.get<CmsMenuItem[]>(`${base}/menu`),
     saveMenu: (items: CmsMenuItem[]) => api.put<CmsMenuItem[]>(`${base}/menu`, { items }),

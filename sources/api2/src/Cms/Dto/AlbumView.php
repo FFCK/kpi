@@ -2,10 +2,10 @@
 
 namespace App\Cms\Dto;
 
-/** Album d'une galerie (`GET /albums/{slug}`). */
+/** Album public et ses images (`GET /albums/{slug}`). */
 final class AlbumView implements \JsonSerializable
 {
-    /** @param list<MediaView> $media */
+    /** @param list<AlbumPhoto> $media */
     public function __construct(public readonly string $slug, public readonly string $title, public readonly array $media)
     {
     }

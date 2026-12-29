@@ -105,18 +105,28 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Albums** : les médias utilisés par les articles et les pages sont rangés automatiquement dans les albums
   « Articles » et « Pages ».
 
+## Albums et galerie photos
+
+**Éditorial › Albums** liste les albums de la médiathèque avec leur nombre d'images et de documents.
+
+- **Renommer** : change le titre (FR / EN), pas l'adresse de l'album sur le site.
+- **Public** : l'album apparaît sur la page **Photos** du site (`/photos`), avec ses images seulement (jamais les PDF).
+  Un album est privé à sa création.
+- **Photo du jour** (profils 1–2, album public) : chaque jour, une image des albums cochés est tirée au hasard et
+  affichée sur l'accueil avec sa légende (texte alternatif) et son crédit. Un clic sur la photo ouvre son album.
+- Pour mettre la page dans le menu : **Éditorial › Menu**, ajoutez une entrée de cible **Galerie photos** (elle
+  n'apparaît sur le site que s'il existe un album public).
+
 ## Menu, accueil, redirections (profil 1)
 
 - **Menu « Le kayak-polo »** : jusqu'à **trois niveaux** (entrée, sous-entrée, sous-sous-entrée), chaque entrée
-  menant à une page, un article ou une adresse ; ordre avec les flèches haut / bas.
+  menant à une page, un article, une adresse ou la galerie photos ; ordre avec les flèches haut / bas.
 - **Accueil** : bandeau d'alerte (information ou important, avec dates d'affichage), articles à la une, dernières
   actualités, partenaires, photo du jour ; chaque bloc s'active et s'ordonne.
   - **Partenaires** : nom, site et logo (la vignette du logo s'affiche à côté du bouton « Changer le logo ») ; sur
     le site, le nom apparaît centré sous le logo.
-  - **Photo du jour** : choisissez un ou plusieurs albums de la médiathèque. Chaque jour, une photo de ces albums est
-    tirée au hasard et affichée sous les dernières actualités, avec sa légende (le texte alternatif de la fiche) et
-    son crédit : renseignez-les dans la médiathèque. Sans album choisi, ou si les albums ne contiennent aucune image,
-    rien n'est affiché.
+  - **Photo du jour** : seul le sélecteur « Affiché » se règle ici. Les albums utilisés se choisissent dans
+    **Éditorial › Albums**.
 - **Redirections** : anciennes adresses (notamment celles de WordPress) renvoyées vers les nouvelles pages.
 
 ## Formulaires d'inscription

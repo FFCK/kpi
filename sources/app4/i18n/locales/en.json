@@ -93,6 +93,7 @@
     "cms_articles": "Articles",
     "cms_pages": "Pages",
     "cms_media": "Media library",
+    "cms_albums": "Albums",
     "cms_forms": "Forms",
     "cms_menu": "Site menu",
     "cms_home": "Site home page",
@@ -3312,6 +3313,20 @@
     "replay": "Replay"
   },
   "cms": {
+    "albums": {
+      "title": "Albums",
+      "help": "A public album appears on the Photos page of the site, with its images only. The photo of the day of the home page is drawn from the ticked albums.",
+      "images": "Images",
+      "documents": "Documents",
+      "public": "Public",
+      "photo_of_day": "Photo of the day",
+      "rename": "Rename",
+      "rename_of": "Rename: {title}",
+      "public_of": "Make public: {title}",
+      "photo_of_day_of": "Photo of the day: {title}",
+      "title_en": "Title (English)",
+      "empty": "No album. Create one in the media library."
+    },
     "back_to": "Back: {label}",
     "all_categories": "All categories",
     "all_statuses": "All statuses",
@@ -3545,8 +3560,10 @@
         "page": "Page",
         "article": "Article",
         "url": "Address",
-        "group": "Sub-menu only"
+        "group": "Sub-menu only",
+        "photos": "Photo gallery"
       },
+      "photos_help": "Leads to the Photos page of the site; shown when a public album exists.",
       "group_help": "A label with no destination: it opens the entries of the next level (with no entry below, it is not shown).",
       "published": "Published",
       "published_help": "Unchecked, the entry and its whole sub-menu are hidden on the site.",
@@ -3582,11 +3599,7 @@
       "logo_pick": "Pick the logo",
       "logo_change": "Change the logo",
       "add_partner": "Add a partner",
-      "logo_of": "Logo of {name}",
-      "photo_albums": "Albums used",
-      "photo_help": "Every day, a photo is picked at random among the images of these albums and shown below the latest news, with its caption (alternative text) and credit. Nothing is shown without album or image.",
-      "pick_albums": "Pick albums of the media library",
-      "album_item": "{title} ({count} media)"
+      "logo_of": "Logo of {name}"
     },
     "redirects": {
       "title": "Redirections",

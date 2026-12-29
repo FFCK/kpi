@@ -63,6 +63,12 @@ describe('CmsMenuItemRow', () => {
     expect(group.findAll('input')).toHaveLength(2)
   })
 
+  it('ADM-CMS-39: a photo gallery entry has no destination field, only its explanation', async () => {
+    const gallery = await row({ modelValue: reactive(entry({ target_kind: 'photos', target_ref: '' })) })
+    expect(gallery.find('[data-testid="photos-help"]').text()).toBe(t('cms.menu.photos_help'))
+    expect(gallery.findAll('input')).toHaveLength(2)
+  })
+
   it('ADM-CMS-15: every entry has a « published » checkbox, ticked by default, whatever its target', async () => {
     const model = reactive(entry({ target_kind: 'url', target_ref: 'https://ffck.org' }))
     const wrapper = await row({ modelValue: model })

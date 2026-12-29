@@ -124,8 +124,15 @@ class PublicCmsController extends AbstractController
         return $this->cached($this->site->home(self::language($request)));
     }
 
+    #[Route('/albums', name: 'public_albums', methods: ['GET'])]
+    #[OA\Get(path: '/albums', summary: 'Public photo albums having at least one image, newest first', tags: [self::DOC_TAG])]
+    public function albums(Request $request): JsonResponse
+    {
+        return $this->cached($this->site->albums(self::language($request)));
+    }
+
     #[Route('/albums/{slug}', name: 'public_album', methods: ['GET'])]
-    #[OA\Get(path: '/albums/{slug}', summary: 'A gallery album and its media', tags: [self::DOC_TAG])]
+    #[OA\Get(path: '/albums/{slug}', summary: 'A public album and its images', tags: [self::DOC_TAG])]
     public function album(string $slug, Request $request): JsonResponse
     {
         if (preg_match(self::SLUG_PATTERN, $slug) !== 1) {

@@ -146,21 +146,6 @@ export function wasUpdated(publishedAt: string | null, updatedAt: string): boole
   return publishedAt !== null && new Date(updatedAt).getTime() - new Date(publishedAt).getTime() > ONE_DAY_MS
 }
 
-export interface ShareLink {
-  id: 'facebook' | 'x' | 'whatsapp' | 'email'
-  href: string
-}
-
-/** Plain share URLs, no third-party script (NEWS-05). */
-export function shareLinks(url: string, title: string): ShareLink[] {
-  return [
-    { id: 'facebook', href: withQuery('https://www.facebook.com/sharer/sharer.php', { u: url }) },
-    { id: 'x', href: withQuery('https://x.com/intent/post', { url, text: title }) },
-    { id: 'whatsapp', href: withQuery('https://wa.me/', { text: `${title} ${url}` }) },
-    { id: 'email', href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}` },
-  ]
-}
-
 /** schema.org `NewsArticle` of an article (PAGE_NEWS.md § 4, NEWS-06). */
 export function newsArticleJsonLd(article: NewsArticle, url: string, image: string | null, publisher: string): Record<string, unknown> {
   return {

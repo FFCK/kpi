@@ -243,8 +243,60 @@ final class MediaRepository
     public function albums(): array
     {
         return $this->connection->fetchAllAssociative(
-            'SELECT a.*, (SELECT COUNT(*) FROM kp_cms_media m WHERE m.album_id = a.id) AS media_count FROM kp_cms_album a ORDER BY a.title_fr',
+            "SELECT a.*, COUNT(m.id) AS media_count, COALESCE(SUM(m.mime LIKE 'image/%'), 0) AS image_count
+            FROM kp_cms_album a LEFT JOIN kp_cms_media m ON m.album_id = a.id
+            GROUP BY a.id ORDER BY a.title_fr",
         );
+    }
+
+    /** @return list<array<string, mixed>> albums publics ayant une image, par titre décroissant (les titres sont préfixés par la date) */
+    public function publicAlbums(): array
+    {
+        return $this->connection->fetchAllAssociative(
+            "SELECT a.*, COUNT(m.id) AS image_count
+            FROM kp_cms_album a JOIN kp_cms_media m ON m.album_id = a.id AND m.mime LIKE 'image/%'
+            WHERE a.is_public = 1 GROUP BY a.id ORDER BY a.title_fr DESC, a.id DESC",
+        );
+    }
+
+    /**
+     * Couverture de chaque album : celle qu'il désigne si c'est une de ses images, sinon sa première image.
+     *
+     * @param list<int> $albumIds
+     *
+     * @return array<int, array<string, mixed>> média de couverture par album
+     */
+    public function coversOf(array $albumIds): array
+    {
+        if ($albumIds === []) {
+            return [];
+        }
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT m.* FROM kp_cms_media m JOIN kp_cms_album a ON a.id = m.album_id
+            WHERE a.id IN (?) AND m.mime LIKE 'image/%'
+            ORDER BY a.id, COALESCE(m.id = a.cover_media_id, 0) DESC, m.created_at, m.id",
+            [$albumIds],
+            [ArrayParameterType::INTEGER],
+        );
+        $covers = [];
+        foreach ($rows as $row) {
+            $covers[(int) $row['album_id']] ??= $row;
+        }
+
+        return $covers;
+    }
+
+    public function hasPublicImage(): bool
+    {
+        return $this->connection->fetchOne(
+            "SELECT 1 FROM kp_cms_media m JOIN kp_cms_album a ON a.id = m.album_id WHERE a.is_public = 1 AND m.mime LIKE 'image/%' LIMIT 1",
+        ) !== false;
+    }
+
+    /** @return list<int> albums publics inclus dans la photo du jour */
+    public function photoOfDayAlbumIds(): array
+    {
+        return array_map('intval', $this->connection->fetchFirstColumn('SELECT id FROM kp_cms_album WHERE is_public = 1 AND in_photo_of_day = 1'));
     }
 
     /** @return array<string, mixed>|null */
@@ -263,10 +315,13 @@ final class MediaRepository
         return $row === false ? null : $row;
     }
 
-    /** @return list<array<string, mixed>> */
-    public function albumMedia(int $albumId): array
+    /** @return list<array<string, mixed>> images (pas de PDF) de l'album, dans l'ordre d'envoi */
+    public function albumImages(int $albumId): array
     {
-        return $this->connection->fetchAllAssociative('SELECT * FROM kp_cms_media WHERE album_id = ? ORDER BY created_at, id', [$albumId]);
+        return $this->connection->fetchAllAssociative(
+            "SELECT * FROM kp_cms_media WHERE album_id = ? AND mime LIKE 'image/%' ORDER BY created_at, id",
+            [$albumId],
+        );
     }
 
     /** @param list<int> $albumIds nombre d'images (pas de PDF) rangées dans ces albums */

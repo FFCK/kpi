@@ -141,6 +141,8 @@ export interface GalleryImage {
   alt: string
   /** Credit of the media library, shown under the image in the viewer (NEWS-12); empty without one. */
   credit: string
+  /** Small version for the thumbnail strip of an album viewer (PHO-05). */
+  thumbnail?: string
 }
 
 /** Images of a prepared body, in gallery order. */

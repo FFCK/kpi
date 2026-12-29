@@ -14,11 +14,11 @@ import {
   newsPageNumber,
   relatedNewsApiPath,
   rssPath,
-  shareLinks,
   wasUpdated,
   type MediaView,
   type NewsArticle,
 } from '../../app/utils/news'
+import { shareLinks } from '../../app/utils/share'
 
 const LEGACY = 'https://kpi.localhost'
 const categories = [{ slug: 'equipes-de-france', label: 'Équipes de France' }]

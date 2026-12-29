@@ -6,7 +6,10 @@ namespace App\Cms;
 final class SiteEditor
 {
     private const GROUP_TARGET = 'group';
-    private const MENU_TARGETS = ['page', 'article', 'url', 'group'];
+    /** Galerie photos du site (ADM-CMS-39) : sa destination est fixe. */
+    private const GALLERY_TARGET = 'photos';
+    private const TARGETS_WITHOUT_REF = [self::GROUP_TARGET, self::GALLERY_TARGET];
+    private const MENU_TARGETS = ['page', 'article', 'url', self::GROUP_TARGET, self::GALLERY_TARGET];
     private const ALERT_LEVELS = ['info', 'important'];
     private const MAX_FEATURED = 3;
     private const MAX_LATEST = 12;
@@ -182,7 +185,7 @@ final class SiteEditor
         $label = $errors->maxLength("$field.label_fr", (string) ($item['label_fr'] ?? ''), 150);
         $kind = (string) ($item['target_kind'] ?? '');
         // « group » : simple libellé qui déroule son sous-menu, sans destination.
-        $ref = $kind === self::GROUP_TARGET ? '' : trim((string) ($item['target_ref'] ?? ''));
+        $ref = in_array($kind, self::TARGETS_WITHOUT_REF, true) ? '' : trim((string) ($item['target_ref'] ?? ''));
         if ($label === '') {
             $errors->add("$field.label_fr", 'required');
         }
@@ -190,7 +193,7 @@ final class SiteEditor
             'page' => ctype_digit($ref) && $this->pages->find((int) $ref) !== null,
             'article' => ctype_digit($ref) && $this->articles->find((int) $ref) !== null,
             'url' => self::isHttpUrl($ref) || self::isPath($ref),
-            self::GROUP_TARGET => true,
+            self::GROUP_TARGET, self::GALLERY_TARGET => true,
             default => false,
         };
         if (!in_array($kind, self::MENU_TARGETS, true) || !$validTarget) {
@@ -218,7 +221,6 @@ final class SiteEditor
             'featured' => $this->featuredConfig($config, $field, $errors),
             'latest_news' => ['count' => max(1, min(self::MAX_LATEST, (int) ($config['count'] ?? 3)))],
             'partners' => $this->partnersConfig($config, $field, $errors),
-            'photo_of_day' => $this->photoOfDayConfig($config, $field, $errors),
             default => [],
         };
     }
@@ -283,19 +285,6 @@ final class SiteEditor
         }
 
         return ['partners' => $partners];
-    }
-
-    /** @param array<string, mixed> $config albums dont la photo du jour est tirée (ADM-CMS-21) */
-    private function photoOfDayConfig(array $config, string $field, ValidationErrors $errors): array
-    {
-        $ids = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
-        foreach ($ids as $id) {
-            if ($this->media->findAlbum($id) === null) {
-                $errors->add("$field.albums", 'invalid');
-            }
-        }
-
-        return ['albums' => $ids];
     }
 
     private static function isPath(string $value): bool

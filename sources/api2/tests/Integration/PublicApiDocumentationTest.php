@@ -42,6 +42,7 @@ final class PublicApiDocumentationTest extends ApiTestCase
             '/pages/{slug}',
             '/menu',
             '/home',
+            '/albums',
             '/albums/{slug}',
             '/rss.xml',
             '/sitemap/content.xml',

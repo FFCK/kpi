@@ -8,7 +8,8 @@ import { SHARE_IMAGE_WIDTH, cmsLanguageQuery, creditLabel, mediaUrl, mediaVarian
 const route = useRoute()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const { legacyBaseUrl, i18n } = useRuntimeConfig().public
+const { legacyBaseUrl } = useRuntimeConfig().public
+const absoluteUrl = useAbsoluteUrl()
 const language = useLanguageTag()
 
 const slug = computed(() => String(route.params.slug))
@@ -21,7 +22,7 @@ const { data: article } = await useApiResource<NewsArticle>(
 const body = computed(() => (article.value
   ? prepareBody(article.value.body, { legacyBaseUrl, videoLabel: provider => t('news.video', { provider }) })
   : null))
-const url = computed(() => `${i18n.baseUrl.replace(/\/+$/, '')}${localePath(`/news/${slug.value}`)}`)
+const url = computed(() => absoluteUrl(`/news/${slug.value}`))
 const image = computed(() => (article.value?.cover ? mediaUrl(mediaVariant(article.value.cover, SHARE_IMAGE_WIDTH), legacyBaseUrl) : null))
 const description = computed(() => article.value?.seo.description || article.value?.lead || undefined)
 const categoryPath = (category: string) => localePath(withQuery('/news', { category }))
@@ -98,7 +99,7 @@ useHead(() => ({
       </section>
 
       <div v-if="!article.preview" class="mt-8.5 border-t border-line pt-4.5">
-        <NewsShare :url="url" :title="article.title" />
+        <SiteShare :url="url" :title="article.title" />
       </div>
     </article>
 

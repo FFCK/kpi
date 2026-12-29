@@ -36,6 +36,7 @@ Une évolution d'une page livrée commence par la mise à jour de sa spec (crit�
 | [FEATURE_SEARCH.md](FEATURE_SEARCH.md) | Recherche globale | 3 | ✅ Validée — 🚀 Livrée (beta) |
 | [FEATURE_CMS.md](FEATURE_CMS.md) | Module éditorial : modèle de contenu, droits Rédacteur, api2, écrans app4, médias, reprise WordPress | 4a | ✅ Validée (11/10/2026) — 🚀 Livrée (beta) |
 | [PAGE_NEWS.md](PAGE_NEWS.md) | Actualités : liste, article, catégories, partage, RSS | 4a | ✅ Validée (11/10/2026) — 🚀 Livrée (beta) |
+| [PAGE_PHOTOS.md](PAGE_PHOTOS.md) | Albums photos publics, visionneuse, liens depuis la photo du jour et le menu | 5 | Demandée et codée le 29/12/2026 |
 | [PAGE_CONTENT.md](PAGE_CONTENT.md) | Pages éditoriales, menu « Le kayak-polo », accueil éditorial | 4a | ✅ Validée (11/10/2026) — 🚀 Livrée (beta) |
 | [FEATURE_FORMS.md](FEATURE_FORMS.md) | Formulaires d'inscription, liste publique, HelloAsso, anti-spam, RGPD | 4b | ✅ Validée (11/10/2026) — 🚀 Livrée (beta) |
 | [FEATURE_ANALYTICS.md](FEATURE_ANALYTICS.md) | Mesure d'audience Matomo sans cookie (app3, correction app2/app4, legacy), 404, recherche interne | 5 | ✅ Validée (12/11/2026) — 🛠 En cours |

@@ -21,7 +21,7 @@ final class CmsRules
 
     /** Premiers segments des routes du site et des services voisins : jamais un slug de page (§ 6). */
     public const RESERVED_SLUGS = [
-        'news', 'competitions', 'calendar', 'events', 'groups', 'history', 'teams', 'clubs', 'search', 'forms',
+        'news', 'photos', 'competitions', 'calendar', 'events', 'groups', 'history', 'teams', 'clubs', 'search', 'forms',
         'media', 'img', 'api', 'api2', 'admin', 'admin2', 'en', 'fr', 'healthz', 'robots.txt', 'sitemap.xml',
         'rss.xml', 'games', '_nuxt', '_payload.json', '_internal',
     ];
