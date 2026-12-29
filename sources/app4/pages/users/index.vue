@@ -53,6 +53,21 @@ const searchQuery = ref('')
 const filterProfile = ref<string>('')
 const filterSeason = ref<string>('')
 const filterCompetitions = ref<string[]>([])
+const filterClub = ref('')
+const filterGameday = ref('')
+
+// Query parameters shared by the users list, the mandates list and the CSV export
+function filterParams(): Record<string, string> {
+  const filters = {
+    search: searchQuery.value,
+    profile: filterProfile.value,
+    season: filterSeason.value,
+    competition: filterCompetitions.value.join(','),
+    club: filterClub.value.trim(),
+    gameday: filterGameday.value.trim(),
+  }
+  return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''))
+}
 
 // Seasons for the filter dropdown
 const seasons = ref<{ code: string; active: boolean }[]>([])
@@ -83,14 +98,7 @@ async function loadSeasons() {
 async function loadUsers() {
   loading.value = true
   try {
-    const params: Record<string, string | number> = {
-      page: page.value,
-      limit: limit.value,
-    }
-    if (searchQuery.value) params.search = searchQuery.value
-    if (filterProfile.value) params.profile = filterProfile.value
-    if (filterSeason.value) params.season = filterSeason.value
-    if (filterCompetitions.value.length > 0) params.competition = filterCompetitions.value.join(',')
+    const params = { page: page.value, limit: limit.value, ...filterParams() }
 
     const data = await api.get<UsersResponse>('/admin/users', params)
     users.value = data.items
@@ -104,7 +112,7 @@ async function loadUsers() {
 
 // Debounced search
 let searchTimeout: ReturnType<typeof setTimeout> | null = null
-watch(searchQuery, () => {
+watch([searchQuery, filterClub, filterGameday], () => {
   if (searchTimeout) clearTimeout(searchTimeout)
   searchTimeout = setTimeout(() => {
     page.value = 1
@@ -305,14 +313,7 @@ const scopesAllSelected = computed(() =>
 async function loadScopes() {
   loading.value = true
   try {
-    const params: Record<string, string | number> = {
-      page: scopesPage.value,
-      limit: limit.value,
-    }
-    if (searchQuery.value) params.search = searchQuery.value
-    if (filterProfile.value) params.profile = filterProfile.value
-    if (filterSeason.value) params.season = filterSeason.value
-    if (filterCompetitions.value.length > 0) params.competition = filterCompetitions.value.join(',')
+    const params = { page: scopesPage.value, limit: limit.value, ...filterParams() }
     const data = await api.get<MandateScopesResponse>('/admin/users/mandate-scopes', params)
     scopes.value = data.items
     scopesTotal.value = data.total
@@ -417,17 +418,14 @@ async function confirmBulkAddSeason() {
 // CSV export
 const exporting = ref(false)
 const canExport = computed(() => authStore.hasProfile(2))
-const exportEnabled = computed(() => !!filterProfile.value || !!filterSeason.value || filterCompetitions.value.length > 0)
+// A search alone does not enable the export: at least one filter is required
+const exportEnabled = computed(() => Object.keys(filterParams()).some(key => key !== 'search'))
 
 async function exportCsv() {
   if (!exportEnabled.value) return
   exporting.value = true
   try {
-    const qs = new URLSearchParams()
-    if (searchQuery.value) qs.set('search', searchQuery.value)
-    if (filterProfile.value) qs.set('profile', filterProfile.value)
-    if (filterSeason.value) qs.set('season', filterSeason.value)
-    if (filterCompetitions.value.length > 0) qs.set('competition', filterCompetitions.value.join(','))
+    const qs = new URLSearchParams(filterParams())
 
     const buffer = await api.getBlob(`/admin/users/export?${qs.toString()}`)
     const blob = new Blob([buffer], { type: 'text/csv;charset=utf-8;' })
@@ -553,6 +551,25 @@ const profileOptions = computed(() => {
           :auth-token="authStore.token ?? undefined"
           :mandate-id="authStore.activeMandate?.id"
         />
+
+        <!-- Club and gameday filters -->
+        <input
+          v-model="filterClub"
+          data-testid="users-filter-club"
+          type="text"
+          :placeholder="t('users.filter_club_placeholder')"
+          :aria-label="t('users.filter_club_placeholder')"
+          class="w-32 px-3 py-2 text-sm border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        >
+        <input
+          v-model="filterGameday"
+          data-testid="users-filter-gameday"
+          type="text"
+          inputmode="numeric"
+          :placeholder="t('users.filter_gameday_placeholder')"
+          :aria-label="t('users.filter_gameday_placeholder')"
+          class="w-32 px-3 py-2 text-sm border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        >
       </template>
     </AdminToolbar>
 

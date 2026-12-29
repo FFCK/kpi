@@ -2156,7 +2156,7 @@
     "search_placeholder": "Rechercher par nom, licence ou email...",
     "add": "Ajouter un utilisateur",
     "export_csv": "Exporter CSV",
-    "export_csv_disabled_tooltip": "Sélectionnez au moins un filtre (profil ou saison) avant d'exporter",
+    "export_csv_disabled_tooltip": "Sélectionnez au moins un filtre avant d'exporter",
     "view_mode_users": "Utilisateurs",
     "view_mode_mandates": "Mandats",
     "mandate_scope_base_badge": "Base",
@@ -2178,6 +2178,8 @@
     "filter_season": "Saison",
     "filter_season_all": "Toutes les saisons",
     "filter_competition_placeholder": "Compétition...",
+    "filter_club_placeholder": "N° club",
+    "filter_gameday_placeholder": "N° journée",
     "table": {
       "identity": "Identité",
       "licence": "Licence",

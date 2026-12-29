@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Security\PasswordPolicy;
 use App\Service\NotificationService;
+use App\Service\UserScopeFilter;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -50,6 +51,8 @@ class AdminUsersController extends AbstractController
     #[OA\Parameter(name: 'profile', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'season', in: 'query', required: false, schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter(name: 'competition', in: 'query', required: false, schema: new OA\Schema(type: 'string', description: 'Comma-separated competition codes'))]
+    #[OA\Parameter(name: 'club', in: 'query', required: false, schema: new OA\Schema(type: 'string', description: 'Club code named by the scope'))]
+    #[OA\Parameter(name: 'gameday', in: 'query', required: false, schema: new OA\Schema(type: 'integer', description: 'Gameday id named by the scope'))]
     #[OA\Response(response: 200, description: 'Paginated list of users')]
     #[OA\Response(response: 403, description: 'Profile insufficient')]
     public function list(Request $request): JsonResponse
@@ -64,59 +67,12 @@ class AdminUsersController extends AbstractController
         $limitParam = (int) $request->query->get('limit', 20);
         $limit = $limitParam > 0 ? min(100, $limitParam) : 0;
         $search = trim($request->query->get('search', ''));
-        $profileFilter = $request->query->get('profile');
-        $seasonFilter = trim($request->query->get('season', ''));
-        $competitionFilter = trim($request->query->get('competition', ''));
 
-        $adminNiveau = $currentUser->getEffectiveNiveau();
-
-        $whereConditions = [];
-        $params = [];
-
-        // An admin only sees users with profile >= their own (except super admin)
-        // Profiles 3 and 4 also see profile 3 users (to manage mandates on them)
-        if ($adminNiveau > 1) {
-            $visibleFrom = ($adminNiveau === 3 || $adminNiveau === 4) ? 3 : $adminNiveau;
-            $whereConditions[] = 'u.Niveau >= ?';
-            $params[] = $visibleFrom;
-        }
-
-        if (!empty($search)) {
-            $whereConditions[] = '(u.Code LIKE ? OR u.Identite LIKE ? OR u.Mail LIKE ?)';
-            $params[] = "%$search%";
-            $params[] = "%$search%";
-            $params[] = "%$search%";
-        }
-
-        // Profile/season/competition filters: base profile OR a single mandate must satisfy ALL active filters simultaneously
-        $hasProfileFilter = $profileFilter !== null && $profileFilter !== '';
-        $hasSeasonFilter = !empty($seasonFilter);
-        $hasCompFilter = !empty($competitionFilter);
-        $compCodes = $hasCompFilter ? array_filter(array_map('trim', explode(',', $competitionFilter))) : [];
-
-        if ($hasProfileFilter || $hasSeasonFilter || $hasCompFilter) {
-            $baseParts = [];
-            if ($hasProfileFilter) { $baseParts[] = 'u.Niveau = ?'; $params[] = (int) $profileFilter; }
-            if ($hasSeasonFilter) { $baseParts[] = "(u.Filtre_saison = '' OR u.Filtre_saison LIKE ?)"; $params[] = "%|$seasonFilter|%"; }
-            if (!empty($compCodes)) {
-                $orParts = [];
-                foreach ($compCodes as $c) { $orParts[] = "u.Filtre_competition = '' OR u.Filtre_competition LIKE ?"; $params[] = "%|$c|%"; }
-                $baseParts[] = '(' . implode(' OR ', $orParts) . ')';
-            }
-            $mandateParts = [];
-            if ($hasProfileFilter) { $mandateParts[] = 'm.niveau = ?'; $params[] = (int) $profileFilter; }
-            if ($hasSeasonFilter) { $mandateParts[] = "(m.filtre_saison = '' OR m.filtre_saison LIKE ?)"; $params[] = "%|$seasonFilter|%"; }
-            if (!empty($compCodes)) {
-                $orParts = [];
-                foreach ($compCodes as $c) { $orParts[] = "m.filtre_competition = '' OR m.filtre_competition LIKE ?"; $params[] = "%|$c|%"; }
-                $mandateParts[] = '(' . implode(' OR ', $orParts) . ')';
-            }
-            $whereConditions[] = '(' . implode(' AND ', $baseParts)
-                . ' OR EXISTS (SELECT 1 FROM kp_user_mandat m WHERE m.user_code = u.Code AND '
-                . implode(' AND ', $mandateParts) . '))';
-        }
-
-        $whereClause = count($whereConditions) > 0 ? 'WHERE ' . implode(' AND ', $whereConditions) : '';
+        [$whereClause, $params] = $this->buildUserWhereClause(
+            $currentUser->getEffectiveNiveau(),
+            $search,
+            UserScopeFilter::fromRequest($request)
+        );
 
         // Count total
         $countSql = "SELECT COUNT(*) FROM kp_user u $whereClause";
@@ -581,6 +537,8 @@ class AdminUsersController extends AbstractController
     #[OA\Parameter(name: 'profile', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'season', in: 'query', required: false, schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter(name: 'competition', in: 'query', required: false, schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter(name: 'club', in: 'query', required: false, schema: new OA\Schema(type: 'string', description: 'Club code named by the scope'))]
+    #[OA\Parameter(name: 'gameday', in: 'query', required: false, schema: new OA\Schema(type: 'integer', description: 'Gameday id named by the scope'))]
     #[OA\Response(response: 200, description: 'CSV file')]
     #[OA\Response(response: 403, description: 'Profile insufficient')]
     public function export(Request $request): StreamedResponse|JsonResponse
@@ -592,40 +550,26 @@ class AdminUsersController extends AbstractController
         }
 
         $search = trim($request->query->get('search', ''));
-        $profileFilter = $request->query->get('profile');
-        $seasonFilter = trim($request->query->get('season', ''));
-        $competitionFilter = trim($request->query->get('competition', ''));
+        $filter = UserScopeFilter::fromRequest($request);
 
-        $adminNiveau = $currentUser->getEffectiveNiveau();
-
-        [$whereClause, $params] = $this->buildUserWhereClause($adminNiveau, $search, $profileFilter, $seasonFilter, $competitionFilter);
+        [$whereClause, $params] = $this->buildUserWhereClause($currentUser->getEffectiveNiveau(), $search, $filter);
+        [$baseCondition, $baseParams] = $filter->userCondition();
 
         // Fetch matching users (identity + base profile)
         $users = $this->connection->fetchAllAssociative(
             "SELECT u.Code, u.Identite, u.Mail, u.Tel, u.Fonction, u.Niveau,
-                    u.Filtre_saison, u.Filtre_competition, u.Limitation_equipe_club, u.Filtre_journee
+                    u.Filtre_saison, u.Filtre_competition, u.Limitation_equipe_club, u.Filtre_journee,
+                    ($baseCondition) AS baseMatches
              FROM kp_user u $whereClause ORDER BY u.Niveau ASC, u.Identite ASC LIMIT 1000",
-            $params
+            array_merge($baseParams, $params)
         );
 
-        [$mandateConditions, $mandateParams] = $this->buildMandateFilterConditions($profileFilter, $seasonFilter, $competitionFilter);
-        $userCodes = array_column($users, 'Code');
-        $mandatesByCode = $this->fetchMandatesForUsers($userCodes, $mandateConditions, $mandateParams);
-
-        $baseMatchesProfile = $profileFilter === null || $profileFilter === '';
-        $baseMatchesSeason = empty($seasonFilter);
-        $baseMatchesCompetition = empty($competitionFilter);
+        $mandatesByCode = $this->fetchMandatesForUsers(array_column($users, 'Code'), $filter);
 
         // Build export rows: one line per matching scope (base profile and/or each matching mandate)
         $exportRows = [];
         foreach ($users as $u) {
-            $baseNiveauMatches = $baseMatchesProfile || (int) $u['Niveau'] === (int) $profileFilter;
-            $baseSaisonMatches = $baseMatchesSeason
-                || $u['Filtre_saison'] === ''
-                || str_contains($u['Filtre_saison'], "|$seasonFilter|");
-            $baseCompMatches = $this->baseCompetitionMatches($u['Filtre_competition'] ?? '', $baseMatchesCompetition, $competitionFilter);
-
-            if ($baseNiveauMatches && $baseSaisonMatches && $baseCompMatches) {
+            if ($u['baseMatches']) {
                 $exportRows[] = [
                     'code'        => $u['Code'],
                     'identite'    => $u['Identite'] ?? '',
@@ -714,6 +658,8 @@ class AdminUsersController extends AbstractController
     #[OA\Parameter(name: 'profile', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'season', in: 'query', required: false, schema: new OA\Schema(type: 'string'))]
     #[OA\Parameter(name: 'competition', in: 'query', required: false, schema: new OA\Schema(type: 'string'))]
+    #[OA\Parameter(name: 'club', in: 'query', required: false, schema: new OA\Schema(type: 'string', description: 'Club code named by the scope'))]
+    #[OA\Parameter(name: 'gameday', in: 'query', required: false, schema: new OA\Schema(type: 'integer', description: 'Gameday id named by the scope'))]
     #[OA\Response(response: 200, description: 'Paginated list of access scopes')]
     #[OA\Response(response: 403, description: 'Profile insufficient')]
     public function mandateScopes(Request $request): JsonResponse
@@ -728,38 +674,25 @@ class AdminUsersController extends AbstractController
         $limitParam = (int) $request->query->get('limit', 20);
         $limit = $limitParam > 0 ? min(100, $limitParam) : 20;
         $search = trim($request->query->get('search', ''));
-        $profileFilter = $request->query->get('profile');
-        $seasonFilter = trim($request->query->get('season', ''));
-        $competitionFilter = trim($request->query->get('competition', ''));
+        $filter = UserScopeFilter::fromRequest($request);
 
-        $adminNiveau = $currentUser->getEffectiveNiveau();
-
-        [$whereClause, $params] = $this->buildUserWhereClause($adminNiveau, $search, $profileFilter, $seasonFilter, $competitionFilter);
+        [$whereClause, $params] = $this->buildUserWhereClause($currentUser->getEffectiveNiveau(), $search, $filter);
+        [$baseCondition, $baseParams] = $filter->userCondition();
 
         $users = $this->connection->fetchAllAssociative(
             "SELECT u.Code, u.Identite, u.Niveau, u.Filtre_saison, u.Filtre_competition,
-                    u.Limitation_equipe_club, u.Filtre_journee
+                    u.Limitation_equipe_club, u.Filtre_journee,
+                    ($baseCondition) AS baseMatches
              FROM kp_user u $whereClause ORDER BY u.Niveau ASC, u.Identite ASC LIMIT 1000",
-            $params
+            array_merge($baseParams, $params)
         );
 
-        [$mandateConditions, $mandateParams] = $this->buildMandateFilterConditions($profileFilter, $seasonFilter, $competitionFilter);
-
-        $userCodes = array_column($users, 'Code');
-        $mandatesByCode = $this->fetchMandatesForUsers($userCodes, $mandateConditions, $mandateParams, true);
-
-        $baseMatchesProfile = $profileFilter === null || $profileFilter === '';
-        $baseMatchesSeason = empty($seasonFilter);
-        $baseMatchesCompetition = empty($competitionFilter);
+        $mandatesByCode = $this->fetchMandatesForUsers(array_column($users, 'Code'), $filter, true);
 
         // Build all scopes
         $allScopes = [];
         foreach ($users as $u) {
-            $baseNiveauMatches = $baseMatchesProfile || (int) $u['Niveau'] === (int) $profileFilter;
-            $baseSaisonMatches = $baseMatchesSeason || $u['Filtre_saison'] === '' || str_contains($u['Filtre_saison'], "|$seasonFilter|");
-            $baseCompMatches = $this->baseCompetitionMatches($u['Filtre_competition'] ?? '', $baseMatchesCompetition, $competitionFilter);
-
-            if ($baseNiveauMatches && $baseSaisonMatches && $baseCompMatches) {
+            if ($u['baseMatches']) {
                 $allScopes[] = [
                     'userCode' => $u['Code'],
                     'identite' => $u['Identite'] ?? '',
@@ -1291,16 +1224,13 @@ class AdminUsersController extends AbstractController
     // ──────────────────────────────────────────────────────────────────────
 
     /** @return array{string, array<int, mixed>} [$whereClause, $params] */
-    private function buildUserWhereClause(
-        int $adminNiveau,
-        string $search,
-        ?string $profileFilter,
-        string $seasonFilter,
-        string $competitionFilter
-    ): array {
+    private function buildUserWhereClause(int $adminNiveau, string $search, UserScopeFilter $filter): array
+    {
         $conditions = [];
         $params = [];
 
+        // An admin only sees users with profile >= their own (except super admin)
+        // Profiles 3 and 4 also see profile 3 users (to manage mandates on them)
         if ($adminNiveau > 1) {
             $visibleFrom = ($adminNiveau === 3 || $adminNiveau === 4) ? 3 : $adminNiveau;
             $conditions[] = 'u.Niveau >= ?';
@@ -1312,120 +1242,37 @@ class AdminUsersController extends AbstractController
             $params[] = "%$search%";
             $params[] = "%$search%";
         }
-
-        // For profile/season/competition filters: an user matches if its BASE PROFILE satisfies
-        // ALL active filters simultaneously, OR a SINGLE MANDATE satisfies ALL active filters simultaneously.
-        $hasProfileFilter = $profileFilter !== null && $profileFilter !== '';
-        $hasSeasonFilter = !empty($seasonFilter);
-        $hasCompFilter = !empty($competitionFilter);
-        $compCodes = $hasCompFilter
-            ? array_filter(array_map('trim', explode(',', $competitionFilter)))
-            : [];
-
-        if ($hasProfileFilter || $hasSeasonFilter || $hasCompFilter) {
-            // Build base-profile match: all active filters must hold on u.*
-            $baseParts = [];
-            if ($hasProfileFilter) {
-                $baseParts[] = 'u.Niveau = ?';
-                $params[] = (int) $profileFilter;
-            }
-            if ($hasSeasonFilter) {
-                $baseParts[] = "(u.Filtre_saison = '' OR u.Filtre_saison LIKE ?)";
-                $params[] = "%|$seasonFilter|%";
-            }
-            if (!empty($compCodes)) {
-                $compOrParts = [];
-                foreach ($compCodes as $code) {
-                    $compOrParts[] = "u.Filtre_competition = '' OR u.Filtre_competition LIKE ?";
-                    $params[] = "%|$code|%";
-                }
-                $baseParts[] = '(' . implode(' OR ', $compOrParts) . ')';
-            }
-            $baseMatch = implode(' AND ', $baseParts);
-
-            // Build mandate match: a single mandate must satisfy ALL active filters
-            $mandateParts = [];
-            if ($hasProfileFilter) {
-                $mandateParts[] = 'm.niveau = ?';
-                $params[] = (int) $profileFilter;
-            }
-            if ($hasSeasonFilter) {
-                $mandateParts[] = "(m.filtre_saison = '' OR m.filtre_saison LIKE ?)";
-                $params[] = "%|$seasonFilter|%";
-            }
-            if (!empty($compCodes)) {
-                $compOrParts = [];
-                foreach ($compCodes as $code) {
-                    $compOrParts[] = "m.filtre_competition = '' OR m.filtre_competition LIKE ?";
-                    $params[] = "%|$code|%";
-                }
-                $mandateParts[] = '(' . implode(' OR ', $compOrParts) . ')';
-            }
-            $mandateMatch = 'EXISTS (SELECT 1 FROM kp_user_mandat m WHERE m.user_code = u.Code AND ' . implode(' AND ', $mandateParts) . ')';
-
-            $conditions[] = "($baseMatch OR $mandateMatch)";
+        if ($filter->isActive()) {
+            [$condition, $filterParams] = $filter->accountCondition();
+            $conditions[] = $condition;
+            $params = array_merge($params, $filterParams);
         }
 
         $whereClause = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
         return [$whereClause, $params];
     }
 
-    /** @return array{array<string>, array<mixed>} [$conditions, $params] */
-    private function buildMandateFilterConditions(?string $profileFilter, string $seasonFilter, string $competitionFilter): array
-    {
-        $conditions = [];
-        $params = [];
-
-        if ($profileFilter !== null && $profileFilter !== '') {
-            $conditions[] = 'm.niveau = ?';
-            $params[] = (int) $profileFilter;
-        }
-        if (!empty($seasonFilter)) {
-            $conditions[] = "(m.filtre_saison = '' OR m.filtre_saison LIKE ?)";
-            $params[] = "%|$seasonFilter|%";
-        }
-        if (!empty($competitionFilter)) {
-            $codes = array_filter(array_map('trim', explode(',', $competitionFilter)));
-            if (!empty($codes)) {
-                $orParts = [];
-                foreach ($codes as $code) {
-                    $orParts[] = "m.filtre_competition = '' OR m.filtre_competition LIKE ?";
-                    $params[] = "%|$code|%";
-                }
-                $conditions[] = '(' . implode(' OR ', $orParts) . ')';
-            }
-        }
-
-        return [$conditions, $params];
-    }
-
     /**
+     * Mandates of these users that match the filters.
+     *
      * @param string[] $userCodes
-     * @param string[] $mandateConditions
-     * @param mixed[]  $mandateParams
      * @return array<string, array<int, array<string, mixed>>>
      */
-    private function fetchMandatesForUsers(array $userCodes, array $mandateConditions, array $mandateParams, bool $includeId = false): array
+    private function fetchMandatesForUsers(array $userCodes, UserScopeFilter $filter, bool $includeId = false): array
     {
         if (empty($userCodes)) {
             return [];
         }
 
         $placeholders = implode(',', array_fill(0, count($userCodes), '?'));
-        $mandateWhere = "WHERE m.user_code IN ($placeholders)";
-        $sqlParams = $userCodes;
-
-        if (!empty($mandateConditions)) {
-            $mandateWhere .= ' AND ' . implode(' AND ', $mandateConditions);
-            $sqlParams = array_merge($sqlParams, $mandateParams);
-        }
+        [$condition, $params] = $filter->mandateCondition();
 
         $idCol = $includeId ? 'm.id,' : '';
         $rows = $this->connection->fetchAllAssociative(
             "SELECT m.user_code, {$idCol} m.libelle, m.niveau, m.filtre_saison, m.filtre_competition,
                     m.limitation_equipe_club, m.filtre_journee
-             FROM kp_user_mandat m $mandateWhere ORDER BY m.user_code, m.id",
-            $sqlParams
+             FROM kp_user_mandat m WHERE m.user_code IN ($placeholders) AND $condition ORDER BY m.user_code, m.id",
+            array_merge($userCodes, $params)
         );
 
         $byCode = [];
@@ -1435,20 +1282,6 @@ class AdminUsersController extends AbstractController
         return $byCode;
     }
 
-    private function baseCompetitionMatches(string $filtreCompetition, bool $baseMatchesCompetition, string $competitionFilter): bool
-    {
-        if ($baseMatchesCompetition) {
-            return true;
-        }
-        foreach (array_filter(array_map('trim', explode(',', $competitionFilter))) as $code) {
-            if ($filtreCompetition === '' || str_contains($filtreCompetition, "|$code|")) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // ──────────────────────────────────────────────────────────────────────
     private function validateForcedPassword(array $data, int $adminNiveau): ?string
     {
         $forcedPassword = trim($data['forcedPassword'] ?? '');

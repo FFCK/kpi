@@ -42,6 +42,24 @@ Page d'administration des utilisateurs accredites du systeme KPI. Permet de list
 | 13 | Export CSV de la liste filtrée | <= 2 | Aucun | ✅ Nouveau — exporte les utilisateurs visibles selon les filtres actifs (voir section 2.4) |
 | 14 | Mode "Vue mandats" — affichage une ligne par perimetre d'acces | <= 4 | Aucun | ✅ Nouveau — toggle "Utilisateurs / Mandats" dans la toolbar ; en mode Mandats, une ligne = un scope (profil de base ou mandat), les actions varient selon le type de ligne (voir section 2.6) |
 | 15 | Ajout de saison en masse sur une selection de scopes | <= 2 | Aucun | ✅ Nouveau — action groupee en mode Mandats : ajoute une saison au filtre saison de chaque scope selectionne (voir section 2.7) |
+| 16 | Filtres par numero de club et numero de journee (vues Utilisateurs et Mandats) | <= 4 | Aucun | ✅ Nouveau — voir section 2.1.1 |
+
+#### 2.1.1 Filtres par club et par journee
+
+Deux champs de saisie dans la toolbar, communs aux vues Utilisateurs et Mandats et appliques a l'export CSV.
+Parametres API : `club` (code club) et `gameday` (identifiant de journee), sur `GET /admin/users`,
+`GET /admin/users/mandate-scopes` et `GET /admin/users/export`.
+
+Criteres d'acceptation :
+
+1. Seuls les perimetres qui **citent explicitement** la valeur sont retenus. A la difference des filtres saison et
+   competition, un filtre vide (= « tous ») ne correspond pas : la recherche sert a trouver qui est rattache a ce
+   club ou a cette journee.
+2. La correspondance porte sur une valeur entiere de la liste separee par des virgules (`76` ne trouve pas `7603`).
+3. En vue Utilisateurs, un utilisateur est affiche si son profil de base **ou** l'un de ses mandats correspond.
+4. En vue Mandats et dans l'export, seules les lignes (base ou mandat) qui correspondent sont affichees.
+5. Combines aux autres filtres, tous doivent etre satisfaits par **le meme** perimetre.
+6. L'export CSV est activable avec le seul filtre club ou journee.
 
 ### 2.2 Creation / Modification d'un utilisateur
 

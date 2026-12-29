@@ -75,6 +75,69 @@ final class AdminUsersTest extends ApiTestCase
         self::assertSame(4, $byCode['TDIV']['mandateCount']);
     }
 
+    // ------------------------------------------------------------------ § 2.1.1 filtres club et journée
+
+    public function testClubFilterKeepsOnlyTheAccountsThatNameTheClub(): void
+    {
+        $codes = self::column($this->requestAs('TSUPER', 'GET', '/admin/users?club=C002&limit=0')['items'], 'code');
+
+        self::assertContains('TCLUB', $codes);
+        self::assertNotContains('TCLUBA', $codes);
+        self::assertNotContains('TADMIN', $codes, 'un filtre club vide (tous) ne correspond pas');
+    }
+
+    public function testClubFilterMatchesAWholeValueOfTheCommaList(): void
+    {
+        $this->beginWrites();
+        $this->db()->executeStatement("UPDATE kp_user SET Limitation_equipe_club = '7603, 4404' WHERE Code = 'TCLUB'");
+
+        self::assertSame(1, $this->requestAs('TSUPER', 'GET', '/admin/users?club=4404')['total']);
+        self::assertSame(0, $this->requestAs('TSUPER', 'GET', '/admin/users?club=760')['total']);
+    }
+
+    public function testGamedayFilterAlsoMatchesAMandate(): void
+    {
+        $codes = self::column($this->requestAs('TSUPER', 'GET', '/admin/users?gameday=9272&limit=0')['items'], 'code');
+
+        self::assertContains('TDIV', $codes);
+        self::assertNotContains('TCLUB', $codes);
+    }
+
+    public function testMandateScopesFilterByGameday(): void
+    {
+        $body = $this->requestAs('TSUPER', 'GET', '/admin/users/mandate-scopes?search=TDIV&gameday=9272');
+
+        self::assertSame([9702], self::column($body['items'], 'mandateId'));
+    }
+
+    public function testMandateScopesFilterByClubKeepTheMatchingBaseProfile(): void
+    {
+        $body = $this->requestAs('TSUPER', 'GET', '/admin/users/mandate-scopes?search=TCLUB&club=C002');
+
+        self::assertSame(['base'], self::column($body['items'], 'scopeType'));
+        self::assertSame('TCLUB', $body['items'][0]['userCode']);
+    }
+
+    public function testGamedayAndProfileFiltersMustHoldOnTheSameScope(): void
+    {
+        // TDIV : la journée 9272 est sur un mandat de profil 3, le profil 4 sur d'autres mandats
+        $query = 'search=TDIV&gameday=9272&profile=4';
+
+        self::assertSame(0, $this->requestAs('TSUPER', 'GET', "/admin/users?$query")['total']);
+        self::assertSame(0, $this->requestAs('TSUPER', 'GET', "/admin/users/mandate-scopes?$query")['total']);
+    }
+
+    public function testExportAppliesTheGamedayFilter(): void
+    {
+        $this->client->request('GET', '/admin/users/export?gameday=9272', server: [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $this->tokenFor('TSUPER'),
+        ]);
+        $lines = array_values(array_filter(explode("\n", $this->client->getInternalResponse()->getContent())));
+
+        self::assertCount(2, $lines);
+        self::assertStringContainsString('"Mandat journée SCB"', $lines[1]);
+    }
+
     // ------------------------------------------------------------------ détail
 
     public function testDetailOfAnUnknownUserIsNotFound(): void
