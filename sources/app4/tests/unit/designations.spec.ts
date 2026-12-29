@@ -1,6 +1,6 @@
 // Suivi des Désignations (FEATURE_DESIGNATIONS.md § 4, SUI-01 à SUI-06) : règles d'affichage pures.
 import { describe, expect, it } from 'vitest'
-import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, nextHolderOrder, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
+import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, designationsLink, idsToDesignate, initialFilters, phaseExtension, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, nextHolderOrder, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
 
 const holder = (origin: CoverageHolder['origin'], club: string | null = 'C001'): CoverageHolder => ({ designationId: 1, matric: 1001, name: 'DUPONT Jean', club, origin, warnings: [] })
 const cell = (status: CoverageCell['status'], holders: CoverageHolder[] = []): CoverageCell => ({ requirement: 'required', status, holders })
@@ -206,5 +206,47 @@ describe('rang de la prochaine Désignation', () => {
 
   it('propose le rang du dernier titulaire propre + 1, sans tenir compte des hérités', () => {
     expect(nextHolderOrder(cell('green', [ranked('COMPETITION', 1), ranked('COMPETITION', 3), ranked('NIVEAU', 9)]), 'competition')).toBe(4)
+  })
+})
+
+describe('SUI-10: opening the tracking on one competition', () => {
+  const saved = { competitionCodes: ['N2H'], onlyGaps: true }
+
+  it('links to the tracking filtered on the competition', () => {
+    expect(designationsLink('NPOH')).toEqual({ path: '/designations', query: { competition: 'NPOH' } })
+  })
+
+  it('the competition of the link replaces the saved filters, and complete rows stay visible', () => {
+    expect(initialFilters('NPOH', saved)).toEqual({ competitionCodes: ['NPOH'], onlyGaps: false, fromLink: true })
+  })
+
+  it('without a link, the saved filters apply', () => {
+    expect(initialFilters(undefined, saved)).toEqual({ ...saved, fromLink: false })
+    expect(initialFilters('', {})).toEqual({ competitionCodes: [], onlyGaps: false, fromLink: false })
+  })
+})
+
+describe('SUI-11: an official designated on some phases only', () => {
+  const own = (designationId: number, matric: number): CoverageHolder => ({ designationId, matric, name: `P${matric}`, club: null, origin: 'JOURNEE', warnings: [], order: 2, authority: 'ORGANISATEUR', quality: 'Q' })
+  const phase = (id: number, holders: CoverageHolder[]) => ({ id, label: `P${id}`, place: 'A', department: '', organiser: { code: '', label: '' }, start: '2998-06-01', end: '2998-06-01', eventIds: [], cells: { R1: { requirement: 'required' as const, status: 'green' as const, holders } } })
+  const [row] = gamedayRows({ type: 'CP', gamedays: [phase(1, [own(11, 5), own(12, 6)]), phase(2, [own(13, 6)]), phase(3, [own(14, 6)])] })
+  const [partial, everywhere] = row!.cells.R1!.holders
+
+  it('knows the phases where the official is missing', () => {
+    expect(partial!.missingIds).toEqual([2, 3])
+    expect(everywhere!.missingIds).toBeUndefined()
+  })
+
+  it('extends the designation, unchanged, to the missing phases only', () => {
+    const same = { season: '2998', role: 'R1', scopeType: 'JOURNEE', matric: 5, authority: 'ORGANISATEUR', order: 2, quality: 'Q' }
+    expect(phaseExtension('2998', 'R1', partial!)).toEqual([{ ...same, scopeId: '2' }, { ...same, scopeId: '3' }])
+    expect(phaseExtension('2998', 'R1', everywhere!)).toEqual([])
+  })
+
+  it('designating the same person again skips the phases already held', () => {
+    const target = { ids: row!.ids, holders: row!.cells.R1!.holders }
+    expect(idsToDesignate(target, 5)).toEqual([2, 3])
+    expect(idsToDesignate(target, 99)).toEqual([1, 2, 3])
+    expect(idsToDesignate({ ids: [1] }, 5)).toEqual([1])
   })
 })

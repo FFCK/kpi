@@ -1640,6 +1640,8 @@
       "edit_section": "Edit"
     },
     "officials_title": "Officials and organising club",
+    "officials_competition_designate": "Designate for the whole competition {code}",
+    "officials_competition_view": "View the designations of competition {code}",
     "officials_comite": "Competition committee",
     "officials_jury": "Appeal jury",
     "officials_print": "Print instances sheet",
@@ -4105,6 +4107,12 @@
       "gamedays": "Gamedays"
     },
     "phases": "{n} phases",
+    "partial": "{n} of {total} phases",
+    "extend": {
+      "button": "Designate on all phases",
+      "label": "Designate {name} on all phases",
+      "done": "{name}: designated on all phases"
+    },
     "display": {
       "title": "Display",
       "filters_section": "Filters"
@@ -4115,6 +4123,8 @@
     },
     "block": {
       "caption": "Designations: {line}",
+      "ended": "Designations and the organising club can no longer be changed. To correct them, set the competition back to “Ongoing” on the Competitions page.",
+      "no_right": "Your profile cannot designate any role here: read-only.",
       "help": "In italics: designated on the competition or the event (inherited). The gameday officials fields (sheets, PDF, legacy pages) are copied automatically.",
       "title": "Designations — {line}",
       "button": "Designations"

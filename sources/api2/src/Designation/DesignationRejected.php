@@ -12,6 +12,9 @@ final class DesignationRejected extends \RuntimeException
     public const SCOPE_UNKNOWN = 'scope_unknown';
     public const DUPLICATE = 'duplicate';
 
+    /** Toutes les compétitions du périmètre sont terminées : lecture seule (DES-16). */
+    public const COMPETITION_ENDED = 'competition_ended';
+
     public function __construct(public readonly string $error, public readonly int $status)
     {
         parent::__construct($error);
@@ -20,6 +23,11 @@ final class DesignationRejected extends \RuntimeException
     public static function forbidden(): self
     {
         return new self(self::FORBIDDEN, 403);
+    }
+
+    public static function competitionEnded(): self
+    {
+        return new self(self::COMPETITION_ENDED, 403);
     }
 
     public static function notFound(): self

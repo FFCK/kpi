@@ -44,6 +44,7 @@ final class DesignationService
             throw DesignationRejected::forbidden();
         }
         $this->assertInPerimeter($user, $season, $scopeType, $scopeId);
+        $this->assertNotEnded($season, $scopeType, $scopeId);
         $licence = $this->repository->licence($matric);
         if ($licence === null) {
             throw DesignationRejected::unprocessable(DesignationRejected::LICENCE_UNKNOWN);
@@ -72,7 +73,8 @@ final class DesignationService
 
     /**
      * Correction d'une Désignation : club (profils 1–2 seulement, DES-04), autorité, ordre, qualité. Le rôle, le
-     * périmètre et la personne ne changent pas : on supprime et on recrée.
+     * périmètre et la personne ne changent pas : on supprime et on recrée. Sur une compétition terminée, seul le club
+     * se corrige encore (DES-04, DES-16).
      *
      * @param array{club?: string|null, authority?: Authority, order?: int, quality?: string|null} $changes
      *
@@ -89,6 +91,9 @@ final class DesignationService
             $columns['club'] = $changes['club'];
         }
         $this->assertCanDesignate($user, $designation);
+        if (array_diff(array_keys($changes), ['club']) !== []) {
+            $this->assertNotEnded($designation->season, $designation->scopeType, $designation->scopeId);
+        }
         if (isset($changes['authority'])) {
             if (!RoleCatalog::get($designation->role)->allowsAuthority($changes['authority'])) {
                 throw DesignationRejected::unprocessable(DesignationRules::ERROR_AUTHORITY);
@@ -119,6 +124,7 @@ final class DesignationService
     {
         $designation = $this->repository->find($id) ?? throw DesignationRejected::notFound();
         $this->assertCanDesignate($user, $designation);
+        $this->assertNotEnded($designation->season, $designation->scopeType, $designation->scopeId);
         $this->repository->transactional(function () use ($designation): void {
             $this->repository->delete($designation->id);
             $this->legacyColumns->afterDesignationChange($designation);
@@ -130,7 +136,7 @@ final class DesignationService
 
     /**
      * Rôles que l'utilisateur peut désigner sur ce périmètre, dans l'ordre du catalogue (DES-15) : mêmes règles qu'à la
-     * création (profil, délégué CNA du périmètre, compétitions du mandat). Sert à n'afficher « Désigner » qu'à bon escient.
+     * création (profil, délégué CNA du périmètre, compétitions du mandat, compétition non terminée). Sert à n'afficher « Désigner » qu'à bon escient.
      *
      * @return list<string>
      */
@@ -138,6 +144,7 @@ final class DesignationService
     {
         try {
             $this->assertInPerimeter($user, $season, $scopeType, $scopeId);
+            $this->assertNotEnded($season, $scopeType, $scopeId);
         } catch (DesignationRejected) {
             return [];
         }
@@ -191,6 +198,13 @@ final class DesignationService
             throw DesignationRejected::forbidden();
         }
         $this->assertInPerimeter($user, $designation->season, $designation->scopeType, $designation->scopeId);
+    }
+
+    private function assertNotEnded(string $season, ScopeType $scopeType, string $scopeId): void
+    {
+        if ($this->repository->isEnded($season, $scopeType, $scopeId)) {
+            throw DesignationRejected::competitionEnded();
+        }
     }
 
     /**

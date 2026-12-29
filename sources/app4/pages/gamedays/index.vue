@@ -2,6 +2,7 @@
 import type { Gameday, GamedayFormData, GamedayBulkCalendarData } from '~/types/gamedays'
 import type { PaginatedResponse } from '~/types'
 import { canShowSchemaView, gamedaysViewQuery, parseGamedaysView, type GamedaysView } from '~/utils/gamedaysView'
+import { designationsLink, isCompetitionEnded } from '~/utils/designations'
 import { officialsSummary, registrationManagersLabel } from '~/utils/gamedayOfficials'
 
 definePageMeta({
@@ -113,7 +114,10 @@ const canSelect = computed(() => authStore.profile <= 3)
 
 // A gameday is read-only when its competition is ended (statut END), which also
 // locks the competition. The list can mix competitions, so this is per-row.
-const canEditGameday = (g: Gameday) => canEdit.value && g.competitionStatut !== 'END'
+const isEnded = (g: Gameday) => isCompetitionEnded({ statut: g.competitionStatut ?? '' })
+const canEditGameday = (g: Gameday) => canEdit.value && !isEnded(g)
+/** La page Désignations est réservée aux profils 1 à 3. */
+const canOpenDesignations = computed(() => authStore.profile <= 3)
 
 // ─── Views (§ 5.3): gameday list, or schema of the competition selected in the header ───
 const route = useRoute()
@@ -1537,6 +1541,17 @@ const instancesPrintOpen = ref(false)
           <span v-if="officialsGameday.lieu" class="ml-2">| {{ officialsGameday.lieu }}</span>
         </div>
 
+        <DesignationsEndedNotice v-if="isEnded(officialsGameday)" />
+
+        <NuxtLink
+          v-if="canOpenDesignations"
+          :to="designationsLink(officialsGameday.codeCompetition)"
+          class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-300 hover:underline"
+        >
+          <UIcon name="heroicons:user-group" class="w-5 h-5" />
+          {{ t(isEnded(officialsGameday) ? 'gamedays.officials_competition_view' : 'gamedays.officials_competition_designate', { code: officialsGameday.codeCompetition }) }}
+        </NuxtLink>
+
         <GamedaysOrganiserEditor
           :gameday-id="officialsGameday.id"
           :organiser="officialsGameday.clubOrganisateur ?? { code: '', label: '' }"
@@ -1550,6 +1565,7 @@ const instancesPrintOpen = ref(false)
           scope-type="JOURNEE"
           :scope-id="officialsGameday.id"
           :label="`${officialsGameday.codeCompetition} - ${officialsGameday.phase}`"
+          :hide-ended-notice="isEnded(officialsGameday)"
           @changed="loadGamedays"
         />
         <p v-else class="text-sm">{{ officialsSummary(officialsGameday) || '—' }}</p>

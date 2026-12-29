@@ -1652,6 +1652,8 @@
       "edit_section": "Modifier"
     },
     "officials_title": "Officiels et club organisateur",
+    "officials_competition_designate": "Désigner sur l'ensemble de la compétition {code}",
+    "officials_competition_view": "Voir les désignations de la compétition {code}",
     "officials_comite": "Comité de compétition",
     "officials_jury": "Jury d'appel",
     "officials_print": "Imprimer feuille d'instances",
@@ -4117,6 +4119,12 @@
       "gamedays": "Journées"
     },
     "phases": "{n} phases",
+    "partial": "{n} phases sur {total}",
+    "extend": {
+      "button": "Désigner sur toutes les phases",
+      "label": "Désigner {name} sur toutes les phases",
+      "done": "{name} : désigné(e) sur toutes les phases"
+    },
     "display": {
       "title": "Affichage",
       "filters_section": "Filtres"
@@ -4127,6 +4135,8 @@
     },
     "block": {
       "caption": "Désignations : {line}",
+      "ended": "Les désignations et le club organisateur ne sont plus modifiables. Pour les corriger, repassez la compétition « En cours » dans la page Compétitions.",
+      "no_right": "Votre profil ne permet de désigner aucun rôle ici : consultation seule.",
       "help": "En italique : désigné sur la compétition ou l'événement (hérité). Les champs officiels de la journée (feuilles, PDF, pages legacy) sont recopiés automatiquement.",
       "title": "Désignations — {line}",
       "button": "Désignations"

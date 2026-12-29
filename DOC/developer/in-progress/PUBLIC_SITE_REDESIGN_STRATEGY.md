@@ -38,7 +38,7 @@
 | **Flux JSON legacy** | PHP | FullCalendar, carte Leaflet | `json-events.php`, `json-clubs.php`, `searchClubs.php` |
 | **app2** | Nuxt 4 SPA/PWA (`ssr: false`) | Suivi d'un événement ou d'un groupe | `sources/app2/`, `app.kayak-polo.info` |
 | **app4** | Nuxt 4 SPA (`ssr: false`) | Administration | `sources/app4/`, `/admin2` |
-| **api2** | Symfony 7.4 + API Platform 4.3 / FrankenPHP | API publique, staff, admin, WSM, Mercure | `sources/api2/`, `/api2` |
+| **api2** | Symfony 7.4 + API Platform 4.4 / FrankenPHP | API publique, staff, admin, WSM, Mercure | `sources/api2/`, `/api2` |
 
 ### 1.2 La cohérence visuelle actuelle repose sur des copies
 

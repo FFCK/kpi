@@ -25,7 +25,7 @@
 
 ## 1. Principes structurants
 
-1. **Une seule API : api2** (Symfony 7.4 LTS + API Platform 4.3, FrankenPHP en mode worker). Les
+1. **Une seule API : api2** (Symfony 7.4 LTS + API Platform 4.4, FrankenPHP en mode worker). Les
    fronts ne parlent qu'à elle. Le legacy PHP ne reçoit plus de nouvelle fonctionnalité.
 2. **Trois fronts Nuxt 4, trois usages** — on ne les fusionne pas :
    - **app3** — site public SSR, indexé (`www`) : tout l'historique, l'éditorial ;
@@ -89,7 +89,7 @@ flowchart TB
     TRAEFIK -->|"/api2/* (strip prefix)"| API2
 
     %% ---------- Back ----------
-    subgraph API2["<b>api2</b> — FrankenPHP worker · Symfony 7.4 LTS · API Platform 4.3"]
+    subgraph API2["<b>api2</b> — FrankenPHP worker · Symfony 7.4 LTS · API Platform 4.4"]
         direction TB
         SEC["Security<br/>JWT cookie + refresh · OAuth Google ·<br/>TOTP ≤ 3 · jetons d'affichage · jetons machine"]
         PUBAPI["Lecture publique<br/>PublicResults · PublicSite ·<br/>Public Cms / Forms"]

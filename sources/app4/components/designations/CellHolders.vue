@@ -2,8 +2,11 @@
 import { holderLabel, isInherited, nextHolderOrder, type CoverageCell, type CoverageHolder, type RowKind } from '~/utils/designations'
 
 /** Titulaires d'une case du suivi : hérités en italique (SUI-03), alertes (SUI-04), retrait des titulaires propres. */
-const props = defineProps<{ cell: CoverageCell, kind: RowKind, canAdd: boolean, readonly?: boolean }>()
-const emit = defineEmits<{ add: [order: number], remove: [holder: CoverageHolder] }>()
+const props = defineProps<{ cell: CoverageCell, kind: RowKind, canAdd: boolean, readonly?: boolean,
+  /** Nombre de phases regroupées dans la ligne (tournoi). */
+  phases?: number }>()
+const emit = defineEmits<{ add: [order: number], remove: [holder: CoverageHolder], extend: [holder: CoverageHolder] }>()
+const partialLabel = (holder: CoverageHolder) => t('designations.partial', { n: props.phases! - holder.missingIds!.length, total: props.phases! })
 const { t } = useI18n()
 const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`designations.warning.${w}`)).join(', ')
 </script>
@@ -16,8 +19,21 @@ const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`desig
       <span v-if="holder.order !== undefined" class="text-xs font-mono tabular-nums opacity-70" :title="t('designations.add.order')">{{ holder.order }}.</span>
       <span>{{ holderLabel(holder) }}</span>
       <span v-if="isInherited(holder, props.kind)" class="text-xs">({{ t(`designations.origin.${holder.origin}`) }})</span>
+      <template v-if="props.phases && holder.missingIds">
+        <span class="text-xs whitespace-nowrap">({{ partialLabel(holder) }})</span>
+        <button
+          v-if="!props.readonly"
+          type="button"
+          class="text-primary-600 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200"
+          :aria-label="t('designations.extend.label', { name: holderLabel(holder) })"
+          :title="t('designations.extend.button')"
+          @click="emit('extend', holder)"
+        >
+          <UIcon name="heroicons:squares-plus" class="w-5 h-5" />
+        </button>
+      </template>
       <button
-        v-else-if="!props.readonly"
+        v-if="!isInherited(holder, props.kind) && !props.readonly"
         type="button"
         class="ml-auto text-danger-600 dark:text-danger-300 hover:text-danger-800 dark:hover:text-danger-200"
         :aria-label="t('designations.remove.label', { name: holderLabel(holder) })"

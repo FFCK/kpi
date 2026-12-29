@@ -15,6 +15,10 @@ export interface CoverageHolder {
   warnings: string[]
   /** Toutes les Désignations regroupées sous ce titulaire (phases d'un tournoi) ; à défaut, designationId. */
   designationIds?: number[]
+  /** Phases du groupe où cette personne n'est pas désignée ; absent si elle l'est sur toutes (SUI-11). */
+  missingIds?: number[]
+  authority?: string
+  quality?: string | null
 }
 
 export interface CoverageCell {
@@ -192,8 +196,12 @@ export interface GamedayRow {
 /** Du pire au meilleur : l'état d'un groupe de phases est le pire de ses phases. */
 const STATUS_ORDER: CoverageStatus[] = ['red', 'empty', 'green', 'not_applicable']
 
-const mergeCells = (cells: CoverageCell[]): CoverageCell => {
+const mergeCells = (gamedays: CoverageGameday[], role: string): CoverageCell => {
+  const cells = gamedays.map(gameday => gameday.cells[role]).filter(cell => cell !== undefined)
   const holders = new Map<string, CoverageHolder>()
+  const missingOf = (matric: number) => gamedays
+    .filter(gameday => !gameday.cells[role]?.holders.some(holder => holder.origin === 'JOURNEE' && holder.matric === matric))
+    .map(gameday => gameday.id)
   for (const cell of cells) {
     for (const holder of cell.holders) {
       // une Désignation héritée est commune aux phases ; une Désignation propre se répète sur chaque phase
@@ -206,7 +214,10 @@ const mergeCells = (cells: CoverageCell[]): CoverageCell => {
   return {
     requirement: cells[0]?.requirement ?? 'optional',
     status: STATUS_ORDER.find(status => cells.some(cell => cell.status === status)) ?? 'empty',
-    holders: [...holders.values()],
+    holders: [...holders.values()].map((holder) => {
+      const missingIds = holder.origin === 'JOURNEE' ? missingOf(holder.matric) : []
+      return missingIds.length > 0 ? { ...holder, missingIds } : holder
+    }),
   }
 }
 
@@ -228,7 +239,7 @@ export const gamedayRows = (competition: Pick<CoverageCompetition, 'type' | 'gam
       organiser: gamedays.map(gameday => gameday.organiser).find(organiser => organiser.label !== '') ?? gamedays[0].organiser,
       start: gamedays[0].start,
       end: gamedays[0].end,
-      cells: Object.fromEntries(roles.map(role => [role, mergeCells(gamedays.map(gameday => gameday.cells[role]).filter(Boolean))])),
+      cells: Object.fromEntries(roles.map(role => [role, mergeCells(gamedays, role)])),
     }
   })
 }
@@ -239,6 +250,24 @@ export const visibleRoles = (roles: string[], hidden: string[]): string[] => rol
 /** Identifiants à supprimer pour retirer un titulaire (toutes ses Désignations regroupées). */
 export const designationIdsOf = (holder: CoverageHolder): number[] => holder.designationIds ?? [holder.designationId]
 
+/** Désignations à créer pour étendre un titulaire aux phases du groupe où il manque, à l'identique (SUI-11). */
+export const phaseExtension = (season: string, role: string, holder: CoverageHolder) => (holder.missingIds ?? []).map(id => ({
+  season,
+  role,
+  ...scopeOfRow('gameday', id),
+  matric: holder.matric,
+  authority: holder.authority,
+  order: holder.order ?? 1,
+  quality: holder.quality ?? null,
+}))
+
+/**
+ * Lignes où désigner une personne (SUI-11) : seulement les phases où elle manque, api2 refusant un doublon. Personne
+ * absente du groupe, ou déjà désignée partout (le refus est alors affiché) : toutes.
+ */
+export const idsToDesignate = (target: Pick<DesignationTarget, 'ids' | 'holders'>, matric: number): (string | number)[] =>
+  target.holders?.find(holder => holder.matric === matric && holder.missingIds)?.missingIds ?? target.ids ?? []
+
 /** Cible de la fenêtre « Désigner » : une ligne du suivi (kind + ids) ou un périmètre direct (scopeType + scopeIds). */
 export interface DesignationTarget {
   role: string
@@ -247,6 +276,8 @@ export interface DesignationTarget {
   national?: boolean
   kind?: RowKind
   ids?: (string | number)[]
+  /** Titulaires actuels de la case, pour ne pas redésigner sur les phases déjà pourvues. */
+  holders?: CoverageHolder[]
   scopeType?: ScopeType
   scopeIds?: string[]
   /** Rang proposé à la nouvelle Désignation : celui du dernier titulaire propre + 1. */
@@ -290,6 +321,25 @@ export interface ScopeModalTarget { season: string, scopeType: ScopeType, scopeI
 export const contextCompetitionCodes = (selected: string[], context: string[]): string[] => {
   const inContext = selected.filter(code => context.includes(code))
   return inContext.length > 0 ? inContext : [...context]
+}
+
+/** Filtres du suivi mémorisés dans le navigateur. */
+interface SavedFilters { competitionCodes?: string[], onlyGaps?: boolean }
+
+/** Suivi des Désignations ouvert sur une compétition (SUI-10). */
+export const designationsLink = (competition: string) => ({ path: '/designations', query: { competition } })
+
+/**
+ * Filtres à l'ouverture du suivi (SUI-10) : la compétition du lien l'emporte sur les filtres mémorisés, et « Seulement
+ * les manques » est levé, sinon une compétition entièrement pourvue n'apparaîtrait pas.
+ */
+export const initialFilters = (linked: unknown, saved: SavedFilters): Required<SavedFilters> & { fromLink: boolean } => {
+  if (typeof linked === 'string' && linked !== '') return { competitionCodes: [linked], onlyGaps: false, fromLink: true }
+  return {
+    competitionCodes: Array.isArray(saved.competitionCodes) ? saved.competitionCodes : [],
+    onlyGaps: saved.onlyGaps === true,
+    fromLink: false,
+  }
 }
 
 /** Longueur maximale d'un email, celle de api2 (AdminDesignationsController::MAX_EMAIL_LENGTH). */

@@ -1,13 +1,13 @@
-# API2 - Symfony 7.4 LTS + API Platform 4.3 (FrankenPHP)
+# API2 - Symfony 7.4 LTS + API Platform 4.4 (FrankenPHP)
 
-This is a modern REST API built with Symfony 7.4 LTS and API Platform 4.3, providing the same functionalities as the legacy PHP API in `/sources/api`.
+This is a modern REST API built with Symfony 7.4 LTS and API Platform 4.4, providing the same functionalities as the legacy PHP API in `/sources/api`.
 
 Since 2026-07-16 it runs on **FrankenPHP in worker mode**, in its own container (`${APPLICATION_NAME}_api2`) — **separate from the Apache container that serves the legacy code and WordPress**.
 
 ## Features
 
 - **Symfony 7.4 LTS** - pinned; Symfony 8 is deliberately not used
-- **API Platform 4.3** - REST API with OpenAPI documentation
+- **API Platform 4.4** - REST API with OpenAPI documentation
 - **FrankenPHP worker mode** - Symfony kernel stays in memory between requests (~1.8 ms vs 20–60 ms bootstrap)
 - **Built-in Mercure hub** - SSE without a separate `dunglas/mercure` container
 - **Doctrine ORM** - Database abstraction layer

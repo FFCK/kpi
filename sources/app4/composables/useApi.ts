@@ -195,10 +195,10 @@ export const useApi = () => {
 
         // Handle 403 - forbidden
         if (errorType === ErrorType.HTTP_403) {
-          let body: { message?: string } = {}
+          let body: { message?: string, error?: string } = {}
           try { body = await response.clone().json() } catch { /* ignore */ }
-          // api2 répond « locked » (la plupart des contrôleurs) ou « ended » : même cause, compétition clôturée
-          if (body.message === 'Competition is ended' || body.message === 'Competition is locked') {
+          // api2 répond « locked » (la plupart des contrôleurs), « ended » ou « competition_ended » (Désignations) : même cause, compétition clôturée
+          if (body.message === 'Competition is ended' || body.message === 'Competition is locked' || body.error === 'competition_ended') {
             toast.add({
               title: t('competition.ended_title'),
               description: t('competition.ended_description'),

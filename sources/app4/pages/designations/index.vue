@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
+import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
 
 /**
  * Suivi des Désignations, profils 1 et 2 (DOC/specs/FEATURE_DESIGNATIONS.md § 4, ticket designations/07) : matrice de
@@ -36,8 +36,10 @@ const loadDisplay = (): { hiddenRoles?: string[], onlyGaps?: boolean, competitio
 }
 const savedDisplay = loadDisplay()
 const hiddenRoles = ref<string[]>(Array.isArray(savedDisplay.hiddenRoles) ? savedDisplay.hiddenRoles : [])
-const onlyGaps = ref(savedDisplay.onlyGaps === true)
-const competitionCodes = ref<string[]>(Array.isArray(savedDisplay.competitionCodes) ? savedDisplay.competitionCodes : [])
+/** `?competition=CODE` (fenêtre « Officiels » de la page Journées) ouvre le suivi sur cette compétition (SUI-10). */
+const filters = initialFilters(useRoute().query.competition, savedDisplay)
+const onlyGaps = ref(filters.onlyGaps)
+const competitionCodes = ref<string[]>(filters.competitionCodes)
 const SECTION_STORAGE_KEY = 'app4_designations_section'
 watch([hiddenRoles, onlyGaps, competitionCodes], () => {
   try { localStorage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify({ hiddenRoles: hiddenRoles.value, onlyGaps: onlyGaps.value, competitionCodes: competitionCodes.value })) } catch { /* ignore */ }
@@ -145,8 +147,26 @@ const loadSummary = async () => {
 const reload = () => (tab.value === 'matrix' ? loadMatrix() : tab.value === 'summary' ? loadSummary() : undefined)
 
 /** Une ligne de phases regroupées (tournoi) désigne sur chacune de ses phases. */
-const openAdd = (kind: RowKind, ids: (string | number)[], role: string, label: string, national: boolean | undefined, nextOrder: number) => {
-  target.value = { kind, ids, role, label, national, nextOrder }
+const openAdd = (kind: RowKind, ids: (string | number)[], role: string, label: string, national: boolean | undefined, nextOrder: number, holders: CoverageHolder[] = []) => {
+  target.value = { kind, ids, role, label, national, nextOrder, holders }
+}
+
+/** Désigner un officiel de quelques phases sur toutes celles du groupe (SUI-11). */
+const extending = ref(false)
+const extendToPhases = async (role: string, holder: CoverageHolder) => {
+  if (extending.value) return
+  extending.value = true
+  try {
+    for (const designation of phaseExtension(season.value, role, holder)) {
+      await api.post('/admin/designations', designation)
+    }
+    toast.add({ title: t('designations.extend.done', { name: holderLabel(holder) }), color: 'success' })
+  } catch {
+    // useApi affiche déjà l'erreur
+  } finally {
+    extending.value = false
+    await loadMatrix()
+  }
 }
 
 // Copie des RC d'une autre saison (reprise de l'ancienne page RC, retirée : ticket designations/08)
@@ -293,7 +313,7 @@ onMounted(async () => {
     <!-- Matrice de couverture (SUI-01 à SUI-05) -->
     <template v-if="tab === 'matrix'">
       <div class="flex flex-wrap items-center gap-4 mb-4">
-        <AdminCompetitionSectionPicker v-if="workContext.initialized" v-model="competitionCodes" :season="season" :storage-key="SECTION_STORAGE_KEY" :allowed-codes="contextCodes" />
+        <AdminCompetitionSectionPicker v-if="workContext.initialized" v-model="competitionCodes" :season="season" :storage-key="filters.fromLink ? undefined : SECTION_STORAGE_KEY" :allowed-codes="contextCodes" />
         <!-- Affichage : filtre des lignes + tableaux et colonnes affichés -->
         <div ref="displayRef" class="relative" data-tour="designations-display">
           <button
@@ -429,9 +449,11 @@ onMounted(async () => {
                     <DesignationsCellHolders
                       :cell="row.cells[role]"
                       kind="gameday"
+                      :phases="row.ids.length"
                       :can-add="!isReadonly(competition, role) && canAddHolder(row.cells[role], 'gameday', roles[role])"
                       :readonly="isReadonly(competition, role)"
-                      @add="openAdd('gameday', row.ids, role, `${competition.code} · ${row.labels.length > 1 ? t('designations.phases', { n: row.labels.length }) : row.labels[0]}`, competition.national, $event)"
+                      @add="openAdd('gameday', row.ids, role, `${competition.code} · ${row.labels.length > 1 ? t('designations.phases', { n: row.labels.length }) : row.labels[0]}`, competition.national, $event, row.cells[role].holders)"
+                      @extend="extendToPhases(role, $event)"
                       @remove="removing = $event"
                     />
                   </td>

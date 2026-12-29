@@ -132,6 +132,46 @@ final class AdminDesignationsTest extends ApiTestCase
         self::assertNotContains('RC', $designable('TADMIN', 'scopeType=JOURNEE&scopeId=9801'));
     }
 
+    public function testDes16NoDesignationIsWrittenOnAnEndedCompetition(): void
+    {
+        $id = $this->create('TADMIN', ['role' => 'R1', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9812], 201)['id'];
+        $this->endCompetition('NDES');
+
+        $scopes = [
+            ['role' => 'JUGE_ARBITRE', 'scopeType' => 'JOURNEE', 'scopeId' => '9801'],
+            ['role' => 'JUGE_ARBITRE', 'scopeType' => 'COMPETITION', 'scopeId' => 'NDES'],
+            ['role' => 'RESP_EQUIPE', 'scopeType' => 'EQUIPE', 'scopeId' => '9801'],
+            ['role' => 'JUGE_ARBITRE', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801'],
+        ];
+        foreach ($scopes as $scope) {
+            self::assertSame('competition_ended', $this->create('TADMIN', $scope + ['matric' => 9813], 403)['error']);
+        }
+        self::assertSame('competition_ended', $this->requestAs('TADMIN', 'PATCH', "/admin/designations/{$id}", ['order' => 2], 403)['error']);
+        self::assertSame('competition_ended', $this->requestAs('TADMIN', 'DELETE', "/admin/designations/{$id}", expectedStatus: 403)['error']);
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM kp_designation WHERE id = ?', [$id]));
+        // le club figé reste corrigeable par un profil 1 ou 2 (DES-04) : le relevé des faits en dépend
+        self::assertSame('C003', $this->requestAs('TADMIN', 'PATCH', "/admin/designations/{$id}", ['club' => 'C003'])['club']);
+        // une autre compétition reste ouverte
+        $this->create('TADMIN', ['role' => 'R1', 'scopeType' => 'JOURNEE', 'scopeId' => '9803', 'matric' => 9812], 201);
+    }
+
+    public function testDes16AnEventStaysOpenWhileOneOfItsCompetitionsIsNotEnded(): void
+    {
+        $this->connection->executeStatement('INSERT INTO kp_evenement_journee (Id_evenement, Id_journee) VALUES (9801, 9803)');
+        $this->endCompetition('NDES');
+
+        $this->create('TADMIN', ['role' => 'JUGE_ARBITRE', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9813], 201);
+    }
+
+    public function testDes16NothingIsDesignableOnAnEndedCompetitionAndTheReasonIsGiven(): void
+    {
+        $url = '/admin/designations/designable?season=2998&scopeType=JOURNEE&scopeId=9801';
+        self::assertFalse($this->requestAs('TADMIN', 'GET', $url)['ended']);
+        $this->endCompetition('NDES');
+
+        self::assertSame(['roles' => [], 'ended' => true], $this->requestAs('TADMIN', 'GET', $url));
+    }
+
     public function testDesignationsAreListedWithTheHolderAndFiltered(): void
     {
         $this->create('TADMIN', ['role' => 'RESP_EQUIPE', 'scopeType' => 'EQUIPE', 'scopeId' => '9801', 'matric' => 9813], 201);
@@ -153,6 +193,11 @@ final class AdminDesignationsTest extends ApiTestCase
         self::assertFalse($this->connection->fetchOne('SELECT 1 FROM kp_designation WHERE id = 9801'));
         self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_journal WHERE Actions = 'Suppression Désignation'"));
         $this->requestAs('TADMIN', 'DELETE', '/admin/designations/9801', expectedStatus: 404);
+    }
+
+    private function endCompetition(string $code): void
+    {
+        $this->connection->executeStatement("UPDATE kp_competition SET Statut = 'END' WHERE Code = ? AND Code_saison = '2998'", [$code]);
     }
 
     /**

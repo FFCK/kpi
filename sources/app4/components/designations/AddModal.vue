@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { PlayerAutocomplete } from '~/types'
-import { isValidEmail, roleLabel, scopeOfRow, type DesignationTarget, type RoleDefinition } from '~/utils/designations'
+import { idsToDesignate, isValidEmail, roleLabel, scopeOfRow, type DesignationTarget, type RoleDefinition } from '~/utils/designations'
 
 /**
  * Désigner un licencié (FEATURE_DESIGNATIONS.md § 8.4) : depuis une case du suivi ou depuis un bloc « Désignations ».
- * Une cible à plusieurs périmètres (phases d'un tournoi regroupées) crée une Désignation par périmètre.
+ * Une cible à plusieurs périmètres (phases d'un tournoi regroupées) crée une Désignation par périmètre,
+ * sauf là où la personne est déjà désignée (SUI-11).
  */
 
 const props = defineProps<{ target: DesignationTarget | null, season: string, roles: Record<string, RoleDefinition> }>()
@@ -26,8 +27,8 @@ const emailInvalid = computed(() => asksEmail.value && email.value !== '' && !is
 /** Sans email, ni compte ni mandat : on fait confirmer avant d'enregistrer. */
 const confirmingNoEmail = ref(false)
 
-const scopes = (target: DesignationTarget) => (target.kind
-  ? (target.ids ?? []).map(id => scopeOfRow(target.kind!, id))
+const scopes = (target: DesignationTarget, matric: number) => (target.kind
+  ? idsToDesignate(target, matric).map(id => scopeOfRow(target.kind!, id))
   : (target.scopeIds ?? []).map(scopeId => ({ scopeType: target.scopeType!, scopeId })))
 
 watch(() => props.target, (target) => {
@@ -62,7 +63,7 @@ const save = async () => {
   saving.value = true
   try {
     let account: 'created' | 'existing' | 'none' = 'none'
-    for (const scope of scopes(props.target)) {
+    for (const scope of scopes(props.target, Number(person.value.matric))) {
       const created = await api.post<{ account: 'created' | 'existing' | 'none' }>('/admin/designations', {
         season: props.season,
         role: props.target.role,

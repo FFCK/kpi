@@ -240,6 +240,9 @@ final class CoverageService
                 'club' => $designation->club,
                 'origin' => $designation->scopeType->value,
                 'order' => $designation->order,
+                // repris quand on étend un officiel aux autres phases d'un tournoi (SUI-11)
+                'authority' => $designation->authority->value,
+                'quality' => $designation->quality,
                 'warnings' => $holder->warnings(),
             ];
         }

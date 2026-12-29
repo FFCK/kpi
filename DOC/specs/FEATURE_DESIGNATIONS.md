@@ -243,6 +243,14 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   connecté peut y désigner (mêmes règles qu'à la création : profil, délégué CNA du périmètre, compétitions du mandat) ;
   le bloc « Désignations » ne propose « Désigner » et la corbeille que pour ces rôles (un juge arbitre de profil 5 qui
   n'est pas délégué CNA du périmètre le consulte sans pouvoir le modifier).
+- **DES-16** — Étant donné une compétition terminée (`Statut = END`), quand on crée, modifie ou supprime une Désignation
+  sur elle, une de ses journées ou une de ses équipes, alors `403 competition_ended`, quel que soit le profil et la page ;
+  `designable` renvoie `roles: []` et `ended: true`. Un événement n'est verrouillé que si toutes ses compétitions de la
+  saison sont terminées. Seule la correction du club figé par un profil 1–2 (DES-04) reste possible. Le verrou de présence
+  (`Verrou`) ne bloque pas les Désignations.
+- **DES-17** — Étant donné un bloc « Désignations » non modifiable, alors il dit pourquoi : compétition terminée (un seul
+  message, en tête de la fenêtre « Officiels » de la page Journées, où il vaut aussi pour le club organisateur), ou profil
+  qui ne peut désigner aucun rôle sur le périmètre.
 
 **Absorption de `kp_rc` et legacy (D4, ADR-0002)**
 
@@ -313,6 +321,12 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   filtre ne proposent que les compétitions de ce contexte ; aucune compétition cochée = tout le contexte ; une
   compétition cochée hors du contexte est ignorée ; un contexte vide n'affiche aucune compétition (message invitant à
   choisir un contexte).
+- **SUI-10** — Étant donné la fenêtre « Officiels » d'une journée (profils 1 à 3), alors un lien « Désigner sur l'ensemble
+  de la compétition » (« Voir les désignations » si elle est terminée) ouvre le suivi (`/designations?competition=CODE`)
+  filtré sur cette compétition, sans section choisie ni « seulement les manques », à la place des filtres mémorisés.
+- **SUI-11** — Étant donné des phases regroupées d'un tournoi (CP) et un officiel désigné sur certaines seulement, alors la
+  case indique « n phases sur N » et un bouton le désigne sur les phases manquantes (même autorité, rang et qualité), sans
+  toucher aux Désignations existantes ; le choisir de nouveau par « Désigner » fait de même.
 - **SUI-06** — Le récapitulatif donne, par personne et par club, le nombre de Désignations par rôle et le nombre de
   journées couvertes, sur la saison ou une période.
 

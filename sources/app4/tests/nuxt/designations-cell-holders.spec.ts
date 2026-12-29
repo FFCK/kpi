@@ -57,4 +57,16 @@ describe('CellHolders', () => {
     await wrapper.findAll('button').at(-1)!.trigger('click')
     expect(wrapper.emitted('add')?.[0]).toEqual([3])
   })
+
+  it('SUI-11: tells how many phases a partial holder covers and offers to extend it', async () => {
+    const partial = { ...holder('JOURNEE'), missingIds: [2, 3] }
+    const props = { cell: cell('red', [partial]), kind: 'gameday' as const, canAdd: false, phases: 5 }
+    const wrapper = await mountSuspended(CellHolders, { props })
+    expect(wrapper.text()).toContain(t('designations.partial', { n: 3, total: 5 }))
+    await wrapper.find(`button[title="${t('designations.extend.button')}"]`).trigger('click')
+    expect(wrapper.emitted('extend')?.[0]).toEqual([partial])
+    const readonly = await mountSuspended(CellHolders, { props: { ...props, readonly: true } })
+    expect(readonly.text()).toContain(t('designations.partial', { n: 3, total: 5 }))
+    expect(readonly.find('button').exists()).toBe(false)
+  })
 })

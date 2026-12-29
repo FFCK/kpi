@@ -23,8 +23,8 @@ const roles = { R1: role('R1'), DELEGUE_CNA: role('DELEGUE_CNA', { mandateProfil
 const player = { matric: 4321, nom: 'DURAND', prenom: 'Anne', naissance: null, numeroClub: 'C001', club: 'Club', icf: null, arbitre: null }
 
 /** Réponses de l'API : catalogue des rôles, rôles désignables par l'utilisateur (DES-15), contenu du périmètre. */
-const answer = (content: unknown, designable: string[] = Object.keys(roles), catalogue: unknown = roles) => async (url: string) =>
-  (url.endsWith('/roles') ? catalogue : url.endsWith('/designable') ? { roles: designable } : content)
+const answer = (content: unknown, designable: string[] = Object.keys(roles), catalogue: unknown = roles, ended = false) => async (url: string) =>
+  (url.endsWith('/roles') ? catalogue : url.endsWith('/designable') ? { roles: designable, ended } : content)
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -61,6 +61,17 @@ describe('AddModal', () => {
     expect(api.post).toHaveBeenNthCalledWith(2, '/admin/designations', expect.objectContaining({ scopeId: '9802' }))
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ title: t('designations.account.none'), color: 'success' }))
     expect(wrapper.emitted('saved')).toHaveLength(1)
+  })
+
+  it('SUI-11: does not designate again on the phases the person already holds', async () => {
+    api.post.mockResolvedValue({ account: 'none' })
+    const held = { designationId: 1, matric: 4321, name: 'DURAND Anne', club: null, origin: 'JOURNEE', warnings: [], missingIds: [9802] }
+    const wrapper = await open({ role: 'R1', label: 'N1H', kind: 'gameday', ids: [9801, 9802], holders: [held] })
+    await choose(wrapper)
+    submit().click()
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledTimes(1)
+    expect(api.post).toHaveBeenCalledWith('/admin/designations', expect.objectContaining({ scopeId: '9802' }))
   })
 
   it('asks for the email only when the person has no KPI account, for a role that generates a mandate', async () => {
@@ -205,6 +216,31 @@ describe('ScopePanel', () => {
     expect(api.get).toHaveBeenCalledWith('/admin/designations/designable', { season: '2026', scopeType: 'COMPETITION', scopeId: 'N1H' })
     expect(wrapper.text()).toContain('MARTIN Luc (C002)')
     expect(wrapper.find('button[aria-label]').exists()).toBe(false)
+  })
+
+  it('DES-17: an ended competition is read-only and the panel says why', async () => {
+    api.get.mockImplementation(answer({ items }, [], roles, true))
+    const wrapper = await mountPanel({})
+    expect(wrapper.text()).toContain('MARTIN Luc (C002)')
+    expect(wrapper.find('button[aria-label]').exists()).toBe(false)
+    expect(wrapper.text()).toContain(t('competition.ended_title'))
+    expect(wrapper.text()).not.toContain(t('designations.block.no_right'))
+  })
+
+  it('DES-17: a user who may designate no role is told so', async () => {
+    api.get.mockImplementation(answer({ items }, []))
+    const wrapper = await mountPanel({})
+    expect(wrapper.text()).toContain(t('designations.block.no_right'))
+    expect(wrapper.text()).not.toContain(t('competition.ended_title'))
+  })
+
+  it('DES-17: no notice when the user may designate, nor twice when the window already says it is ended', async () => {
+    api.get.mockImplementation(answer({ items }))
+    const open = await mountPanel({})
+    expect(open.find('[role="status"]').exists()).toBe(false)
+    api.get.mockImplementation(answer({ items }, [], roles, true))
+    const ended = await mountPanel({ hideEndedNotice: true })
+    expect(ended.find('[role="status"]').exists()).toBe(false)
   })
 
   it('removes a holder after confirmation', async () => {

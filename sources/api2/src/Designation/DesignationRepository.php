@@ -127,6 +127,24 @@ final class DesignationRepository
         };
     }
 
+    /**
+     * Toutes les compétitions du périmètre sont-elles terminées (DES-16) ? Un événement reste ouvert tant qu'une de ses
+     * compétitions ne l'est pas ; le niveau national, sans compétition, l'est toujours.
+     */
+    public function isEnded(string $season, ScopeType $scopeType, string $scopeId): bool
+    {
+        $codes = $this->competitionsOf($season, $scopeType, $scopeId);
+        if ($codes === []) {
+            return false;
+        }
+        $ended = $this->connection->fetchFirstColumn(
+            sprintf("SELECT Code FROM kp_competition WHERE Code_saison = ? AND Statut = 'END' AND Code IN (%s)", implode(',', array_fill(0, count($codes), '?'))),
+            [$season, ...$codes],
+        );
+
+        return array_diff($codes, $ended) === [];
+    }
+
     public function gameday(int $gamedayId): ?GamedayScope
     {
         $row = $this->connection->fetchAssociative('SELECT Code_competition, Code_saison FROM kp_journee WHERE Id = ?', [$gamedayId]);

@@ -7,7 +7,9 @@ import { canAddHolder, holderLabel, roleLabel, rowKindOf, scopeCells, statusClas
  * l'état de chaque rôle est celui du suivi ; ailleurs, le bloc liste les Désignations propres du périmètre.
  * Désigner et retirer passent par l'API, qui applique les droits (profils 1–2, délégué CNA pour le jury).
  */
-const props = defineProps<{ season: string, scopeType: ScopeType, scopeId: string | number, label: string }>()
+const props = defineProps<{ season: string, scopeType: ScopeType, scopeId: string | number, label: string,
+  /** La fenêtre appelante annonce déjà que la compétition est terminée. */
+  hideEndedNotice?: boolean }>()
 const emit = defineEmits<{ changed: [] }>()
 const { t, locale } = useI18n()
 const api = useApi()
@@ -23,6 +25,8 @@ const removing = ref<CoverageHolder | null>(null)
 const kind = computed(() => rowKindOf(props.scopeType)!)
 /** Rôles que l'utilisateur peut désigner ou retirer sur ce périmètre (DES-15), calculés par api2. */
 const designable = ref<string[]>([])
+/** Compétition terminée : lecture seule, quel que soit le profil (DES-16). */
+const ended = ref(false)
 
 const load = async () => {
   loading.value = true
@@ -30,7 +34,9 @@ const load = async () => {
     if (Object.keys(roles.value).length === 0) {
       roles.value = await api.get<Record<string, RoleDefinition>>('/admin/designations/roles')
     }
-    designable.value = (await api.get<{ roles: string[] }>('/admin/designations/designable', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })).roles
+    const rights = await api.get<{ roles: string[], ended: boolean }>('/admin/designations/designable', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })
+    designable.value = rights.roles
+    ended.value = rights.ended
     if (props.scopeType === 'JOURNEE') {
       const effective = await api.get<{ gameday?: { national: boolean }, roles: Record<string, CoverageCell> }>('/admin/designations/effective', { gameday: String(props.scopeId) })
       cells.value = effective.roles
@@ -74,7 +80,10 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
 <template>
   <div>
     <p v-if="loading" class="text-sm text-header-500">{{ t('common.loading') }}</p>
-    <table v-else class="min-w-full text-sm border border-header-200 dark:border-header-700">
+    <!-- Pourquoi rien n'est modifiable (DES-17) -->
+    <DesignationsEndedNotice v-if="!loading && ended && !hideEndedNotice" class="mb-2" />
+    <p v-else-if="!loading && !ended && designable.length === 0" role="status" class="mb-2 text-sm text-header-600 dark:text-header-300">{{ t('designations.block.no_right') }}</p>
+    <table v-if="!loading" class="min-w-full text-sm border border-header-200 dark:border-header-700">
       <caption class="sr-only">{{ t('designations.block.caption', { line: label }) }}</caption>
       <tbody>
         <tr v-for="(cell, role) in cells" :key="role">

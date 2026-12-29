@@ -139,7 +139,7 @@ final class AdminDesignationsController extends AbstractController
 
     /** Rôles que l'utilisateur connecté peut désigner sur un périmètre (DES-15) : le bouton « Désigner » n'est proposé que pour eux. */
     #[Route('/designable', name: 'admin_designations_designable', methods: ['GET'])]
-    #[OA\Get(path: '/admin/designations/designable', summary: "Rôles que l'utilisateur connecté peut désigner sur un périmètre")]
+    #[OA\Get(path: '/admin/designations/designable', summary: "Rôles que l'utilisateur connecté peut désigner sur un périmètre ; `ended` : compétition terminée, lecture seule")]
     public function designable(Request $request): JsonResponse
     {
         $season = (string) $request->query->get('season', '');
@@ -152,7 +152,10 @@ final class AdminDesignationsController extends AbstractController
             return $this->error(DesignationRejected::FORBIDDEN, Response::HTTP_FORBIDDEN);
         }
 
-        return $this->json(['roles' => $this->service->designableRoles($this->currentUser(), $season, $scopeType, $scopeId)]);
+        return $this->json([
+            'roles' => $this->service->designableRoles($this->currentUser(), $season, $scopeType, $scopeId),
+            'ended' => $this->repository->isEnded($season, $scopeType, $scopeId),
+        ]);
     }
 
     /** Désignations effectives d'une journée, héritage compris (bloc « Désignations » d'app4, ticket 08). */
@@ -289,7 +292,7 @@ final class AdminDesignationsController extends AbstractController
     #[Route('', name: 'admin_designations_create', methods: ['POST'])]
     #[OA\Post(path: '/admin/designations', summary: "Désigner un licencié sur un périmètre (club figé depuis la licence ; `email` crée son compte s'il n'en a pas)")]
     #[OA\Response(response: 201, description: 'Désignation créée')]
-    #[OA\Response(response: 403, description: 'Rôle non désignable par cet utilisateur')]
+    #[OA\Response(response: 403, description: 'Rôle non désignable par cet utilisateur (forbidden), ou compétition terminée (competition_ended)')]
     #[OA\Response(response: 409, description: 'Même personne, même rôle, même périmètre')]
     #[OA\Response(response: 422, description: 'role_unknown, scope_not_allowed, authority_not_allowed, scope_full, scope_unknown, licence_unknown')]
     public function create(Request $request): JsonResponse

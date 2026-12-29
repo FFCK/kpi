@@ -186,7 +186,7 @@ make backend_npm_add package=flatpickr
 - `make backend_composer_require_dev package=<vendor/package>` - Add Composer dev package
 - `make backend_composer_dump` - Regenerate Composer autoloader
 
-### API2 - Symfony (Symfony 7.4 LTS + API Platform 4.3, FrankenPHP)
+### API2 - Symfony (Symfony 7.4 LTS + API Platform 4.4, FrankenPHP)
 - `make api2_composer_install` - Install Composer dependencies for API2
 - `make api2_composer_update` - Update Composer dependencies for API2
 - `make api2_composer_require package=<vendor/package>` - Add package to API2
@@ -212,7 +212,7 @@ make backend_npm_add package=flatpickr
 `/api2/admin/pdf/*` profile + mandate). The legacy `admin/Feuille*.php` PDFs only answer to a legacy session or to a
 signed link issued by api2. `GOTENBERG_PASSWORD` and `PDF_LINK_SECRET` are **required** in `docker/.env`.
 
-**Location**: `sources/api2/` - Modern REST API with Symfony 7.4 LTS and API Platform 4.3
+**Location**: `sources/api2/` - Modern REST API with Symfony 7.4 LTS and API Platform 4.4
 **Server**: FrankenPHP (Caddy) worker mode, container `${APPLICATION_NAME}_api2` - **not Apache**
 **Documentation**: See [sources/api2/README.md](sources/api2/README.md)
 **Base URL**: `https://kpi.localhost/api2/`
@@ -278,7 +278,7 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
     `archive/vue-cli-sources`); their builds `app/`, `app_live/`, `app_wsm/` (git-ignored) stay on the servers
   - `commun/` - Shared PHP utilities and database classes
   - `api/` - Legacy PHP REST API endpoints
-  - `api2/` - Modern REST API (Symfony 7.4 LTS + API Platform 4.3, served by FrankenPHP)
+  - `api2/` - Modern REST API (Symfony 7.4 LTS + API Platform 4.4, served by FrankenPHP)
   - `wordpress/` - WordPress integration
 - `docker/` - Docker configuration and compose files
 - `SQL/` - Database scripts
@@ -323,8 +323,8 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   (switch `www` to app3) is coded; it goes live with the prod release of Monday 2026-12-07. Rollout checklist: [PUBLIC_SITE_ROLLOUT_CHECKLIST.md](DOC/developer/in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md).
 - The former `app3` match-sheet prototype was removed; its code is kept at git tag **`archive/app3-matchsheet`**.
 
-### API2 (Modern REST API - Symfony 7.4 LTS + API Platform 4.3)
-- **Framework**: Symfony 7.4 LTS with API Platform 4.3
+### API2 (Modern REST API - Symfony 7.4 LTS + API Platform 4.4)
+- **Framework**: Symfony 7.4 LTS with API Platform 4.4
 - **Server**: **FrankenPHP (Caddy) in worker mode** - dedicated `${APPLICATION_NAME}_api2` container, **not Apache**
 - **Purpose**: Modern REST API replacing legacy PHP API with same functionality
 - **Location**: `sources/api2/`
@@ -414,7 +414,7 @@ Main services (dev):
 | Service | Container | Role |
 |---|---|---|
 | `kpi` | `${APPLICATION_NAME}_php` | **Apache + PHP 8.4** - legacy PHP, `sources/api/`, WordPress |
-| `api2` | `${APPLICATION_NAME}_api2` | **FrankenPHP (Caddy) worker + Mercure hub** - Symfony 7.4 / API Platform 4.3 |
+| `api2` | `${APPLICATION_NAME}_api2` | **FrankenPHP (Caddy) worker + Mercure hub** - Symfony 7.4 / API Platform 4.4 |
 | `event-cache-worker` | `${APPLICATION_NAME}_event_cache_worker` | CLI daemon regenerating live cache JSON |
 | `gotenberg` | `${APPLICATION_NAME}_gotenberg` | HTML → PDF rendering for api2 (Chromium, no network), internal only - see [PDF_GOTENBERG.md](DOC/specs/PDF_GOTENBERG.md) |
 | `db` / `dbwp` | | MariaDB 11.5 (main + WordPress) |
@@ -438,7 +438,7 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
 - **PHP 8.4**: All environments now run PHP 8.4 - migration from PHP 7.4 is complete
 - **Libraries Modernization**: Successfully migrated to modern PHP 8+ compatible libraries (mPDF, OpenSpout, Smarty v4)
 - **JavaScript Migration**: jQuery elimination and library modernization is ongoing (Flatpickr, Axios→fetch, etc.)
-- **API2**: Modern REST API built with Symfony **7.4 LTS** + API Platform **4.3** in `sources/api2/`
+- **API2**: Modern REST API built with Symfony **7.4 LTS** + API Platform **4.4** in `sources/api2/`
   - Runs on **FrankenPHP (worker mode)**, in its own container - **not Apache**
   - Symfony pinned to **7.4 LTS**; Symfony 8 is not wanted
   - Embeds the **Mercure hub** (`/api2/.well-known/mercure`)
