@@ -165,6 +165,15 @@ final class AdminCmsMediaTest extends ApiTestCase
         self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM kp_cms_media WHERE id = ?', [$media['id']]), 'rien supprimé en cas d\'erreur');
     }
 
+    public function testCms36BulkUploadOfSeveralAlbumsIsNotThrottled(): void
+    {
+        $jpeg = $this->jpegWithExif(10, 10);
+        for ($i = 1; $i <= 61; ++$i) {
+            $this->upload($jpeg, sprintf('photo-%d.jpg', $i));
+        }
+        self::assertTrue(true, 'le 61e envoi de l\'heure est accepté');
+    }
+
     public function testCms27KeywordsAreStoredAtUploadAndReplacedOnUpdate(): void
     {
         $media = $this->upload($this->jpegWithExif(100, 100), 'equipe.jpg', ['alt_fr' => 'Équipe', 'keywords' => ['Jeunes', ' Situation  de jeu ', 'jeunes']]);

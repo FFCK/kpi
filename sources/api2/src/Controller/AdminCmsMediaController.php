@@ -24,7 +24,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[OA\Tag(name: '40. App4 - Editorial')]
 class AdminCmsMediaController extends AdminCmsBaseController
 {
-    private const UPLOADS_PER_HOUR = 60;
+    /** Un album de reportage compte des centaines de photos : le plafond ne vise que les abus (ADM-CMS-36). */
+    private const UPLOADS_PER_HOUR = 1000;
     private const HOUR = 3600;
 
     public function __construct(

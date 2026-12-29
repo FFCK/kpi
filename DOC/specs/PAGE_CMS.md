@@ -292,6 +292,9 @@ modifiable par le profil 2, qui garde les contenus, les suppressions et l'attrib
   plus dans l'en-tête. Sur grand écran, toute la colonne reste visible quand le contenu défile (collée sous l'en-tête
   d'administration ; elle défile seule si elle dépasse la hauteur de la fenêtre). Le formulaire gagne cette colonne
   (boutons, dernière modification, Supprimer) ; ses sections restent dans la colonne principale.
+- **ADM-CMS-36** — **Envoi en masse.** Un utilisateur peut envoyer jusqu'à 1 000 fichiers par heure dans la
+  médiathèque (`POST /admin/cms/media`) ; au-delà, api2 répond 429 avec `Retry-After`. Le plafond ne vise que les
+  abus : déposer plusieurs albums de suite ne le déclenche pas.
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.
