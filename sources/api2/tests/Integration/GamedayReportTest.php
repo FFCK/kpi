@@ -122,6 +122,7 @@ final class GamedayReportTest extends ApiTestCase
     /** @param array<string, mixed> $body */
     private function designate(array $body): void
     {
-        $this->requestAs('TADMIN', 'POST', '/admin/designations', $body + ['season' => '2998'], 201);
+        // TSUPER : le bureau de la CNA n'est désignable que par le profil 1 (D33)
+        $this->requestAs('TSUPER', 'POST', '/admin/designations', $body + ['season' => '2998'], 201);
     }
 }

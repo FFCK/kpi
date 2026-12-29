@@ -24,6 +24,7 @@ final class CoverageService
     public function __construct(
         private readonly CoverageRepository $coverage,
         private readonly DesignationRepository $designations,
+        private readonly PreviousHolders $previousHolders,
     ) {
     }
 
@@ -54,6 +55,7 @@ final class CoverageService
             }
         }
 
+        $previous = $this->previousHolders->of($season);
         $rows = [];
         foreach ($competitions as $competition) {
             $code = $competition['code'];
@@ -81,13 +83,16 @@ final class CoverageService
                     $holders = array_values(array_filter($designations, static fn (Designation $d): bool => $d->role === self::TEAM_ROLE
                         && $d->scopeType === ScopeType::Equipe && $d->scopeId === (string) $team['id']));
                     // un responsable d'équipe est normalement du club de son équipe : pas d'alerte de club
-                    $teamRows[] = $team + ['cells' => [self::TEAM_ROLE => $this->cell(self::TEAM_ROLE, $national, $holders, $people, [])]];
+                    $teamCell = $this->cell(self::TEAM_ROLE, $national, $holders, $people, [])
+                        + ['previous' => $previous[PreviousHolders::key(self::TEAM_ROLE, ScopeType::Equipe, (string) $team['id'])] ?? []];
+                    $teamRows[] = $team + ['cells' => [self::TEAM_ROLE => $teamCell]];
                 }
             }
 
             $row = $competition + [
                 'national' => $national,
-                'cells' => [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $competitionHolders, $people, $clubs)],
+                'cells' => [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $competitionHolders, $people, $clubs)
+                    + ['previous' => $previous[PreviousHolders::key(self::COMPETITION_ROLE, ScopeType::Competition, $code)] ?? []]],
                 'gamedays' => $gamedayRows,
                 'teams' => $teamRows,
             ];

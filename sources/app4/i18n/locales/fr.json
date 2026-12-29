@@ -4031,7 +4031,20 @@
     "tab": {
       "matrix": "Couverture",
       "summary": "Récapitulatif",
-      "facts": "Relevé des faits"
+      "facts": "Relevé des faits",
+      "cna": "CNA"
+    },
+    "previous": {
+      "title": "Saison précédente",
+      "take": "Reprendre {name}",
+      "done": "{n} désignation(s) reprise(s)",
+      "take_all": "Tout reprendre ({n})",
+      "take_all_message": "Désigner pour cette saison : {names} ? Le bureau reçoit un mandat de profil 2.",
+      "take_all_confirm": "Tout reprendre"
+    },
+    "cna": {
+      "line": "CNA",
+      "help": "Le bureau de la CNA reçoit les notifications (suspensions, rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2). Les chargés de mission ne reçoivent ni notification ni mandat. Les désignations valent pour la saison affichée ; seul le profil 1 les modifie."
     },
     "level": {
       "label": "Compétitions",

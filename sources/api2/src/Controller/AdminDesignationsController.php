@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Designation\PreviousHolders;
 use App\Designation\Authority;
 use App\Designation\CoverageService;
 use App\Designation\Facts\FactsAggregator;
@@ -19,6 +20,7 @@ use App\Designation\RoleDefinition;
 use App\Designation\ScopeType;
 use App\Entity\User;
 use App\Trait\AdminLoggableTrait;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -53,6 +55,7 @@ final class AdminDesignationsController extends AbstractController
         private readonly Connection $connection,
         private readonly CoverageService $coverage,
         private readonly FactsCollector $facts,
+        private readonly PreviousHolders $previousHolders,
     ) {
     }
 
@@ -156,6 +159,30 @@ final class AdminDesignationsController extends AbstractController
             'roles' => $this->service->designableRoles($this->currentUser(), $season, $scopeType, $scopeId),
             'ended' => $this->repository->isEnded($season, $scopeType, $scopeId),
         ]);
+    }
+
+    /** Titulaires de la saison précédente à reprendre sur un périmètre (D33) : niveau CNA, compétition ou équipe. */
+    #[Route('/previous', name: 'admin_designations_previous', methods: ['GET'])]
+    #[OA\Get(path: '/admin/designations/previous', summary: "Titulaires de la saison précédente pas encore désignés sur ce périmètre")]
+    public function previous(Request $request): JsonResponse
+    {
+        $season = (string) $request->query->get('season', '');
+        $scopeType = ScopeType::tryFrom((string) $request->query->get('scopeType', ''));
+        $scopeId = (string) $request->query->get('scopeId', '');
+        if (!preg_match(self::SEASON_PATTERN, $season) || $scopeType === null || !preg_match(self::SCOPE_ID_PATTERN, $scopeId)) {
+            return $this->error(DesignationRejected::INVALID, Response::HTTP_BAD_REQUEST);
+        }
+        if (!$this->canRead()) {
+            return $this->error(DesignationRejected::FORBIDDEN, Response::HTTP_FORBIDDEN);
+        }
+        $items = [];
+        foreach ($this->previousHolders->of($season) as $key => $holders) {
+            if (str_ends_with($key, "|{$scopeType->value}|$scopeId")) {
+                array_push($items, ...$holders);
+            }
+        }
+
+        return $this->json(['season' => PreviousHolders::previousSeason($season), 'items' => $items]);
     }
 
     /** Désignations effectives d'une journée, héritage compris (bloc « Désignations » d'app4, ticket 08). */
@@ -284,9 +311,31 @@ final class AdminDesignationsController extends AbstractController
             'matric' => $request->query->has('matric') ? $request->query->getInt('matric') : null,
             'club' => $request->query->get('club'),
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
-        $items = array_map(self::rowToArray(...), $this->repository->search($season, $filters));
+        $items = $this->withEmailFlag(array_map(self::rowToArray(...), $this->repository->search($season, $filters)));
 
         return $this->json(['items' => $items, 'total' => count($items)]);
+    }
+
+    /**
+     * `hasEmail` : le titulaire a un compte KPI avec une adresse ; sans elle il ne reçoit aucune notification (CNA-04).
+     *
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function withEmailFlag(array $items): array
+    {
+        $codes = array_values(array_unique(array_map(static fn (array $item): string => (string) $item['matric'], $items)));
+        $reachable = $codes === [] ? [] : $this->connection->fetchFirstColumn(
+            "SELECT Code FROM kp_user WHERE Code IN (?) AND Mail <> ''",
+            [$codes],
+            [ArrayParameterType::STRING],
+        );
+
+        return array_map(
+            static fn (array $item): array => $item + ['hasEmail' => in_array((string) $item['matric'], $reachable, true)],
+            $items,
+        );
     }
 
     #[Route('', name: 'admin_designations_create', methods: ['POST'])]

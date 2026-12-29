@@ -53,8 +53,9 @@ final class DesignationRulesTest extends TestCase
 
     public function testTheCnaBureauStaysWithProfilesOneAndTwoBecauseItsMandateIsProfileTwo(): void
     {
-        self::assertTrue(DesignationRules::canDesignate('BUREAU_CNA', 2, false));
-        self::assertFalse(DesignationRules::canDesignate('BUREAU_CNA', 3, false));
+        self::assertTrue(DesignationRules::canDesignate('BUREAU_CNA', 1, false));
+        self::assertFalse(DesignationRules::canDesignate('BUREAU_CNA', 2, false));
+        self::assertFalse(DesignationRules::canDesignate('MEMBRE_CNA', 2, false));
     }
 
     public function testDes07TheDelegateOfTheScopeDesignatesTheTeamsRepresentativeAndTheAppealJuryOnly(): void

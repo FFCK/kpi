@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { holderLabel, isInherited, nextHolderOrder, type CoverageCell, type CoverageHolder, type RowKind } from '~/utils/designations'
+import { holderLabel, isInherited, nextHolderOrder, type CoverageCell, type CoverageHolder, type PreviousHolder, type RowKind } from '~/utils/designations'
 
 /** Titulaires d'une case du suivi : hérités en italique (SUI-03), alertes (SUI-04), retrait des titulaires propres. */
 const props = defineProps<{ cell: CoverageCell, kind: RowKind, canAdd: boolean, readonly?: boolean,
   /** Nombre de phases regroupées dans la ligne (tournoi). */
-  phases?: number }>()
-const emit = defineEmits<{ add: [order: number], remove: [holder: CoverageHolder], extend: [holder: CoverageHolder] }>()
+  phases?: number,
+  /** Reprises affichées hors de la case (colonne dédiée du panneau). */
+  previousApart?: boolean }>()
+const emit = defineEmits<{ add: [order: number], remove: [holder: CoverageHolder], extend: [holder: CoverageHolder], take: [holder: PreviousHolder] }>()
 const partialLabel = (holder: CoverageHolder) => t('designations.partial', { n: props.phases! - holder.missingIds!.length, total: props.phases! })
 const { t } = useI18n()
 const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`designations.warning.${w}`)).join(', ')
@@ -53,5 +55,7 @@ const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`desig
       <UIcon name="heroicons:plus" class="w-3.5 h-3.5" />
       {{ t('designations.add.button') }}
     </button>
+    <!-- Saison précédente : reprise en un clic, une personne à la fois (REP-01) -->
+    <DesignationsPreviousList v-if="props.canAdd && !props.previousApart && props.cell.previous?.length" :previous="props.cell.previous" @take="emit('take', $event)" />
   </div>
 </template>

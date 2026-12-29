@@ -35,6 +35,23 @@ final class DesignationRepository
         return $qb->executeQuery()->fetchAllAssociative();
     }
 
+    /**
+     * Même équipe (`Numero`) dans le même code de compétition, d'une saison à l'autre (D33).
+     *
+     * @return array<int, int> id de l'équipe en `$from` → id en `$to`
+     */
+    public function equivalentTeams(string $from, string $to): array
+    {
+        $rows = $this->connection->fetchAllKeyValue(
+            'SELECT p.Id, c.Id FROM kp_competition_equipe p '
+            . 'JOIN kp_competition_equipe c ON c.Code_compet = p.Code_compet AND c.Numero = p.Numero AND c.Code_saison = ? '
+            . 'WHERE p.Code_saison = ? AND p.Numero > 0',
+            [$to, $from],
+        );
+
+        return array_map('intval', $rows);
+    }
+
     /** @return array<string, mixed>|null */
     public function findRow(int $id): ?array
     {

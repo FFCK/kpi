@@ -172,7 +172,7 @@ describe('bloc « Désignations » d\'un périmètre', () => {
   it('associe un périmètre à sa ligne de suivi', () => {
     expect(rowKindOf('JOURNEE')).toBe('gameday')
     expect(rowKindOf('EVENEMENT')).toBe('event')
-    expect(rowKindOf('NIVEAU')).toBeNull()
+    expect(rowKindOf('NIVEAU')).toBe('level')
   })
 })
 

@@ -20,8 +20,8 @@ final class RoleCatalog
     /** Seuls les profils 1 à 3 désignent, hors exception du délégué CNA (D27, DES-06, DES-07). */
     public const DESIGNATOR_MAX_PROFILE = 3;
 
-    /** Le bureau de la CNA donne un mandat de profil 2 : seul un profil 1 ou 2 peut le désigner (pas d'élévation de droits). */
-    public const BUREAU_DESIGNATOR_MAX_PROFILE = 2;
+    /** Bureau et chargés de mission de la CNA : modifiables par le seul profil 1 (D33). */
+    public const CNA_DESIGNATOR_MAX_PROFILE = 1;
 
     /** Les responsables de compétition se désignent par les profils 1 et 2 ; le profil 3 les consulte seulement. */
     public const RC_DESIGNATOR_MAX_PROFILE = 2;
@@ -107,8 +107,9 @@ final class RoleCatalog
             new RoleDefinition('JURY_APPEL', "Membre du jury d'appel", self::GAMEDAY_SCOPES, null, $optional, $optional,
                 designableByDelegate: true, labelEn: 'Jury of Appeal member', otherLabel: 'Membre du jury'),
             new RoleDefinition('BUREAU_CNA', 'Membre du bureau CNA', [ScopeType::Niveau], 2, $none, $none,
-                noMandateUpToBaseProfile: 2, designableByMaxProfile: self::BUREAU_DESIGNATOR_MAX_PROFILE, labelEn: 'CNA Board member'),
-            new RoleDefinition('MEMBRE_CNA', 'Membre de la CNA', [ScopeType::Niveau], null, $none, $none, labelEn: 'CNA member'),
+                noMandateUpToBaseProfile: 2, designableByMaxProfile: self::CNA_DESIGNATOR_MAX_PROFILE, labelEn: 'CNA Board member'),
+            new RoleDefinition('MEMBRE_CNA', 'Chargé de mission CNA', [ScopeType::Niveau], null, $none, $none,
+                designableByMaxProfile: self::CNA_DESIGNATOR_MAX_PROFILE, labelEn: 'CNA project officer'),
         ];
 
         $byCode = [];

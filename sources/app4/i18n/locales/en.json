@@ -4019,7 +4019,20 @@
     "tab": {
       "matrix": "Coverage",
       "summary": "Summary",
-      "facts": "Facts statement"
+      "facts": "Facts statement",
+      "cna": "CNA"
+    },
+    "previous": {
+      "title": "Previous season",
+      "take": "Take over {name}",
+      "done": "{n} designation(s) taken over",
+      "take_all": "Take over all ({n})",
+      "take_all_message": "Designate for this season: {names}? The board receives a profile 2 mandate.",
+      "take_all_confirm": "Take over all"
+    },
+    "cna": {
+      "line": "CNA",
+      "help": "The CNA board receives the notifications (suspensions, official reports) and a profile 2 mandate (unless the base profile is 1 or 2). Project officers receive neither. Designations apply to the displayed season only; only profile 1 changes them."
     },
     "level": {
       "label": "Competitions",

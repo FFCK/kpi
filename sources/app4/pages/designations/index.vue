@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
+import { COMPETITION_STATUS_CLASSES, NATIONAL_LEVEL, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind, designationOfPrevious, scopeOfRow, type PreviousHolder } from '~/utils/designations'
 
 /**
  * Suivi des Désignations, profils 1 et 2 (DOC/specs/FEATURE_DESIGNATIONS.md § 4, ticket designations/07) : matrice de
@@ -11,7 +11,7 @@ definePageMeta({
   middleware: ['auth'],
 })
 
-type Tab = 'matrix' | 'summary' | 'facts'
+type Tab = 'matrix' | 'summary' | 'facts' | 'cna'
 interface SummaryPerson { matric: number, name: string, club: string | null, clubLabel: string, designations: Record<string, number>, gamedays: Record<string, number> }
 interface SummaryClub { club: string | null, clubLabel: string, people: number, designations: Record<string, number>, gamedays: Record<string, number> }
 
@@ -27,7 +27,7 @@ if (authStore.profile > 3) {
 
 /** Récapitulatif, relevé des faits et copie des RC : profils 1 et 2 seulement (le profil 3 a le suivi). */
 const canSeeStatements = computed(() => authStore.profile <= 2)
-const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'summary', 'facts'] : ['matrix']))
+const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'cna', 'summary', 'facts'] : ['matrix', 'cna']))
 const tab = ref<Tab>('matrix')
 /** Colonnes et tableaux masqués par le menu Affichage (rien de masqué par défaut). */
 const DISPLAY_STORAGE_KEY = 'app4_designations_display'
@@ -185,6 +185,18 @@ const copyRc = async () => {
 const saved = async () => {
   target.value = null
   await loadMatrix()
+}
+
+/** Reprise d'un titulaire de la saison précédente depuis une case (REP-01). */
+const takePrevious = async (kind: RowKind, id: string | number, holder: PreviousHolder) => {
+  try {
+    const { account } = await api.post<{ account: 'created' | 'existing' | 'none' }>('/admin/designations', designationOfPrevious(season.value!, scopeOfRow(kind, id), holder))
+    toast.add({ title: t(`designations.account.${account}`), color: account === 'none' ? 'warning' : 'success' })
+  } catch {
+    // useApi affiche déjà l'erreur
+  } finally {
+    await loadMatrix()
+  }
 }
 
 const confirmRemove = async () => {
@@ -375,6 +387,7 @@ onMounted(async () => {
                 <tr class="bg-header-50 dark:bg-header-800">
                   <th scope="col" class="px-2 py-1 text-left">{{ t('designations.column.line') }}</th>
                   <th scope="col" class="px-2 py-1 text-left">{{ t('designations.column.holders') }}</th>
+                  <th scope="col" class="px-2 py-1 text-left">{{ t('designations.previous.title') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -386,8 +399,18 @@ onMounted(async () => {
                       kind="competition"
                       :can-add="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC)"
                       :readonly="isReadonly(competition, 'RC')"
+                      previous-apart
                       @add="openAdd('competition', [competition.code], 'RC', competition.label, competition.national, $event)"
+                      @take="takePrevious('competition', competition.code, $event)"
                       @remove="removing = $event"
+                    />
+                  </td>
+                  <td class="px-2 py-1 align-top">
+                    <DesignationsPreviousList
+                      v-if="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC) && competition.cells.RC.previous?.length"
+                      :previous="competition.cells.RC.previous"
+                      :titled="false"
+                      @take="takePrevious('competition', competition.code, $event)"
                     />
                   </td>
                 </tr>
@@ -400,8 +423,18 @@ onMounted(async () => {
                         kind="team"
                         :can-add="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE)"
                         :readonly="isReadonly(competition, 'RESP_EQUIPE')"
+                        previous-apart
                         @add="openAdd('team', [team.id], 'RESP_EQUIPE', team.label, competition.national, $event)"
+                        @take="takePrevious('team', team.id, $event)"
                         @remove="removing = $event"
+                      />
+                    </td>
+                    <td class="px-2 py-1 align-top">
+                      <DesignationsPreviousList
+                        v-if="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE) && team.cells.RESP_EQUIPE.previous?.length"
+                        :previous="team.cells.RESP_EQUIPE.previous"
+                        :titled="false"
+                        @take="takePrevious('team', team.id, $event)"
                       />
                     </td>
                   </tr>
@@ -464,6 +497,11 @@ onMounted(async () => {
         </div>
       </section>
     </template>
+
+    <!-- Bureau et membres de la CNA de la saison (CNA-01 à CNA-05) -->
+    <div v-else-if="tab === 'cna'" class="max-w-5xl">
+      <DesignationsScopePanel v-if="season" :season="season" scope-type="NIVEAU" :scope-id="NATIONAL_LEVEL" :label="t('designations.cna.line')" />
+    </div>
 
     <!-- Relevé des faits pour les rétributions (REL-01 à REL-05) -->
     <DesignationsFactsStatement v-else-if="tab === 'facts'" :season="season" />

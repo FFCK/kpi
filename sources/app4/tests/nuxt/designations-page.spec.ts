@@ -38,6 +38,8 @@ const role = (code: string, scopes: string[]) => ({ code, label: code, scopes, m
 const serve = (statut = 'ON') => api.get.mockImplementation(async (url: string) => {
   if (url.endsWith('/roles')) return { R1: role('R1', ['JOURNEE']), RC: role('RC', ['COMPETITION']) }
   if (url.endsWith('/coverage')) return matrix(statut)
+  if (url.endsWith('/designable')) return { roles: [], ended: false }
+  if (url === '/admin/designations' || url.endsWith('/previous')) return { items: [] }
   return { groups: [{ section: 1, sectionLabel: 'S', competitions: [{ code: 'NPOH', libelle: 'PlayOff Hommes' }, { code: 'N1H', libelle: 'N1H' }] }] }
 })
 const mountPage = async (query: Record<string, string> = {}) => {
@@ -110,5 +112,44 @@ describe('SUI-11: an official designated on some phases of a tournament', () => 
     const wrapper = await mountPage()
     expect(wrapper.text()).toContain('DURAND Anne')
     expect(extendButton(wrapper).exists()).toBe(false)
+  })
+})
+
+describe('CNA-01: the CNA tab', () => {
+  it('shows the national level of the season of the work context', async () => {
+    const wrapper = await mountPage()
+    expect(wrapper.findComponent({ name: 'DesignationsScopePanel' }).exists()).toBe(false)
+    await wrapper.findAll('button[role="tab"]').find(tab => tab.text() === t('designations.tab.cna'))!.trigger('click')
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'DesignationsScopePanel' }).props()).toMatchObject({ season: '2026', scopeType: 'NIVEAU', scopeId: 'NATIONAL' })
+  })
+})
+
+describe('REP-01: a holder of the previous season proposed in the matrix', () => {
+  const previous = [{ role: 'RC', matric: 9, name: 'PETIT Zoé', club: null, authority: 'CNA', order: 1, quality: null }]
+  const servePrevious = (statut: string) => api.get.mockImplementation(async (url: string) => {
+    if (url.endsWith('/roles')) return { R1: role('R1', ['JOURNEE']), RC: role('RC', ['COMPETITION']) }
+    const data = matrix(statut)
+    data.competitions[0]!.cells.RC!.previous = previous
+    if (url.endsWith('/coverage')) return data
+    return { groups: [] }
+  })
+  const take = () => `button[aria-label="${t('designations.previous.take', { name: 'PETIT Zoé' })}"]`
+
+  it('is designated on the competition, then the matrix is reloaded', async () => {
+    servePrevious('ON')
+    api.post.mockResolvedValue({ account: 'existing' })
+    const wrapper = await mountPage()
+    const before = coverageCalls().length
+    await wrapper.find(take()).trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('/admin/designations', { season: '2026', role: 'RC', scopeType: 'COMPETITION', scopeId: 'NPOH', matric: 9, authority: 'CNA', order: 1, quality: null })
+    expect(coverageCalls()).toHaveLength(before + 1)
+  })
+
+  it('REP-03: is not proposed on an ended competition', async () => {
+    servePrevious('END')
+    const wrapper = await mountPage()
+    expect(wrapper.find(take()).exists()).toBe(false)
   })
 })

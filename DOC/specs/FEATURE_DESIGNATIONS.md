@@ -58,6 +58,7 @@ Périmètre technique : app4 (saisie), api2 (modèle, règles, PDF), app3 si bes
 | D31 | Libellés des rôles par niveau (2026-11-27) | Le libellé d'un rôle dépend du niveau de la compétition (nationale = `N…`, `CF…` ; « autres » = international, régional, tournois, continental, divers) et se traduit en anglais (un libellé anglais commun aux niveaux). Le catalogue (api2) les porte, app4 ne fait que choisir : `DELEGUE_CNA` = **Représentant CNA** (nationale) / **Officiel principal** (autres) / *Chief Official* (ex « Délégué CNA ») ; `RC` = **Responsable de compétition (RC)** / *Competition Organiser* ; `R1` = **Responsable organisation (R1)** / *Technical Organiser* ; `JUGE_ARBITRE` = **Juge arbitre** (nationale) / **Chef arbitre** (autres) / *Referee Manager* ; `JURY_APPEL` = **Membre du jury d'appel** (nationale) / **Membre du jury** (autres) / *Jury of Appeal member*. Deux rôles de journée ajoutés : `CHEF_CONTROLE` **Resp. contrôle matériel** / *Chief Scrutineer* et `RESP_TABLES` **Resp. tables de marque** / *Chief Table Official* (facultatifs, sans colonne legacy ; mandat de profil 10 pour le resp. contrôle matériel, aucun pour le resp. tables de marque ; plusieurs titulaires possibles par périmètre, D32). Sans niveau connu (menus, récapitulatif, exports), les deux libellés français sont affichés : « Représentant CNA / Officiel principal ». Les codes des rôles ne changent pas. |
 | D32 | Plusieurs titulaires et mandats existants (2026-12-11) | Tous les rôles de journée acceptent plusieurs titulaires par périmètre, sauf les arbitres non-joueurs (5 au plus) ; une colonne legacy à une valeur ne recopie que le premier titulaire, et le président du jury proposé (PDF Instances) est le premier représentant CNA. Un compte n'a qu'**un mandat généré par saison et par profil** : les Désignations de tous les rôles de ce profil le composent (représentant CNA et juge arbitre, MAN-14) ; un mandat saisi à la main de même profil, limité à la même saison, est repris et mis à jour au lieu d'en ajouter un second (MAN-13). Le bouton « Désigner » n'est proposé que pour les rôles que l'utilisateur peut désigner sur le périmètre (DES-15). La fenêtre « Désigner » fait confirmer une Désignation sans email d'un licencié sans compte, et refuse un email invalide (DES-14). |
 | D30 | Reprise des saisies legacy | Deux sources coexistaient pour les officiels d'une journée : le texte des colonnes legacy de `kp_journee` (saisi avant les Désignations) et `kp_designation`. Les Désignations deviennent la source ; la commande `app:designations:backfill-legacy --season=AAAA [--apply]` (simulation par défaut) reprend en Désignations ce qui est lisible (licence entre parenthèses), sans jamais toucher à un rôle déjà désigné, et liste le reste. Le RC (`Responsable_insc`) est repris sur la compétition quand toutes ses journées désignent la même licence. Le club organisateur est identifié partout comme le fait le classement national des clubs : `Code_organisateur` d'abord, sinon le libellé (`OrganiserClubResolver`) ; le formulaire de journée et la copie de compétition enregistrent désormais le code et pas seulement le libellé. **Ordre : la bascule du classement (D24 étape 3) ne se fait qu'après la reprise de la saison concernée** ; tant qu'elle n'est pas faite, le classement continue de lire les colonnes legacy, qui restent recopiées depuis les Désignations. |
+| D33 | Bureau, chargés de mission et reprise (2026-12-29) | Les membres de la CNA hors bureau sont les **chargés de mission** (`MEMBRE_CNA`, code inchangé). Le bureau et les chargés de mission ne sont modifiables que par le **profil 1** (remplace, pour eux, « profils 1–2 » de D16 et « profils 1 à 3 » du catalogue). La **saison précédente** est proposée : les membres de la CNA un par un ou tous à la fois ; les RC et responsables d'équipe **un par un**, depuis la même compétition (pour une équipe, la même équipe `kp_competition_equipe.Numero` dans le même code de compétition). |
 
 ## 3. Questions ouvertes
 
@@ -167,7 +168,7 @@ Pour le camping, on note sa **disponibilité** (oui / non) en plus de la note de
 ### 8.2 Catalogues (api2, ADR-0004)
 
 - `App\Designation\RoleCatalog` : pour chaque rôle, libellés français par niveau et anglais (D31), périmètres autorisés, profil du mandat (ou aucun), exigence par
-  niveau (D26), qui peut le désigner (profils 1 à 3, le bureau CNA restant aux profils 1–2 car son mandat est de profil 2 ; délégué CNA pour `REP_EQUIPES` et `JURY_APPEL`, D27), colonne
+  niveau (D26), qui peut le désigner (profils 1 à 3, le bureau CNA et les chargés de mission au profil 1 seul, D33 ; délégué CNA pour `REP_EQUIPES` et `JURY_APPEL`, D27), colonne
   legacy recopiée (`Delegue`, `Responsable_R1`, `ChefArbitre`, `Rep_athletes`, `Arb_nj1…5`).
 - `App\Report\ReportTypeCatalog` : par type et par version, sections, champs, champs calculés et pré-remplis,
   rattachements, rédacteurs, destinataires, lecteurs, délai.
@@ -184,12 +185,15 @@ Pour le camping, on note sa **disponibilité** (oui / non) en plus de la note de
 | `GET/POST /admin/reports`, `GET/PATCH /admin/reports/{id}`, `POST /admin/reports/{id}/submit`, `POST /admin/reports/{id}/reopen` | Rapports et cycle de vie |
 | `GET /admin/reports/prefill?scopeType=&scopeId=&season=` | Données KPI du périmètre |
 | `GET /admin/reports/{id}/pdf?number=`, `GET /admin/reports/blank/{type}?season=` | PDF d'une soumission (ou du brouillon), PDF vierge (D29) |
+| `GET /admin/designations/previous?season=&scopeType=&scopeId=` | Titulaires de la saison précédente à reprendre (D33) |
 | `GET /admin/designations/facts` | Relevé des faits par club (D19), export CSV / Excel |
 
 ### 8.4 Écrans app4
 
 - **Admin › Désignations** : matrice de couverture (filtres saison, niveau, compétition, « seulement les manques »),
   ajout ou retrait d'une Désignation depuis une case, récapitulatif par personne et par club, relevé des faits.
+  Onglet **CNA** (profils 1 à 3, modifiable par le profil 1) : bureau (`BUREAU_CNA`) et chargés de mission (`MEMBRE_CNA`) de la saison du contexte de travail,
+  sur le niveau national ; c'est le bloc « Désignations » de ce périmètre (CNA-01 à CNA-06).
 - **Compétitions, Événements, Journées, Équipes** : bloc « Désignations » du périmètre (remplace l'onglet RC et la
   section Officiels de la modale journée, en lecture des champs legacy).
 - **Rapports** : liste filtrable (type, état, saison, périmètre, hors délai), formulaire, aperçu PDF ; accès
@@ -329,6 +333,32 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   toucher aux Désignations existantes ; le choisir de nouveau par « Désigner » fait de même.
 - **SUI-06** — Le récapitulatif donne, par personne et par club, le nombre de Désignations par rôle et le nombre de
   journées couvertes, sur la saison ou une période.
+
+**Bureau et membres de la CNA (onglet « CNA »)**
+
+- **CNA-01** — Étant donné un profil 1 à 3 sur la page Désignations, quand il ouvre l'onglet « CNA », alors il voit les
+  titulaires du bureau et les chargés de mission de la saison du contexte de travail (périmètre `NIVEAU` / `NATIONAL`).
+- **CNA-02** — Étant donné l'onglet « CNA », quand un utilisateur qui le peut désigne un licencié, alors la Désignation
+  est créée sur `NIVEAU` / `NATIONAL` pour cette saison ; le retrait se confirme avant d'être appliqué.
+- **CNA-03** — Étant donné un profil 2 à 10, alors « Désigner », « Reprendre » et « Retirer » ne sont pas proposés pour le
+  bureau ni les chargés de mission, et l'API répond `403` ; le profil 1 les a (D33).
+- **CNA-04** — Étant donné un titulaire sans e-mail (pas de compte, ou compte sans adresse), alors le bloc affiche
+  l'alerte « sans email » : il ne reçoit aucune notification (`GET /admin/designations` renvoie `hasEmail`).
+- **CNA-05** — L'aide de l'onglet rappelle l'effet de la désignation : le bureau reçoit les notifications (suspensions,
+  rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2).
+- **CNA-06** — Étant donné des membres de la CNA la saison précédente, alors l'onglet les propose à un profil 1 : un par un,
+  ou tous par « Tout reprendre » (confirmé). Une personne déjà au bureau ou chargée de mission cette saison n'est plus
+  proposée.
+
+**Reprise de la saison précédente (RC et responsables d'équipe)**
+
+- **REP-01** — Étant donné un RC de la saison précédente sur la même compétition, alors sa case (suivi et bloc
+  « Désignations ») le propose à qui peut désigner ; « Reprendre » crée la Désignation pour cette saison, avec la même
+  autorité, le même rang et la même qualité, et ne touche pas à la saison précédente.
+- **REP-02** — Étant donné un responsable d'équipe de la saison précédente, alors il est proposé sur l'équipe de même
+  numéro (`kp_competition_equipe.Numero`) dans le même code de compétition ; sans équivalent, rien n'est proposé.
+- **REP-03** — Une personne déjà désignée sur la case n'est pas proposée ; une compétition terminée ou un rôle non
+  désignable ne propose rien.
 
 **Rapports officiels (D12–D18, D28, D29)**
 

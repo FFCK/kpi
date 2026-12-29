@@ -24,7 +24,7 @@ const player = { matric: 4321, nom: 'DURAND', prenom: 'Anne', naissance: null, n
 
 /** Réponses de l'API : catalogue des rôles, rôles désignables par l'utilisateur (DES-15), contenu du périmètre. */
 const answer = (content: unknown, designable: string[] = Object.keys(roles), catalogue: unknown = roles, ended = false) => async (url: string) =>
-  (url.endsWith('/roles') ? catalogue : url.endsWith('/designable') ? { roles: designable, ended } : content)
+  (url.endsWith('/roles') ? catalogue : url.endsWith('/designable') ? { roles: designable, ended } : url.endsWith('/previous') ? { items: [] } : content)
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -254,6 +254,104 @@ describe('ScopePanel', () => {
     expect(api.del).toHaveBeenCalledWith('/admin/designations/11')
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ title: t('designations.removed') }))
     expect(wrapper.emitted('changed')).toHaveLength(1)
+  })
+})
+
+describe('ScopePanel on the national level (CNA board and members)', () => {
+  const cna = {
+    BUREAU_CNA: role('BUREAU_CNA', { scopes: ['NIVEAU'], mandateProfile: 2, maxPerScope: null }),
+    MEMBRE_CNA: role('MEMBRE_CNA', { scopes: ['NIVEAU'], maxPerScope: null }),
+    R1: role('R1'),
+    RC: role('RC', { scopes: ['COMPETITION', 'NIVEAU'] }),
+  }
+  const items = [
+    { id: 21, role: 'BUREAU_CNA', matric: 5, lastName: 'MARTIN', firstName: 'Luc', club: 'C002', hasEmail: true },
+    { id: 22, role: 'MEMBRE_CNA', matric: 6, lastName: 'DURAND', firstName: 'Anne', club: null, hasEmail: false },
+  ]
+  const mountCna = async (designable = ['BUREAU_CNA', 'MEMBRE_CNA']) => {
+    api.get.mockImplementation(answer({ items }, designable, cna))
+    const wrapper = track(await mountSuspended(ScopePanel, { props: { season: '2027', scopeType: 'NIVEAU', scopeId: 'NATIONAL', label: 'CNA' } }))
+    await flushPromises()
+    return wrapper
+  }
+
+  it('CNA-01: lists the board and the members of the season, and no other role', async () => {
+    const wrapper = await mountCna()
+    expect(api.get).toHaveBeenCalledWith('/admin/designations', { season: '2027', scopeType: 'NIVEAU', scopeId: 'NATIONAL' })
+    expect(wrapper.text()).toContain('MARTIN Luc (C002)')
+    expect(wrapper.text()).toContain('DURAND Anne')
+    expect(wrapper.text()).not.toContain('Rôle R1')
+  })
+
+  it('CNA-07: shows no competition manager (RC) line', async () => {
+    const wrapper = await mountCna()
+    expect(wrapper.text()).not.toContain('Rôle RC')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
+  it('CNA-02: designates on the national level', async () => {
+    const wrapper = await mountCna()
+    await wrapper.findAll(`button[aria-label="${t('designations.add.button')}"]`)[0]!.trigger('click')
+    expect(wrapper.findComponent({ name: 'DesignationsAddModal' }).props('target')).toMatchObject({ role: 'BUREAU_CNA', scopeType: 'NIVEAU', scopeIds: ['NATIONAL'] })
+  })
+
+  it('CNA-03: offers no action on the board to a user who may only designate members', async () => {
+    const wrapper = await mountCna(['MEMBRE_CNA'])
+    expect(wrapper.find(`button[aria-label="${t('designations.remove.label', { name: 'MARTIN Luc (C002)' })}"]`).exists()).toBe(false)
+    expect(wrapper.find(`button[aria-label="${t('designations.remove.label', { name: 'DURAND Anne' })}"]`).exists()).toBe(true)
+  })
+
+  it('CNA-04: flags the holder without email, and only that one', async () => {
+    const wrapper = await mountCna()
+    expect(wrapper.findAll(`[title="${t('designations.warning.no_email')}"]`)).toHaveLength(1)
+  })
+
+  it('CNA-05: says what a designation on the board does, instead of the gameday help', async () => {
+    const wrapper = await mountCna()
+    expect(wrapper.text()).toContain(t('designations.cna.help'))
+    expect(wrapper.text()).not.toContain(t('designations.block.help'))
+  })
+})
+
+describe('ScopePanel: previous season (REP-01, CNA-06)', () => {
+  const cna = { BUREAU_CNA: role('BUREAU_CNA', { scopes: ['NIVEAU'], maxPerScope: null }), MEMBRE_CNA: role('MEMBRE_CNA', { scopes: ['NIVEAU'], maxPerScope: null }) }
+  const previous = [
+    { role: 'BUREAU_CNA', matric: 5, name: 'MARTIN Luc', club: 'C002', authority: 'CNA', order: 1, quality: null },
+    { role: 'MEMBRE_CNA', matric: 6, name: 'DURAND Anne', club: null, authority: 'CNA', order: 2, quality: 'Matériel' },
+  ]
+  const mountCna = async (designable = ['BUREAU_CNA', 'MEMBRE_CNA']) => {
+    api.get.mockImplementation(async (url: string) => (url.endsWith('/previous') ? { items: previous } : answer({ items: [] }, designable, cna)(url)))
+    api.post.mockResolvedValue({ account: 'existing' })
+    const wrapper = track(await mountSuspended(ScopePanel, { props: { season: '2027', scopeType: 'NIVEAU', scopeId: 'NATIONAL', label: 'CNA' } }))
+    await flushPromises()
+    return wrapper
+  }
+  const takeLabel = (name: string) => t('designations.previous.take', { name })
+
+  it('proposes a holder of the previous season and designates on one click, keeping order and quality', async () => {
+    const wrapper = await mountCna()
+    expect(api.get).toHaveBeenCalledWith('/admin/designations/previous', { season: '2027', scopeType: 'NIVEAU', scopeId: 'NATIONAL' })
+    await wrapper.find(`button[aria-label="${takeLabel('DURAND Anne')}"]`).trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledTimes(1)
+    expect(api.post).toHaveBeenCalledWith('/admin/designations', { season: '2027', role: 'MEMBRE_CNA', scopeType: 'NIVEAU', scopeId: 'NATIONAL', matric: 6, authority: 'CNA', order: 2, quality: 'Matériel' })
+    expect(wrapper.emitted('changed')).toHaveLength(1)
+  })
+
+  it('CNA-06: takes them all after a confirmation', async () => {
+    const wrapper = await mountCna()
+    await wrapper.findAll('button').find(b => b.text() === t('designations.previous.take_all', { n: 2 }))!.trigger('click')
+    await nextTick()
+    expect(api.post).not.toHaveBeenCalled()
+    bodyButton(t('designations.previous.take_all_confirm'))!.click()
+    await flushPromises()
+    expect(api.post.mock.calls.map(([, body]) => (body as { matric: number }).matric)).toEqual([5, 6])
+  })
+
+  it('CNA-03: proposes nothing to a user who may not designate', async () => {
+    const wrapper = await mountCna([])
+    expect(wrapper.find(`button[aria-label="${takeLabel('DURAND Anne')}"]`).exists()).toBe(false)
+    expect(wrapper.text()).not.toContain(t('designations.previous.take_all', { n: 2 }))
   })
 })
 

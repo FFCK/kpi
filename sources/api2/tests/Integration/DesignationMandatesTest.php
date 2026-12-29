@@ -186,8 +186,8 @@ final class DesignationMandatesTest extends ApiTestCase
 
     public function testMan10TheBureauMandateIsOnlyGeneratedForAProfileAboveTwo(): void
     {
-        $this->designate(['role' => 'BUREAU_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9815]);
-        $this->designate(['role' => 'BUREAU_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9814]);
+        $this->designate(['role' => 'BUREAU_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9815], 'TSUPER');
+        $this->designate(['role' => 'BUREAU_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9814], 'TSUPER');
 
         self::assertNull($this->mandate('9815', 'BUREAU_CNA'));
         self::assertSame(2, $this->mandate('9814', 'BUREAU_CNA')['niveau']);
@@ -221,9 +221,9 @@ final class DesignationMandatesTest extends ApiTestCase
      *
      * @return array<mixed>
      */
-    private function designate(array $body): array
+    private function designate(array $body, string $user = 'TADMIN'): array
     {
-        return $this->requestAs('TADMIN', 'POST', '/admin/designations', $body + ['season' => '2998'], 201);
+        return $this->requestAs($user, 'POST', '/admin/designations', $body + ['season' => '2998'], 201);
     }
 
     /** @return array{Niveau: int, Mail: string, Identite: string}|null */
