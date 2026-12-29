@@ -21,6 +21,7 @@ final class AdminSeasonCopyGamedayIdTest extends ApiTestCase
 
     public function testSeasonCopyNumbersGamedaysInTheLocalRangeEvenWhenAFederalIdExists(): void
     {
+        $this->beginWrites()->insert('kp_saison', ['Code' => '2997', 'Etat' => 'I']);
         $maxLocalBefore = (int) $this->db()->fetchOne('SELECT MAX(Id) FROM kp_journee WHERE Id < ?', [self::FIRST_FEDERAL_ID]);
 
         $this->requestAs('TSUPER', 'POST', '/admin/operations/seasons/copy-competitions', [

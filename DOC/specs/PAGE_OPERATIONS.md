@@ -325,15 +325,26 @@ le PDF `rules-catalog` des valeurs des catalogues de règles d'api2. Spec :
 - Compétitions à copier (multi-select)
 - Checkbox "Copier les matchs des compétitions CP"
 
-**Données copiées:**
+**Critères d'acceptation :**
+
+| # | Critère |
+|---|---------|
+| CPY-1 | Un clic sur « Copier les compétitions » ouvre une confirmation (saisons, nombre de compétitions, avec ou sans matchs) ; rien n'est copié avant validation. |
+| CPY-2 | Le résultat indique les compétitions copiées, les journées et les matchs créés, et liste les codes ignorés (notification d'avertissement s'il y en a). |
+| CPY-3 | Une journée masquée du calendrier public à la source (`Public_prin`, `Public_sec`) le reste dans la copie. |
+| CPY-4 | CP sans les matchs : la journée copiée est la première dans le temps (date de début, puis niveau ; les journées sans date en dernier). |
+| CPY-5 | Une saison source ou cible inexistante est refusée (400) et rien n'est écrit. |
+| CPY-6 | Le détail renvoyé pour chaque compétition donne ses propres nombres de journées et de matchs. |
+
+**Données copiées:** détail colonne par colonne dans
+[BULK_COMPETITION_COPY.md](../user/BULK_COMPETITION_COPY.md), vérifié par `AdminSeasonCopyCompetitionsTest`.
 
 | Élément | Copié | Notes |
 |---------|-------|-------|
-| Compétition | ✅ | Statut ATT, non publique, sans équipes |
-| Journées | ✅ | Dates décalées selon même jour de semaine |
-| Matchs (CP) | ✅/❌ | Si checkbox cochée, sans équipes/scores/arbitres |
-| Équipes | ❌ | Non copiées |
-| Joueurs | ❌ | Non copiées |
+| Compétition | ✅ | Statut ATT, non publique, nombre d'équipes à 0 |
+| Journées | ✅ | Dates décalées au même jour de semaine, lieu et officiels vidés ; CP sans matchs : une seule journée |
+| Matchs (CP) | ✅/❌ | Si case cochée, sans équipes/scores/arbitres ; jamais pour les autres types |
+| Équipes, joueurs, désignations, liens événement | ❌ | Non copiés |
 
 ---
 

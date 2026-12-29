@@ -49,6 +49,7 @@ const copyCompSource = ref('')
 const copyCompTarget = ref('')
 const selectedCompetitions = ref<string[]>([])
 const copyMatches = ref(false)
+const copyConfirmModal = ref(false)
 
 const loadCompetitions = async () => {
   if (!copyCompSource.value) {
@@ -193,13 +194,22 @@ const copyCompetitions = async () => {
       competitionCodes: copiedCodes,
       copyMatches: copyMatches.value
     })
+    copyConfirmModal.value = false
     // Make the copied competitions known to the work context (if it works on the target season)
     await workContext.integrateNewCompetitions(copiedCodes, targetSeason, api)
+    const skipped = skippedCompetitionCodes(result.details)
+    const summary = t('operations.seasons.success_copy_competitions', {
+      copied: result.copied,
+      journees: result.journeesCopied,
+      matches: result.matchesCopied
+    })
     toast.add({
-      title: t('common.success'),
-      description: t('operations.seasons.success_copy_competitions', { copied: result.copied }),
-      color: 'success',
-      duration: 3000
+      title: skipped.length ? t('common.warning') : t('common.success'),
+      description: skipped.length
+        ? `${summary}. ${t('operations.seasons.skipped_copy_competitions', { codes: skipped.join(', ') })}`
+        : summary,
+      color: skipped.length ? 'warning' : 'success',
+      duration: skipped.length ? 10000 : 5000
     })
     copyCompSource.value = ''
     copyCompTarget.value = ''
@@ -460,7 +470,7 @@ const copyCompetitions = async () => {
         <button
           :disabled="!copyCompSource || !copyCompTarget || selectedCompetitions.length === 0 || loading"
           class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          @click="copyCompetitions"
+          @click="copyConfirmModal = true"
         >
           {{ t('operations.seasons.copy_competitions_button') }}
           <span v-if="selectedCompetitions.length > 0" class="ml-1">
@@ -469,6 +479,24 @@ const copyCompetitions = async () => {
         </button>
       </div>
     </section>
+
+    <!-- Confirm competitions copy modal -->
+    <AdminConfirmModal
+      :open="copyConfirmModal"
+      variant="warning"
+      :title="t('operations.seasons.copy_competitions')"
+      :message="t('operations.seasons.confirm_copy_competitions_message', {
+        count: selectedCompetitions.length,
+        source: copyCompSource,
+        target: copyCompTarget
+      })"
+      :item-name="t(copyMatches ? 'operations.seasons.copy_with_matches' : 'operations.seasons.copy_without_matches')"
+      :confirm-text="t('operations.seasons.copy_competitions_button')"
+      :cancel-text="t('common.cancel')"
+      :loading="loading"
+      @close="copyConfirmModal = false"
+      @confirm="copyCompetitions"
+    />
 
     <!-- Confirm change code modal -->
     <AdminConfirmModal

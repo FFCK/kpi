@@ -277,6 +277,8 @@ class SeasonOperationsService
             throw new \Exception('At least one competition code is required');
         }
 
+        $this->assertSeasonsExist($sourceCode, $targetCode);
+
         $yearOffset = (int)$targetCode - (int)$sourceCode;
 
         $this->connection->beginTransaction();
@@ -390,8 +392,9 @@ class SeasonOperationsService
 
                 $copied++;
 
-                // Copy journees
-                $sql = "SELECT * FROM kp_journee WHERE Code_competition = ? AND Code_saison = ?";
+                // Copy journees, earliest first: it is the one kept for a CP copy without matches
+                $sql = "SELECT * FROM kp_journee WHERE Code_competition = ? AND Code_saison = ?
+                        ORDER BY (Date_debut IS NULL OR Date_debut = '0000-00-00'), Date_debut, Niveau, Id";
                 $stmt = $this->connection->prepare($sql);
                 $result = $stmt->executeQuery([$code, $sourceCode]);
                 $journees = $result->fetchAllAssociative();
@@ -400,6 +403,8 @@ class SeasonOperationsService
                 if ($isTypeCP && !$copyMatches && count($journees) > 0) {
                     $journees = [reset($journees)];
                 }
+
+                $competitionMatches = 0;
 
                 foreach ($journees as $journee) {
                     $oldIdJournee = $journee['Id'];
@@ -458,8 +463,8 @@ class SeasonOperationsService
                         $journee['Nbequipes'],
                         '', // Publication
                         null, // Id_dupli
-                        'O',
-                        'O'
+                        $journee['Public_prin'],
+                        $journee['Public_sec']
                     ]));
 
                     $journeesCopied++;
@@ -517,16 +522,18 @@ class SeasonOperationsService
                                 '', '', ''
                             ]);
 
-                            $matchesCopied++;
+                            $competitionMatches++;
                         }
                     }
                 }
+
+                $matchesCopied += $competitionMatches;
 
                 $details[] = [
                     'code' => $code,
                     'status' => 'copied',
                     'journees' => count($journees),
-                    'matches' => $isTypeCP && $copyMatches ? $matchesCopied : 0
+                    'matches' => $competitionMatches
                 ];
             }
 
@@ -543,6 +550,15 @@ class SeasonOperationsService
         } catch (\Exception $e) {
             $this->connection->rollBack();
             throw $e;
+        }
+    }
+
+    private function assertSeasonsExist(string ...$codes): void
+    {
+        foreach ($codes as $code) {
+            if ($this->connection->fetchOne('SELECT 1 FROM kp_saison WHERE Code = ?', [$code]) === false) {
+                throw new \Exception("Unknown season $code");
+            }
         }
     }
 
