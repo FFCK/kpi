@@ -36,8 +36,8 @@ services:
             - ../DOC:/var/www/html/DOC
             - ./config/000-default.conf:/etc/apache2/sites-enabled/000-default.conf
             - ${HOST_APACHE2_LOG_PATH}:/var/log/apache2/
-            - /etc/msmtprc:/etc/msmtprc:ro
-            - /var/log/msmtp:/var/log/msmtp
+            # Préprod : aucun mail ne sort, tout est capturé par Mailpit (PREPROD_MAIL_CAPTURE.md).
+            - ./config/msmtprc.preprod-mailpit:/etc/msmtprc:ro
             - /etc/timezone:/etc/timezone:ro
             - /etc/localtime:/etc/localtime:ro
         networks:
@@ -95,6 +95,8 @@ services:
             # Purge du cache d'app3 à chaque publication (FEATURE_CMS.md § 5.4) : même secret que NUXT_APP3_PURGE_TOKEN.
             - APP3_INTERNAL_URL=http://${APPLICATION_NAME}_app3:3000
             - APP3_PURGE_TOKEN=${APP3_PURGE_TOKEN:-}
+            # Prime sur sources/api2/.env (PREPROD_MAIL_CAPTURE.md) : le serveur n'a rien à modifier.
+            - MAILER_DSN=smtp://mailpit_preprod:1025
             - APP_ENV=prod
             - APP_DEBUG=0
             # Mode worker : exige runtime/frankenphp-symfony dans composer.json
@@ -139,10 +141,8 @@ services:
             # même VPS, un chemin partagé ferait écrire deux hubs dans le même
             # fichier bolt (verrou exclusif → l'un des deux ne démarre pas).
             - ./mercure_data:/data
-            # Relais SMTP (msmtp → Hostinger), comme le conteneur kpi : sans lui,
-            # MAILER_DSN=native://default n'envoie rien (cf. Dockerfile.api2).
-            - /etc/msmtprc:/etc/msmtprc:ro
-            - /var/log/msmtp:/var/log/msmtp
+            # Préprod : sendmail pointe sur Mailpit, comme le conteneur kpi (PREPROD_MAIL_CAPTURE.md).
+            - ./config/msmtprc.preprod-mailpit:/etc/msmtprc:ro
             - /etc/timezone:/etc/timezone:ro
             - /etc/localtime:/etc/localtime:ro
         networks:
@@ -292,6 +292,44 @@ services:
             timeout: 5s
             retries: 3
 
+    # Capture de TOUS les mails de préprod (DOC/specs/PREPROD_MAIL_CAPTURE.md) : SMTP interne sur 1025, interface
+    # sur https://${KPI_DOMAIN_NAME}/mailpit/ protégée par MAILPIT_UI_AUTH (docker/.env). Aucun relais configuré.
+    mailpit_preprod:
+        container_name: ${APPLICATION_NAME}_mailpit
+        image: axllent/mailpit:v1.35.1
+        # Sans MAILPIT_UI_AUTH : mot de passe aléatoire, jamais affiché → interface fermée, déploiement inchangé.
+        entrypoint:
+            - sh
+            - -c
+            - export MP_UI_AUTH="$${MP_UI_AUTH:-kpi:$$(head -c 24 /dev/urandom | base64)}"; exec /mailpit
+        environment:
+            - TZ=Europe/Paris
+            - MP_UI_AUTH=${MAILPIT_UI_AUTH:-}
+            - MP_WEBROOT=mailpit
+            - MP_DATABASE=/data/mailpit.db
+            - MP_MAX_MESSAGES=1000
+            - MP_DISABLE_VERSION_CHECK=true
+        volumes:
+            - mailpit_preprod_data:/data
+        networks:
+            - network_kpi
+            - traefiknetwork
+        logging:
+            driver: "json-file"
+            options:
+                max-size: 10m
+                max-file: 3
+        restart: unless-stopped
+        labels:
+            - "traefik.enable=true"
+            # Au-dessus de la liste d'Apache (60) et du site public (10).
+            - "traefik.http.routers.mailpit_preprod.rule=Host(`${KPI_DOMAIN_NAME}`) && PathPrefix(`/mailpit`)"
+            - "traefik.http.routers.mailpit_preprod.priority=100"
+            - "traefik.http.routers.mailpit_preprod.entrypoints=websecure"
+            - "traefik.http.routers.mailpit_preprod.tls=true"
+            - "traefik.http.routers.mailpit_preprod.tls.certresolver=myresolver"
+            - "traefik.http.services.mailpit_preprod.loadbalancer.server.port=8025"
+
     # Static Nuxt builds of app2 (app.*) and app4 (/admin2), one nginx (docker/config/nginx-static/prod/default.conf).
     # The app directories are mounted whole so a `nuxt generate` is picked up without a restart.
     nginx_static:
@@ -439,6 +477,9 @@ services:
             - "traefik.http.middlewares.preprod-beta-to-site.redirectregex.replacement=https://${KPI_DOMAIN_NAME}/$${1}"
             - "traefik.http.middlewares.preprod-beta-to-site.redirectregex.permanent=true"
             - "traefik.http.services.app3_preprod.loadbalancer.server.port=3000"
+
+volumes:
+    mailpit_preprod_data:
 
 networks:
     network_kpi:

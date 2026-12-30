@@ -193,7 +193,9 @@ Pour le camping, on note sa **disponibilité** (oui / non) en plus de la note de
 - **Admin › Désignations** : matrice de couverture (filtres saison, niveau, compétition, « seulement les manques »),
   ajout ou retrait d'une Désignation depuis une case, récapitulatif par personne et par club, relevé des faits.
   Onglet **CNA** (profils 1 à 3, modifiable par le profil 1) : bureau (`BUREAU_CNA`) et chargés de mission (`MEMBRE_CNA`) de la saison du contexte de travail,
-  sur le niveau national ; c'est le bloc « Désignations » de ce périmètre (CNA-01 à CNA-06).
+  sur le niveau national ; c'est le bloc « Désignations » de ce périmètre (CNA-01 à CNA-06). L'onglet est le **deuxième**,
+  juste après le suivi. La ligne **RC** n'y figure pas. Les titulaires de la saison précédente sont dans une
+  **troisième colonne**, et « Tout reprendre » au pied de cette colonne.
 - **Compétitions, Événements, Journées, Équipes** : bloc « Désignations » du périmètre (remplace l'onglet RC et la
   section Officiels de la modale journée, en lecture des champs legacy).
 - **Rapports** : liste filtrable (type, état, saison, périmètre, hors délai), formulaire, aperçu PDF ; accès
@@ -336,8 +338,10 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
 
 **Bureau et membres de la CNA (onglet « CNA »)**
 
-- **CNA-01** — Étant donné un profil 1 à 3 sur la page Désignations, quand il ouvre l'onglet « CNA », alors il voit les
-  titulaires du bureau et les chargés de mission de la saison du contexte de travail (périmètre `NIVEAU` / `NATIONAL`).
+- **CNA-01** — Étant donné un profil 1 à 3 sur la page Désignations, quand il ouvre l'onglet « CNA » (deuxième onglet),
+  alors il voit les titulaires du bureau et les chargés de mission de la saison du contexte de travail (périmètre
+  `NIVEAU` / `NATIONAL`), et pas de ligne RC. Une Désignation RC déjà posée au niveau national (reprise de l'ancienne
+  table des RC) n'y est pas affichée mais reste effective sur les journées nationales sans RC plus précis (D9).
 - **CNA-02** — Étant donné l'onglet « CNA », quand un utilisateur qui le peut désigne un licencié, alors la Désignation
   est créée sur `NIVEAU` / `NATIONAL` pour cette saison ; le retrait se confirme avant d'être appliqué.
 - **CNA-03** — Étant donné un profil 2 à 10, alors « Désigner », « Reprendre » et « Retirer » ne sont pas proposés pour le
@@ -346,9 +350,10 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   l'alerte « sans email » : il ne reçoit aucune notification (`GET /admin/designations` renvoie `hasEmail`).
 - **CNA-05** — L'aide de l'onglet rappelle l'effet de la désignation : le bureau reçoit les notifications (suspensions,
   rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2).
-- **CNA-06** — Étant donné des membres de la CNA la saison précédente, alors l'onglet les propose à un profil 1 : un par un,
-  ou tous par « Tout reprendre » (confirmé). Une personne déjà au bureau ou chargée de mission cette saison n'est plus
-  proposée.
+- **CNA-06** — Étant donné des membres de la CNA la saison précédente, alors l'onglet les propose à un profil 1 dans une
+  troisième colonne, sur la ligne de leur rôle : un par un, ou tous par « Tout reprendre » (au pied de la colonne,
+  confirmé, proposé à partir de deux personnes). Une personne déjà au bureau ou chargée de mission cette saison n'est
+  plus proposée.
 
 **Reprise de la saison précédente (RC et responsables d'équipe)**
 

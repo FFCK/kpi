@@ -577,6 +577,10 @@ jobs:
           command -v nginx >/dev/null || (sudo apt-get update && sudo apt-get install -y nginx-light)
           node --test scripts/ci/nginx-static.test.mjs
 
+      # MAIL-01 à MAIL-07 (DOC/specs/PREPROD_MAIL_CAPTURE.md) : aucun mail ne sort de la préprod.
+      - name: Capture des mails de préprod
+        run: node --test scripts/ci/preprod-mail-capture.test.mjs
+
       - name: docker compose config (dev/preprod/prod)
         run: |
           for f in docker/compose.dev.yaml docker/compose.preprod.yaml docker/compose.prod.yaml; do

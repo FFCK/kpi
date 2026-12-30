@@ -123,6 +123,9 @@ Use `make help` to see all available commands.
 - `make docker_preprod_rebuild` - Build images while the stack runs, then `up -d` recreates only the changed
   containers (no `down`); `docker_preprod_rebuild_full` = old down + `--no-cache` + up (manual, minutes of downtime)
 - `make docker_preprod_logs` - Show pre-production logs
+- **Preprod sends no real mail**: everything is captured by Mailpit (`https://<domain>/mailpit/`,
+  `MAILPIT_UI_AUTH` in `docker/.env`); `make compose_mail_test` checks it
+  ([PREPROD_MAIL_CAPTURE.md](DOC/specs/PREPROD_MAIL_CAPTURE.md))
 - `make docker_preprod_status` - Show pre-production status
 
 ### Docker - Production

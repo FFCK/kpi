@@ -64,6 +64,8 @@ Cette section contient la documentation orientée utilisateurs finaux du systèm
 
 ### Nouvelle Interface Administration (app4)
 
+- **[PREPROD_EMAIL_TESTS.md](PREPROD_EMAIL_TESTS.md)** - **Tester les mails en préprod** sans rien envoyer (Mailpit)
+
 - **[PUBLIC_SITE_EDITORIAL.md](PUBLIC_SITE_EDITORIAL.md)** - **Rubrique Éditorial du nouveau site public**
   - Articles (catégories, signature, programmation, prévisualisation), pages, médiathèque et albums
   - Menu « Le kayak-polo » (3 niveaux), blocs d'accueil, redirections

@@ -1,0 +1,11 @@
+# Préprod uniquement (DOC/specs/PREPROD_MAIL_CAPTURE.md) : montée sur /etc/msmtprc des conteneurs kpi et api2 à la
+# place du relais de l'hôte. Tout mail (mail() du legacy, sendmail d'api2) va à Mailpit, rien ne part vers l'extérieur.
+defaults
+auth off
+tls off
+syslog off
+
+account default
+host mailpit_preprod
+port 1025
+from preprod@kayak-polo.info
