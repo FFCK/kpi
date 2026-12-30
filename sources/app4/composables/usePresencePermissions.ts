@@ -1,6 +1,6 @@
 import type { Ref, ComputedRef } from 'vue'
 import type { PresenceMode } from '~/types/presence'
-import { canWriteTeamPresence, isScrutineerProfile } from '~/utils/scrutineering'
+import { canWriteTeamPresence } from '~/utils/scrutineering'
 import { canCopyMatchToCompetition, canCopyMatchToDay, canCopyTeamComposition, canWriteMatchPresence } from '~/utils/presencePermissions'
 
 /**
@@ -12,10 +12,7 @@ export function usePresencePermissions(mode: PresenceMode, isLocked: Ref<boolean
   const presenceStore = usePresenceStore()
 
   // View permission (all modes)
-  const canView = computed(() => authStore.profile <= 10)
-
-  // Profile 10 "Contrôle équipement" manages the team presence sheets of every team (PAGE_SCRUTINEERING.md § 2.1)
-  const isScrutineer = computed(() => isScrutineerProfile(authStore.profile))
+  const canView = computed(() => authStore.can(mode === 'match' ? 'presence.matchView' : 'presence.teamView'))
 
   // Edit permission (inline edit, add, delete)
   // Niveau 8 "Consultation" is read-only in both modes; editing starts at niveau 7 (club/team manager), plus the
@@ -56,13 +53,13 @@ export function usePresencePermissions(mode: PresenceMode, isLocked: Ref<boolean
   const canCreatePlayer = computed(() => {
     if (mode !== 'team') return false
     if (isLocked.value) return false
-    return authStore.profile <= 4 || isScrutineer.value
+    return authStore.can('presence.createPlayer')
   })
 
   // Search license (Team Mode only, requires profile ≤ 2 or the scrutineer)
   const canSearchLicense = computed(() => {
     if (mode !== 'team') return false
-    return authStore.profile <= 2 || isScrutineer.value
+    return authStore.can('presence.searchLicense')
   })
 
   // Initialize from team (Match Mode only)

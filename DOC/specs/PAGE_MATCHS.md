@@ -14,7 +14,7 @@ C'est la page la plus complexe de l'administration, avec 4 modes de rendu selon 
 - Profil ≤ 10 : Lecture seule (consultation de la liste, liens PDF)
 - Profil ≤ 9 : Saisie des scores uniquement (édition inline scores A/B)
 - Profil ≤ 6 : Édition complète (inline, toggles, formulaire, actions en masse)
-- Profil ≤ 4 : Verrouillage (toggle Validation)
+- Profil ≤ 6 : Verrouillage (toggle Validation, unitaire et en masse)
 - Profil ≤ 2 : Renumérotation, changement de date/heure/groupe en masse
 - Profil = 1 : Feuille de marque V3
 
@@ -701,7 +701,7 @@ Après l'enregistrement, le formulaire est réinitialisé avec les valeurs suiva
 
 | Propriété | Valeur |
 |-----------|--------|
-| Profil | ≤ 4 (toggle verrouillage en masse) / ≤ 6 (toggle individuel) |
+| Profil | ≤ 6 (toggle individuel et en masse) |
 | Colonne | `Validation` |
 | Valeurs | 'O' (verrouillé/validé) / 'N' (déverrouillé) |
 | Feedback | Icône cadenas change + **toute la ligne passe en mode verrouillé/déverrouillé** |

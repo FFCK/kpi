@@ -1,11 +1,12 @@
 import { computed, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useScoringPermissions } from '../../composables/useScoringPermissions'
+import { allowsProfile, type PermissionKey } from '../../utils/permissions'
 
 /** Scoring console access: profiles 1 to 6 and 9; validation / lock stay on profiles <= 6 (PAGE_SCORING.md §6.3). */
 const permissionsOf = (profile: number, locked = false) => {
   vi.stubGlobal('computed', computed)
-  vi.stubGlobal('useAuthStore', () => ({ profile }))
+  vi.stubGlobal('useAuthStore', () => ({ can: (key: PermissionKey) => allowsProfile(key, profile) }))
   return useScoringPermissions(ref(locked))
 }
 

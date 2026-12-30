@@ -3,10 +3,7 @@
  * qu'à afficher ou masquer les boutons et l'alerte, l'API refuse de toute façon (403 / 409).
  */
 
-/** Profils 1 et 2 gèrent les surclassements ; les suivants consultent. */
-const MAX_PROFILE_TO_MANAGE = 2
-/** Seul le profil 1 peut toucher une ligne venue de PCE (au risque d'un écrasement à l'import suivant). */
-const MAX_PROFILE_TO_EDIT_PCE = 1
+import { allowsProfile } from './permissions'
 
 export type SurclassementSource = 'PCE' | 'KPI'
 export type SurclassementAccess = 'edit' | 'edit-with-alert' | 'read'
@@ -15,12 +12,12 @@ export const SURCLASSEMENT_STATUSES = ['DEM', 'VAL', 'REF'] as const
 export type SurclassementStatus = typeof SURCLASSEMENT_STATUSES[number]
 
 export function canCreateSurclassement(profile: number): boolean {
-  return profile <= MAX_PROFILE_TO_MANAGE
+  return allowsProfile('surclassements.manage', profile)
 }
 
 export function surclassementAccess(profile: number, source: SurclassementSource): SurclassementAccess {
-  if (profile > MAX_PROFILE_TO_MANAGE) return 'read'
+  if (!allowsProfile('surclassements.manage', profile)) return 'read'
   if (source === 'KPI') return 'edit'
 
-  return profile <= MAX_PROFILE_TO_EDIT_PCE ? 'edit-with-alert' : 'read'
+  return allowsProfile('surclassements.editPce', profile) ? 'edit-with-alert' : 'read'
 }

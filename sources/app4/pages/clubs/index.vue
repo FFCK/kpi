@@ -14,7 +14,7 @@ const authStore = useAuthStore()
 const toast = useToast()
 const imageVersionStore = useImageVersionStore()
 
-const canEdit = computed(() => authStore.hasProfile(2))
+const canEdit = computed(() => authStore.can('clubs.edit'))
 
 // ── Map state ──
 const mapRef = ref<{ geocode: (addr: string) => Promise<{ lat: number; lng: number } | null>; centerOnClub: (code: string) => void; updateMarkerPosition: (code: string, coord: string) => void } | null>(null)
@@ -460,6 +460,7 @@ onBeforeUnmount(() => {
     </h1>
 
     <!-- ═══ Toolbar ═══ -->
+    <RightsBadge v-if="canEdit" perm="clubs.edit" />
     <div v-if="canEdit" class="p-3 mb-4 flex justify-end gap-3">
       <!-- Admin action buttons -->
       <div class="flex justify-end gap-2">

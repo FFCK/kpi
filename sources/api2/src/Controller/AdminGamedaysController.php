@@ -971,7 +971,7 @@ class AdminGamedaysController extends AbstractController
      * Associate gameday with event
      */
     #[Route('/{id}/event/{eventId}', name: 'admin_gamedays_link_event', methods: ['PUT'], requirements: ['id' => '\d+', 'eventId' => '\d+'])]
-    #[IsGranted('ROLE_DIVISION')]
+    #[IsGranted('ROLE_ADMIN')]
     public function linkEvent(int $id, int $eventId): JsonResponse
     {
         // Verify gameday exists
@@ -997,7 +997,7 @@ class AdminGamedaysController extends AbstractController
      * Dissociate gameday from event
      */
     #[Route('/{id}/event/{eventId}', name: 'admin_gamedays_unlink_event', methods: ['DELETE'], requirements: ['id' => '\d+', 'eventId' => '\d+'])]
-    #[IsGranted('ROLE_DIVISION')]
+    #[IsGranted('ROLE_ADMIN')]
     public function unlinkEvent(int $id, int $eventId): JsonResponse
     {
         $this->connection->delete('kp_evenement_journee', [

@@ -69,6 +69,11 @@ See [DOC/README.md](DOC/README.md) for the complete index.
   (public website specs: [DOC/specs/public/](DOC/specs/public/README.md)).
 - **TDD**: write the failing test from the acceptance criteria, then the code, then refactor.
 - **Clean code**: DRY, KISS, SOLID, YAGNI, explicit naming, small functions, no magic values, no dead code.
+- **Access rights (app4)**: every new feature, and every change of a right, goes through the single table
+  `sources/app4/utils/permissions.ts` (`authStore.can('<page>.<action>')`, `<RightsBadge>` on the element, labels
+  `rights.perm.*` FR/EN, expected list of `tests/unit/permissions.spec.ts`), **and is checked against the api2 guard of
+  the same action** ([FEATURE_ACCESS_RIGHTS_DISPLAY.md](DOC/specs/FEATURE_ACCESS_RIGHTS_DISPLAY.md)). Never compare
+  the profile level in a page or a component.
 - **Schema changes = Doctrine migration** in `sources/api2/migrations/` (`Version<YYYYMMDDHHMMSS>.php`, idempotent
   `IF NOT EXISTS` SQL), played automatically at every deployment and by CI / `make api2_test_fixtures`. `SQL/migrations/*.sql`
   is frozen history (see its README): never add a file there.

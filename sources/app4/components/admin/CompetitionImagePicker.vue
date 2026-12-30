@@ -30,7 +30,7 @@ const authStore = useAuthStore()
 
 // Adding an image (upload or URL import) is reserved to profiles <= 2, as in api2.
 // Profiles 3-4 can only pick an existing image, or ask contact@ to add one.
-const canAddImage = computed(() => authStore.profile <= 2)
+const canAddImage = computed(() => authStore.can('competitions.imageUpload'))
 const availableModes = computed<PickerMode[]>(() =>
   canAddImage.value ? ['existing', 'upload', 'url'] : ['existing']
 )

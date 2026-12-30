@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { PermissionKey } from '~/utils/permissions'
+
 interface Props {
   searchPlaceholder?: string
   addLabel?: string
@@ -6,6 +8,9 @@ interface Props {
   showBulkDelete?: boolean
   bulkDeleteLabel?: string
   selectedCount?: number
+  /** Rights of the add and bulk delete buttons, for the rights badges */
+  addPerm?: PermissionKey
+  bulkDeletePerm?: PermissionKey
 }
 
 withDefaults(defineProps<Props>(), {
@@ -14,7 +19,9 @@ withDefaults(defineProps<Props>(), {
   showAdd: true,
   showBulkDelete: false,
   bulkDeleteLabel: 'Supprimer la sélection',
-  selectedCount: 0
+  selectedCount: 0,
+  addPerm: undefined,
+  bulkDeletePerm: undefined
 })
 
 const search = defineModel<string>('search', { default: '' })
@@ -37,6 +44,7 @@ const emit = defineEmits<{
         <UIcon name="heroicons:trash" class="w-5 h-5" />
         {{ bulkDeleteLabel }} ({{ selectedCount }})
       </button>
+      <RightsBadge v-if="bulkDeletePerm && showBulkDelete && selectedCount > 0" :perm="bulkDeletePerm" />
       <slot name="left" />
     </div>
 
@@ -67,6 +75,7 @@ const emit = defineEmits<{
         <UIcon name="heroicons:plus" class="w-5 h-5" />
         {{ addLabel }}
       </button>
+      <RightsBadge v-if="addPerm && showAdd" :perm="addPerm" />
 
       <slot name="right" />
     </div>

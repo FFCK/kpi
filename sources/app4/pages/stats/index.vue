@@ -127,7 +127,7 @@ const loadFilters = async () => {
       .map(category => ({
         ...category,
         types: category.types.filter(st => {
-          if (st.restricted && authStore.profile > 6) return false
+          if (st.restricted && !authStore.can('stats.restricted')) return false
           return true
         })
       }))

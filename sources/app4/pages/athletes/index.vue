@@ -18,8 +18,8 @@ const api = useApi()
 const authStore = useAuthStore()
 const workContext = useWorkContextStore()
 
-const canEdit = computed(() => authStore.hasProfile(2))
-const canFilter = computed(() => authStore.hasProfile(4))
+const canEdit = computed(() => authStore.can('athletes.edit'))
+const canFilter = computed(() => authStore.can('athletes.filter'))
 
 // ── Search state ──
 const search = ref('')
@@ -344,6 +344,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ═══ Filter Panel ═══ -->
+    <RightsBadge v-if="canFilter" perm="athletes.filter" />
     <div v-if="canFilter" class="mb-4">
       <button
         type="button"

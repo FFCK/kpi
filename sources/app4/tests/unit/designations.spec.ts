@@ -1,5 +1,6 @@
 // Suivi des Désignations (FEATURE_DESIGNATIONS.md § 4, SUI-01 à SUI-06) : règles d'affichage pures.
 import { describe, expect, it } from 'vitest'
+import { allowsProfile, type PermissionKey } from '../../utils/permissions'
 import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, designationsLink, idsToDesignate, initialFilters, phaseExtension, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, nextHolderOrder, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
 
 const holder = (origin: CoverageHolder['origin'], club: string | null = 'C001'): CoverageHolder => ({ designationId: 1, matric: 1001, name: 'DUPONT Jean', club, origin, warnings: [] })
@@ -137,10 +138,15 @@ describe('phases d\'un tournoi (CP)', () => {
   })
 
   it('un rôle se modifie selon le profil, sinon il se consulte seulement', () => {
-    const rc = { ...role(null), code: 'RC', designableByMaxProfile: 2 }
-    expect(canEditRole(rc, 2)).toBe(true)
-    expect(canEditRole(rc, 3)).toBe(false)
-    expect(canEditRole(undefined, 1)).toBe(false)
+    const can = (profile: number) => (key: PermissionKey) => allowsProfile(key, profile)
+    const rc = { ...role(null), code: 'RC' }
+    expect(canEditRole(rc, can(2))).toBe(true)
+    expect(canEditRole(rc, can(3))).toBe(false)
+    expect(canEditRole(role(null), can(3))).toBe(true)
+    expect(canEditRole(role(null), can(4))).toBe(false)
+    expect(canEditRole({ ...role(null), code: 'BUREAU_CNA' }, can(2))).toBe(false)
+    expect(canEditRole({ ...role(null), code: 'MEMBRE_CNA' }, can(1))).toBe(true)
+    expect(canEditRole(undefined, can(1))).toBe(false)
   })
 
   it('une compétition terminée est en lecture seule', () => {

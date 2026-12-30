@@ -136,7 +136,7 @@ v-if="restorable" color="info" variant="subtle" :title="t('cms.draft_found', { d
         <UFormField :label="t('cms.pages.parent')" :error="error('parent_id')">
           <USelect v-model="parent" :items="parentItems" class="w-full" />
         </UFormField>
-        <UButton v-if="page.id && authStore.canAdministerContent" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
+        <UButton v-if="page.id && authStore.can('cms.delete')" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
       </aside>
     </div>
     <AdminConfirmModal :open="deleteOpen" :title="t('common.delete')" :message="t('cms.pages.delete_confirm', { title: page.title_fr })" @close="deleteOpen = false" @confirm="remove" />

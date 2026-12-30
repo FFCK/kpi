@@ -1,4 +1,4 @@
-import { canAdministerContent, canEditContent } from '~/utils/cms'
+import { isAllowed, type PermissionKey } from '~/utils/permissions'
 import { defineStore } from 'pinia'
 import type { User, UserFilters } from '~/types'
 import type { MandateSummary, MandateFilters } from '~/types/users'
@@ -35,26 +35,15 @@ export const useAuthStore = defineStore('auth', {
       return state.effectiveProfile ?? state.user?.profile ?? 99
     },
 
-    // Check if user has required profile level (using effective profile)
-    hasProfile: (state) => (requiredProfile: number): boolean => {
-      if (!state.user) return false
-      const effective = state.effectiveProfile ?? state.user.profile
-      return effective <= requiredProfile
+    // Right of the access table (utils/permissions.ts), on the effective profile unless the rule says otherwise
+    can(): (key: PermissionKey) => boolean {
+      const subject = { profile: this.profile, mainProfile: this.user?.profile ?? 99, capabilities: this.user?.capabilities }
+      return key => isAllowed(key, subject)
     },
 
-    // Check if user is super admin (base profile 1, not mandate)
-    isSuperAdmin: (state): boolean => {
-      return state.user?.profile === 1
-    },
-
-    // Editorial section: Editor capability or profile 1–2 (PAGE_CMS.md, ADM-CMS-01)
-    canEditContent(): boolean {
-      return canEditContent(this.profile, this.user?.capabilities)
-    },
-
-    // Deletion and the Editor capability: profile 1–2 only (menu, home, redirections: profile 1, isSuperAdmin)
-    canAdministerContent(): boolean {
-      return canAdministerContent(this.profile)
+    // Account whose main profile is 1: rights mode and rights matrix, also under a mandate
+    isMainSuperAdmin(): boolean {
+      return this.can('rights.view')
     },
 
     // Whether user has mandates available

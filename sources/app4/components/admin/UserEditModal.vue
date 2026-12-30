@@ -145,7 +145,7 @@ watch(() => props.open, async (isOpen) => {
 
   editor.value = false
   editorBefore.value = false
-  if (props.user && authStore.canAdministerContent) {
+  if (props.user && authStore.can('users.editorCapability')) {
     const code = props.user.code
     cms.editors().then((editors) => {
       editor.value = editorBefore.value = editors.some(item => item.code === code)
@@ -564,7 +564,7 @@ async function handleSubmit() {
   }
 
   // Forced password: same minimum complexity as a user reset
-  if (authStore.isSuperAdmin && forcedPasswordTrimmed.value && !forcedPasswordValid.value) {
+  if (authStore.can('users.forcedPassword') && forcedPasswordTrimmed.value && !forcedPasswordValid.value) {
     formError.value = t('users.validation_forced_password_weak')
     return
   }
@@ -586,7 +586,7 @@ async function handleSubmit() {
     tel: form.tel.trim(),
     fonction: form.fonction.trim(),
     niveau: form.niveau,
-    ...(authStore.isSuperAdmin && form.forcedPassword.trim()
+    ...(authStore.can('users.forcedPassword') && form.forcedPassword.trim()
       ? { forcedPassword: form.forcedPassword }
       : {}),
     filtreSaison: buildFiltreSaison(),
@@ -607,7 +607,7 @@ async function handleSubmit() {
       await api.post('/admin/users', payload)
       toast.add({ title: t('users.success_created'), color: 'success', duration: 3000 })
     }
-    if (authStore.canAdministerContent && editor.value !== editorBefore.value) {
+    if (authStore.can('users.editorCapability') && editor.value !== editorBefore.value) {
       await cms.setEditor(form.code.trim(), editor.value)
     }
     emit('saved')
@@ -859,7 +859,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Profile + editor capability (left), forced password for super admin (right) -->
-        <div :class="authStore.isSuperAdmin ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : ''">
+        <div :class="authStore.can('users.forcedPassword') ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : ''">
           <div class="space-y-3">
             <div>
               <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
@@ -876,13 +876,13 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Editor capability of the public site (profiles 1–2 only, ADM-CMS-05) -->
-            <div v-if="authStore.canAdministerContent">
+            <div v-if="authStore.can('users.editorCapability')">
               <UCheckbox v-model="editor" :label="t('users.modal.editor')" :description="t('users.modal.editor_help')" data-testid="editor-capability" />
             </div>
           </div>
 
           <!-- Forced password (profile 1 only) -->
-          <div v-if="authStore.isSuperAdmin">
+          <div v-if="authStore.can('users.forcedPassword')">
             <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.forced_password') }}</label>
             <input
               v-model="form.forcedPassword"
@@ -1020,7 +1020,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Events (profile <= 2 only) -->
-          <div v-if="adminNiveau <= 2 && events.length > 0" class="mb-4">
+          <div v-if="authStore.can('users.events') && events.length > 0" class="mb-4">
             <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_events') }}</label>
             <div class="border border-header-300 dark:border-header-700 rounded-lg max-h-36 overflow-y-auto p-2 bg-white dark:bg-header-900">
               <label
@@ -1041,7 +1041,7 @@ onBeforeUnmount(() => {
       </template>
 
       <!-- Mandates section (profile <= 4 and edit mode only) -->
-      <div v-if="adminNiveau <= 4 && isEditing" class="border-t pt-4">
+      <div v-if="authStore.can('users.mandates') && isEditing" class="border-t pt-4">
         <h3 class="text-sm font-semibold text-header-900 dark:text-header-50 mb-3">{{ t('users.modal.mandates_title') }}</h3>
 
         <div v-if="mandatesLoading" class="flex justify-center py-4">

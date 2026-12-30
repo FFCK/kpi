@@ -160,7 +160,7 @@ watch(() => props.selection, refresh, { immediate: true })
     <div class="flex flex-wrap gap-2">
       <UButton size="sm" :loading="saving" :disabled="!hasChanges" @click="save">{{ t('common.save') }}</UButton>
       <UButton size="sm" variant="outline" @click="emit('clear')">{{ t('cms.media.clear_selection') }}</UButton>
-      <UButton v-if="authStore.canAdministerContent" size="sm" color="error" variant="ghost" icon="heroicons:trash" @click="confirmingDelete = true">{{ t('common.delete_selected') }}</UButton>
+      <UButton v-if="authStore.can('cms.delete')" size="sm" color="error" variant="ghost" icon="heroicons:trash" @click="confirmingDelete = true">{{ t('common.delete_selected') }}</UButton>
     </div>
     <AdminConfirmModal
       :open="confirmingDelete"

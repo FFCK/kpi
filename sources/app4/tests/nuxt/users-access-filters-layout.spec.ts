@@ -7,9 +7,14 @@ import UserEditModal from '../../components/admin/UserEditModal.vue'
 import UserMandateForm from '../../components/admin/UserMandateForm.vue'
 import { bodyButton, track } from './modal-helpers'
 import { t } from './helpers'
+import { allowsProfile, type PermissionKey } from '../../utils/permissions'
 
 const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), del: vi.fn() }
-const authStore = { profile: 1, isSuperAdmin: true, canAdministerContent: false }
+const authStore = {
+  profile: 1,
+  editor: false,
+  can: (key: PermissionKey): boolean => (key === 'users.editorCapability' ? authStore.editor : allowsProfile(key, authStore.profile)),
+}
 mockNuxtImport('useApi', () => () => api)
 mockNuxtImport('useAuthStore', () => () => authStore)
 mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))
@@ -60,7 +65,7 @@ describe('UserEditModal (création)', () => {
   })
 
   it('shows the public-site editor capability under the profile, and follows a profile change', async () => {
-    authStore.canAdministerContent = true
+    authStore.editor = true
     const wrapper = await open()
     expect(document.body.querySelector('[data-testid="editor-capability"]')).not.toBeNull()
     const select = document.body.querySelector<HTMLSelectElement>('select')!
@@ -69,6 +74,6 @@ describe('UserEditModal (création)', () => {
     await flushPromises()
     expect(select.value).toBe('3')
     wrapper.unmount()
-    authStore.canAdministerContent = false
+    authStore.editor = false
   })
 })

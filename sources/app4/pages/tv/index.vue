@@ -14,7 +14,7 @@ const config = useRuntimeConfig()
 const backendBaseUrl = config.public.legacyBaseUrl as string
 
 // Profile guard: admin only (profile ≤ 2)
-if (authStore.profile > 2) {
+if (!authStore.can('tv.view')) {
   navigateTo('/')
 }
 

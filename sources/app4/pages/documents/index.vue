@@ -169,7 +169,7 @@ const hasEvent = computed(() => !!selectedEventId.value)
 onMounted(async () => {
   loading.value = true
   await workContext.initContext()
-  if (profile.value <= 2) {
+  if (authStore.can('documents.events')) {
     await loadEvents()
   }
   // Load match IDs for the current competition (even if initContext() was a no-op on return navigation)
@@ -543,10 +543,11 @@ onMounted(async () => {
       </div>
 
       <!-- ÉVÉNEMENT (profile <= 2 only) -->
-      <div v-if="profile <= 2" class="bg-white dark:bg-header-900 rounded-lg shadow overflow-hidden">
+      <div v-if="authStore.can('documents.events')" class="bg-white dark:bg-header-900 rounded-lg shadow overflow-hidden">
         <div class="bg-primary-600 px-4 py-3 flex items-center gap-2">
           <UIcon name="heroicons:calendar" class="w-7 h-7 text-white" />
           <h2 class="text-white font-semibold">{{ t('documents.categories.event') }}</h2>
+          <RightsBadge perm="documents.events" />
         </div>
         <div class="p-4 space-y-3">
           <!-- Event selector -->
@@ -597,10 +598,11 @@ onMounted(async () => {
       </div>
 
       <!-- CONTRÔLE (profile <= 6 only) -->
-      <div v-if="profile <= 6" class="bg-white dark:bg-header-900 rounded-lg shadow overflow-hidden">
+      <div v-if="authStore.can('documents.control')" class="bg-white dark:bg-header-900 rounded-lg shadow overflow-hidden">
         <div class="bg-warning-600 px-4 py-3 flex items-center gap-2">
           <UIcon name="heroicons:shield-check" class="w-7 h-7 text-white" />
           <h2 class="text-white font-semibold">{{ t('documents.categories.control') }}</h2>
+          <RightsBadge perm="documents.control" />
         </div>
         <div class="p-4 space-y-2">
           <NuxtLink
@@ -628,8 +630,9 @@ onMounted(async () => {
             <UIcon name="heroicons:document-text" class="w-6 h-6 text-header-900 dark:text-header-50" />
             {{ t('documents.control.presence_u21') }}
           </a>
+          <RightsBadge v-if="authStore.can('documents.birthdateSheet')" perm="documents.birthdateSheet" />
           <a
-            v-if="profile <= 2"
+            v-if="authStore.can('documents.birthdateSheet')"
             :href="pdfUrl('FeuillePresenceNaissance.php')"
             target="_blank"
             class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 text-header-900 dark:text-header-50 transition-colors"

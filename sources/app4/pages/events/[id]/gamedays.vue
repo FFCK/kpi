@@ -9,6 +9,9 @@ definePageMeta({
 
 const { t } = useI18n()
 const api = useApi()
+if (!useAuthStore().can('events.associate')) {
+  navigateTo('/')
+}
 
 const workContext = useWorkContextStore()
 const toast = useToast()

@@ -43,7 +43,7 @@ function groupLogoUrl(group: PoolGroup): string | null {
 }
 
 // Pool management is admin-only (profile <= 2).
-const canManage = computed(() => authStore.profile <= 2)
+const canManage = computed(() => authStore.can('refereesPool.manage'))
 
 const ARBITRATION_CODES: ArbitrationCode[] = ['REG', 'IR', 'NAT', 'INT', 'OTM', 'JO']
 
@@ -455,7 +455,7 @@ onMounted(loadPool)
                 <th class="px-2 py-2 font-medium">{{ t('referees_pool_page.sex') }}</th>
                 <th class="px-2 py-2 font-medium">{{ t('referees_pool_page.arbitration') }}</th>
                 <th class="px-2 py-2 font-medium">{{ t('referees_pool_page.status') }}</th>
-                <th v-if="canManage" class="px-4 py-2 font-medium text-right">{{ t('common.actions') }}</th>
+                <th v-if="canManage" class="px-4 py-2 font-medium text-right">{{ t('common.actions') }} <RightsBadge perm="refereesPool.manage" /></th>
               </tr>
             </thead>
             <tbody>

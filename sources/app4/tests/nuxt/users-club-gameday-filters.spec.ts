@@ -6,7 +6,7 @@ import UsersPage from '../../pages/users/index.vue'
 import { t } from './helpers'
 
 const api = { get: vi.fn(), post: vi.fn(), del: vi.fn(), getBlob: vi.fn() }
-const authStore = { profile: 1, hasProfile: () => true, token: null, activeMandate: null }
+const authStore = { profile: 1, can: () => true, hasProfile: () => true, token: null, activeMandate: null }
 mockNuxtImport('useApi', () => () => api)
 mockNuxtImport('useAuthStore', () => () => authStore)
 mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))

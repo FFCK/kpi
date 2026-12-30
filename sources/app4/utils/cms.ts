@@ -3,9 +3,9 @@
  */
 
 import type { CmsMedia } from '../types/cms'
+import { allowsProfile, isAllowed } from './permissions'
 
 export const EDITOR_CAPABILITY = 'editor'
-const ADMIN_MAX_PROFILE = 2
 
 export const CONTENT_STATUSES = ['draft', 'published', 'archived'] as const
 export type ContentStatus = typeof CONTENT_STATUSES[number]
@@ -24,12 +24,12 @@ const FIELD_KEY_MAX_LENGTH = 36
 
 /** Editorial screens: the Editor capability or profile 1–2 (ADM-CMS-01). */
 export function canEditContent(profile: number, capabilities: readonly string[] | undefined): boolean {
-  return canAdministerContent(profile) || (capabilities ?? []).includes(EDITOR_CAPABILITY)
+  return isAllowed('cms.view', { profile, mainProfile: profile, capabilities })
 }
 
 /** Deletion and the Editor capability: profile 1–2 only (ADM-CMS-01, ADM-CMS-05). */
 export function canAdministerContent(profile: number): boolean {
-  return profile <= ADMIN_MAX_PROFILE
+  return allowsProfile('cms.delete', profile)
 }
 
 /** Lower-case ASCII slug from a title (same rule as api2 CmsRules::slugify). */

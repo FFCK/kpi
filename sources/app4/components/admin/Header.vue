@@ -2,7 +2,7 @@
 import { EVENT_ICON } from '~/utils/eventPictogram'
 import type { User } from '~/types'
 import { useAuthStore } from '~/stores/authStore'
-import { canViewTeams } from '~/utils/scrutineering'
+import { routePermission } from '~/utils/permissions'
 
 interface MenuItem {
   to?: string
@@ -33,6 +33,7 @@ const { t, locale, setLocale } = useI18n()
 const { logout } = useAuth()
 const router = useRouter()
 const authStore = useAuthStore()
+const rightsMode = useRightsMode()
 const route = useRoute()
 
 // Tutoriel guidé (onboarding admin2) — voir DOC/specs/TUTORIEL_ADMIN2.md
@@ -63,277 +64,87 @@ const themeOptions = [
   { value: 'system', icon: 'heroicons:computer-desktop', labelKey: 'theme.system' },
 ] as const
 
+// Menu entries are shown according to the page rights of utils/permissions.ts
+const allowedItems = (items: MenuItem[]): MenuItem[] =>
+  items.filter(item => authStore.can(routePermission(item.to!)!))
+
 // Competition management menu items (linked to work context)
-const competitionMenuItems = computed<MenuItem[]>(() => {
-  const profile = authStore.profile
-  const items: MenuItem[] = []
+const competitionMenuItems = computed<MenuItem[]>(() => allowedItems([
+    { to: '/competitions', icon: 'heroicons:trophy', label: t('menu.competition') },
+    { to: '/documents', icon: 'heroicons:document-text', label: t('menu.documents_short') },
+    // The team presence sheet and the scrutineering are reached from the teams page
+    { to: '/teams', icon: 'heroicons:user-group', label: t('menu.teams'), activePaths: ['/presence/team', '/scrutineering'] },
+    { to: '/gamedays', icon: 'heroicons:calendar', label: t('menu.gamedays_short') },
+    { to: '/games', icon: 'heroicons:play-circle', label: t('menu.matches') },
+    { to: '/rankings', icon: 'heroicons:chart-bar', label: t('menu.rankings') },
+    { to: '/stats', icon: 'heroicons:chart-pie', label: t('menu.statistics_short') },
+]))
 
-  // Compétitions - profile <= 8 (hidden for profile 9)
-  if (profile <= 8) {
-    items.push({
-      to: '/competitions',
-      icon: 'heroicons:trophy',
-      label: t('menu.competition')
-    })
-  }
-
-  // Documents - hidden for profile 7 and 9
-  if (profile !== 7 && profile <= 8) {
-    items.push({
-      to: '/documents',
-      icon: 'heroicons:document-text',
-      label: t('menu.documents_short')
-    })
-  }
-
-  // Équipes - profile <= 8 and 10, the only entry of the profile 10 (hidden for profile 9)
-  if (canViewTeams(profile)) {
-    items.push({
-      to: '/teams',
-      icon: 'heroicons:user-group',
-      label: t('menu.teams'),
-      // The team presence sheet and the scrutineering are reached from the teams page
-      activePaths: ['/presence/team', '/scrutineering']
-    })
-  }
-
-  // Journées/Phases - profile <= 8 (hidden for profile 9)
-  if (profile <= 8) {
-    items.push({
-      to: '/gamedays',
-      icon: 'heroicons:calendar',
-      label: t('menu.gamedays_short')
-    })
-  }
-
-  // Matchs - profile <= 9
-  if (profile <= 9) {
-    items.push({
-      to: '/games',
-      icon: 'heroicons:play-circle',
-      label: t('menu.matches')
-    })
-  }
-
-  // Classements - profile <= 8 (hidden for profile 9)
-  if (profile <= 8) {
-    items.push({
-      to: '/rankings',
-      icon: 'heroicons:chart-bar',
-      label: t('menu.rankings')
-    })
-  }
-
-  // Statistiques - profile <= 8 (hidden for profile 9)
-  if (profile <= 8) {
-    items.push({
-      to: '/stats',
-      icon: 'heroicons:chart-pie',
-      label: t('menu.statistics_short')
-    })
-  }
-
-  return items
-})
-
-// Administration menu groups (global, not linked to a specific competition)
-const adminMenuGroups = computed<MenuGroup[]>(() => {
-  const profile = authStore.profile
-  const groups: MenuGroup[] = []
-
-  // Référentiels: groupes, événements, clubs, athlètes, resp. compétitions
-  const referentials: MenuItem[] = []
-  if (profile <= 2) {
-    referentials.push({
-      to: '/groups',
-      icon: 'heroicons:rectangle-group',
-      label: t('menu.groups')
-    })
-    referentials.push({
-      to: '/events',
-      icon: EVENT_ICON,
-      label: t('menu.events')
-    })
-  }
-  if (profile <= 8) {
-    referentials.push({
-      to: '/clubs',
-      icon: 'heroicons:building-office-2',
-      label: t('menu.clubs')
-    })
-  }
-  if (profile <= 8) {
-    referentials.push({
-      to: '/athletes',
-      icon: 'heroicons:user',
-      label: t('menu.athletes')
-    })
-  }
-  // Surclassements (PAGE_SURCLASSEMENTS.md) : consultation profils 1 à 8, gestion 1 et 2
-  if (profile <= 8) {
-    referentials.push({
-      to: '/surclassements',
-      icon: 'heroicons:arrow-trending-up',
-      label: t('menu.surclassements')
-    })
-  }
-  if (profile <= 2) {
-    referentials.push({
-      to: '/referees-pool',
-      icon: 'heroicons:flag',
-      label: t('menu.referees_pool')
-    })
-  }
-  // Désignations : profils 1 à 3
-  if (profile <= 3) {
-    referentials.push({
-      to: '/designations',
-      icon: 'heroicons:user-group',
-      label: t('menu.designations')
-    })
-  }
-  // Rapports officiels : chacun voit ceux qu'il peut lire (rédacteur, auteur, destinataire, profils 1–2)
-  if (profile <= 8) {
-    referentials.push({
-      to: '/reports',
-      icon: 'heroicons:document-text',
-      label: t('menu.reports')
-    })
-  }
-  // Suspensions (cumuls de cartons, PAGE_SUSPENSIONS.md) : profils 1 et 2
-  if (profile <= 2) {
-    referentials.push({
-      to: '/card-suspensions',
-      icon: 'heroicons:no-symbol',
-      label: t('menu.card_suspensions')
-    })
-  }
-  if (referentials.length > 0) {
-    groups.push({
-      key: 'referentials',
-      label: t('menu.referentials'),
-      icon: 'heroicons:book-open',
-      items: referentials
-    })
-  }
-
-  // Opérations: copie système de jeu, opérations
-  const operations: MenuItem[] = []
-  if (profile <= 2) {
-    operations.push({
-      to: '/competitions/copy',
-      icon: 'heroicons:document-duplicate',
-      label: t('menu.copy')
-    })
-  }
-  if (profile <= 2) {
-    operations.push({
-      to: '/operations',
-      icon: 'heroicons:wrench-screwdriver',
-      label: t('menu.operations')
-    })
-  }
-  // Médailles de match (FEATURE_MATCH_MEDALS.md § 9.3, § 13.13): profile 1 only
-  if (profile <= 1) {
-    operations.push({
-      to: '/medals',
-      icon: 'heroicons:trophy',
-      label: t('menu.medals')
-    })
-  }
-  // Classement national des clubs (PAGE_CLASSEMENT_NATIONAL_CLUBS.md Q-1): profile 1 only
-  if (profile <= 1) {
-    operations.push({
-      to: '/club-ranking',
-      icon: 'heroicons:chart-bar-square',
-      label: t('menu.club_ranking')
-    })
-  }
-  if (operations.length > 0) {
-    groups.push({
-      key: 'operations',
-      label: t('menu.operations_group'),
-      icon: 'heroicons:cog-6-tooth',
-      items: operations
-    })
-  }
-
-  // Live: TV
-  const live: MenuItem[] = []
-  if (profile <= 2) {
-    live.push({
-      to: '/tv',
-      icon: 'heroicons:tv',
-      label: t('menu.tv')
-    })
-    live.push({
-      to: '/live/cache-manager',
-      icon: 'heroicons:server-stack',
-      label: t('menu.event_cache_manager')
-    })
-  }
-  if (live.length > 0) {
-    groups.push({
-      key: 'live',
-      label: t('menu.live'),
-      icon: 'heroicons:signal',
-      items: live
-    })
-  }
-
-  // Droits: utilisateurs, journal
-  const rights: MenuItem[] = []
-  if (profile <= 4) {
-    rights.push({
-      to: '/users',
-      icon: 'heroicons:users',
-      label: t('menu.users')
-    })
-  }
-  if (profile <= 2) {
-    rights.push({
-      to: '/journal',
-      icon: 'heroicons:document-text',
-      label: t('menu.journal')
-    })
-  }
-  // Éditorial (site public): Editor capability or profile 1–2 (PAGE_CMS.md, ADM-CMS-01)
-  if (authStore.canEditContent) {
-    const editorial: MenuItem[] = [
+// Administration menu groups (global, not linked to a specific competition); empty groups are dropped
+const adminMenuGroups = computed<MenuGroup[]>(() => [
+  {
+    key: 'referentials',
+    label: t('menu.referentials'),
+    icon: 'heroicons:book-open',
+    items: allowedItems([
+      { to: '/groups', icon: 'heroicons:rectangle-group', label: t('menu.groups') },
+      { to: '/events', icon: EVENT_ICON, label: t('menu.events') },
+      { to: '/clubs', icon: 'heroicons:building-office-2', label: t('menu.clubs') },
+      { to: '/athletes', icon: 'heroicons:user', label: t('menu.athletes') },
+      { to: '/surclassements', icon: 'heroicons:arrow-trending-up', label: t('menu.surclassements') },
+      { to: '/referees-pool', icon: 'heroicons:flag', label: t('menu.referees_pool') },
+      { to: '/designations', icon: 'heroicons:user-group', label: t('menu.designations') },
+      { to: '/reports', icon: 'heroicons:document-text', label: t('menu.reports') },
+      { to: '/card-suspensions', icon: 'heroicons:no-symbol', label: t('menu.card_suspensions') },
+    ]),
+  },
+  {
+    key: 'operations',
+    label: t('menu.operations_group'),
+    icon: 'heroicons:cog-6-tooth',
+    items: allowedItems([
+      { to: '/competitions/copy', icon: 'heroicons:document-duplicate', label: t('menu.copy') },
+      { to: '/operations', icon: 'heroicons:wrench-screwdriver', label: t('menu.operations') },
+      { to: '/medals', icon: 'heroicons:trophy', label: t('menu.medals') },
+      { to: '/club-ranking', icon: 'heroicons:chart-bar-square', label: t('menu.club_ranking') },
+    ]),
+  },
+  {
+    key: 'live',
+    label: t('menu.live'),
+    icon: 'heroicons:signal',
+    items: allowedItems([
+      { to: '/tv', icon: 'heroicons:tv', label: t('menu.tv') },
+      { to: '/live/cache-manager', icon: 'heroicons:server-stack', label: t('menu.event_cache_manager') },
+    ]),
+  },
+  {
+    key: 'editorial',
+    label: t('menu.editorial'),
+    icon: 'heroicons:pencil-square',
+    items: allowedItems([
       { to: '/cms/articles', icon: 'heroicons:newspaper', label: t('menu.cms_articles') },
       { to: '/cms/pages', icon: 'heroicons:document-duplicate', label: t('menu.cms_pages') },
       { to: '/cms/media', icon: 'heroicons:photo', label: t('menu.cms_media') },
       { to: '/cms/albums', icon: 'heroicons:rectangle-stack', label: t('menu.cms_albums') },
       { to: '/cms/forms', icon: 'heroicons:clipboard-document-list', label: t('menu.cms_forms') },
-    ]
-    // Structure of the public website: profile 1 only (ADM-CMS-01, ADM-CMS-33).
-    if (authStore.isSuperAdmin) {
-      editorial.push(
-        { to: '/cms/menu', icon: 'heroicons:bars-3', label: t('menu.cms_menu') },
-        { to: '/cms/home', icon: 'heroicons:home', label: t('menu.cms_home') },
-        { to: '/cms/redirects', icon: 'heroicons:arrow-uturn-right', label: t('menu.cms_redirects') },
-        { to: '/cms/categories', icon: 'heroicons:tag', label: t('menu.cms_categories') },
-      )
-    }
-    groups.push({
-      key: 'editorial',
-      label: t('menu.editorial'),
-      icon: 'heroicons:pencil-square',
-      items: editorial
-    })
-  }
-
-  if (rights.length > 0) {
-    groups.push({
-      key: 'rights',
-      label: t('menu.rights'),
-      icon: 'heroicons:shield-check',
-      items: rights
-    })
-  }
-
-  return groups
-})
+      { to: '/cms/menu', icon: 'heroicons:bars-3', label: t('menu.cms_menu') },
+      { to: '/cms/home', icon: 'heroicons:home', label: t('menu.cms_home') },
+      { to: '/cms/redirects', icon: 'heroicons:arrow-uturn-right', label: t('menu.cms_redirects') },
+      { to: '/cms/categories', icon: 'heroicons:tag', label: t('menu.cms_categories') },
+    ]),
+  },
+  {
+    key: 'rights',
+    label: t('menu.rights'),
+    icon: 'heroicons:shield-check',
+    items: allowedItems([
+      { to: '/users', icon: 'heroicons:users', label: t('menu.users') },
+      { to: '/journal', icon: 'heroicons:document-text', label: t('menu.journal') },
+      { to: '/access-rights', icon: 'heroicons:table-cells', label: t('menu.access_rights') },
+    ]),
+  },
+].filter(group => group.items.length > 0))
 
 const handleLogout = async () => {
   userMenuOpen.value = false
@@ -439,7 +250,7 @@ onMounted(() => {
         <!-- Center: Horizontal menu (desktop only) -->
         <nav ref="navRef" data-tour="menu" class="hidden lg:flex items-center space-x-1">
           <!-- Section: Competition Management -->
-          <template v-for="item in competitionMenuItems" :key="item.label">
+          <span v-for="item in competitionMenuItems" :key="item.label" class="relative flex items-center">
             <NuxtLink
               :to="item.to!"
               :class="[
@@ -452,7 +263,8 @@ onMounted(() => {
               <UIcon :name="item.icon" class="w-4 h-4" />
               <span>{{ item.label }}</span>
             </NuxtLink>
-          </template>
+            <RightsBadge :perm="routePermission(item.to!)!" class="absolute -bottom-3 left-1/2 -translate-x-1/2" />
+          </span>
 
           <!-- Separator between sections -->
           <div v-if="adminMenuGroups.length > 0" class="h-6 w-px bg-header-700 mx-2" />
@@ -508,16 +320,17 @@ onMounted(() => {
                     <UIcon :name="group.icon" class="w-3 h-3" />
                     {{ group.label }}
                   </div>
-                  <NuxtLink
-                    v-for="item in group.items"
-                    :key="item.to"
-                    :to="item.to!"
-                    class="flex items-center gap-2 pl-4 pr-3 py-2 text-sm text-header-300 hover:bg-header-800 hover:text-light-50 transition-colors"
-                    @click="openDropdown = null"
-                  >
-                    <UIcon :name="item.icon" class="w-4 h-4 shrink-0" />
-                    <span>{{ item.label }}</span>
-                  </NuxtLink>
+                  <div v-for="item in group.items" :key="item.to" class="flex items-center">
+                    <NuxtLink
+                      :to="item.to!"
+                      class="flex flex-1 items-center gap-2 pl-4 pr-3 py-2 text-sm text-header-300 hover:bg-header-800 hover:text-light-50 transition-colors"
+                      @click="openDropdown = null"
+                    >
+                      <UIcon :name="item.icon" class="w-4 h-4 shrink-0" />
+                      <span>{{ item.label }}</span>
+                    </NuxtLink>
+                    <RightsBadge :perm="routePermission(item.to!)!" class="mr-2" />
+                  </div>
                 </div>
               </div>
             </Transition>
@@ -688,6 +501,21 @@ onMounted(() => {
                   >{{ t('tour.new_badge') }}</span>
                 </NuxtLink>
 
+                <!-- Rights mode (main profile 1 only) -->
+                <button
+                  v-if="rightsMode.available.value"
+                  type="button"
+                  role="switch"
+                  :aria-checked="rightsMode.active.value"
+                  data-testid="rights-mode-toggle"
+                  class="w-full flex items-center gap-3 px-4 py-3 text-base text-header-900 dark:text-header-200 hover:bg-header-50 dark:hover:bg-header-800 border-b border-header-200 dark:border-header-800"
+                  @click="rightsMode.toggle()"
+                >
+                  <UIcon name="heroicons:key" class="w-6 h-6" />
+                  <span>{{ t('rights.show') }}</span>
+                  <UIcon :name="rightsMode.active.value ? 'heroicons:check-circle-solid' : 'heroicons:minus-circle'" class="ml-auto w-5 h-5" />
+                </button>
+
                 <!-- Theme selector: light / dark / system -->
                 <ClientOnly>
                   <div class="px-4 py-2 border-b border-header-200 dark:border-header-800">
@@ -772,7 +600,7 @@ onMounted(() => {
             <span>{{ t('menu.live_app') }}</span>
           </a>
           <!-- Section: Competition Management -->
-          <template v-for="item in competitionMenuItems" :key="item.label">
+          <div v-for="item in competitionMenuItems" :key="item.label" class="flex items-center gap-2">
             <NuxtLink
               :to="item.to!"
               :class="[
@@ -785,7 +613,8 @@ onMounted(() => {
               <UIcon :name="item.icon" class="w-5 h-5" />
               <span>{{ item.label }}</span>
             </NuxtLink>
-          </template>
+            <RightsBadge :perm="routePermission(item.to!)!" />
+          </div>
 
           <!-- Separator -->
           <div v-if="adminMenuGroups.length > 0" class="border-t border-header-700 my-3" />
@@ -820,15 +649,16 @@ onMounted(() => {
                   <UIcon :name="group.icon" class="w-3 h-3" />
                   {{ group.label }}
                 </div>
-                <NuxtLink
-                  v-for="item in group.items"
-                  :key="item.to"
-                  :to="item.to!"
-                  class="flex items-center gap-2 pl-3 py-1.5 text-sm text-header-300 hover:text-white transition-colors"
-                >
-                  <UIcon :name="item.icon" class="w-4 h-4" />
-                  {{ item.label }}
-                </NuxtLink>
+                <div v-for="item in group.items" :key="item.to" class="flex items-center gap-2">
+                  <NuxtLink
+                    :to="item.to!"
+                    class="flex items-center gap-2 pl-3 py-1.5 text-sm text-header-300 hover:text-white transition-colors"
+                  >
+                    <UIcon :name="item.icon" class="w-4 h-4" />
+                    {{ item.label }}
+                  </NuxtLink>
+                  <RightsBadge :perm="routePermission(item.to!)!" />
+                </div>
               </template>
             </div>
           </div>
@@ -886,6 +716,20 @@ onMounted(() => {
               </UButton>
             </div>
           </div>
+
+          <!-- Rights mode (mobile, main profile 1 only) -->
+          <button
+            v-if="rightsMode.available.value"
+            type="button"
+            role="switch"
+            :aria-checked="rightsMode.active.value"
+            class="mt-3 w-full flex items-center gap-2 py-2 text-sm text-header-200"
+            @click="rightsMode.toggle()"
+          >
+            <UIcon name="heroicons:key" class="w-5 h-5" />
+            <span>{{ t('rights.show') }}</span>
+            <UIcon :name="rightsMode.active.value ? 'heroicons:check-circle-solid' : 'heroicons:minus-circle'" class="ml-auto w-5 h-5" />
+          </button>
 
           <!-- Theme selector (mobile): light / dark / system -->
           <ClientOnly>

@@ -4,9 +4,9 @@
  * d'api2 (ADR-0004), jamais codées ici.
  */
 
+import { allowsProfile } from './permissions'
+
 export const SUSPENDED_STATUS = 'S'
-/** Seuls les profils 1 et 2 donnent ou retirent le statut « Suspendu », et voient la page (S18). */
-const SUSPENSION_MANAGER_MAX_PROFILE = 2
 
 export type SuspensionState = 'ACTIVE' | 'LIFTED' | 'CANCELLED'
 export type SuspensionFilter = SuspensionState | 'ALL'
@@ -64,8 +64,9 @@ export interface CardSuspensionsResponse {
   suspensions: CardSuspension[]
 }
 
+/** Seuls les profils 1 et 2 donnent ou retirent le statut « Suspendu », et voient la page (S18). */
 export function canManageSuspensions(profile: number): boolean {
-  return profile <= SUSPENSION_MANAGER_MAX_PROFILE
+  return allowsProfile('cardSuspensions.manage', profile)
 }
 
 /** Un joueur suspendu ne change de statut que par un profil 1–2, qui seul peut aussi le suspendre (S18). */

@@ -10,6 +10,7 @@ const { t } = useI18n()
 const toast = useToast()
 const cms = useCmsApi()
 const authStore = useAuthStore()
+const canChoosePhotoOfDay = computed(() => authStore.can('cms.photoOfDay'))
 const albums = ref<CmsAlbum[]>([])
 const loading = ref(true)
 const renamed = ref<CmsAlbum | null>(null)
@@ -91,11 +92,12 @@ onMounted(async () => {
               <USwitch
                 class="justify-center"
                 :model-value="album.in_photo_of_day"
-                :disabled="!album.is_public || !authStore.canAdministerContent"
+                :disabled="!album.is_public || !canChoosePhotoOfDay"
                 :aria-label="t('cms.albums.photo_of_day_of', { title: album.title_fr })"
                 data-testid="album-photo-of-day"
                 @update:model-value="publish(album, { in_photo_of_day: $event })"
               />
+              <RightsBadge perm="cms.photoOfDay" />
             </td>
             <td class="px-4 py-2 text-right">
               <UButton

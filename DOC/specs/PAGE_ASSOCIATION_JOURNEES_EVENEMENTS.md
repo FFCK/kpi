@@ -14,10 +14,10 @@ Page d'administration dédiée à la gestion des associations entre une **journ�
 
 **Route** : `/events/{id}/gamedays`
 
-**Entry-point** : icône 🔗 (heroicons:link) dans chaque ligne du tableau `/events` (desktop et mobile), visible uniquement pour profil ≤ 3.
+**Entry-point** : icône 🔗 (heroicons:link) dans chaque ligne du tableau `/events` (desktop et mobile), visible uniquement pour profil ≤ 2.
 
 **Accès** :
-- Profil ≤ 3 : Lecture + modification des associations
+- Profil ≤ 2 : Lecture + modification des associations
 
 **Page PHP Legacy équivalente** : mode "Association événements" (radio button global) dans `GestionCalendrier.php` / `GestionCalendrier.tpl`.
 
@@ -43,20 +43,20 @@ La refonte déplace ce flux sur une page dédiée déclenchée depuis la page `/
 
 | # | Fonctionnalité | Profil | Évaluation | Décision |
 |---|----------------|--------|------------|----------|
-| 1 | Affichage de l'entête de l'événement (libellé, dates, lieu) | ≤ 3 | Essentielle | ✅ À implémenter |
-| 2 | Bouton retour vers `/events` | ≤ 3 | Essentielle | ✅ À implémenter |
-| 3 | Liste paginée de toutes les journées de la saison | ≤ 3 | Essentielle | ✅ À implémenter |
-| 4 | Filtre saison (par défaut celle du workContext) | ≤ 3 | Essentielle | ✅ À implémenter |
-| 5 | Filtre compétition (multi-select via `AdminCompetitionMultiSelect`) | ≤ 3 | Essentielle | ✅ À implémenter |
-| 6 | Filtre état (Toutes / Associées / Non associées) | ≤ 3 | Essentielle | ✅ À implémenter |
-| 7 | Recherche texte (Phase, Nom, Lieu, Id) | ≤ 3 | Utile | ✅ À implémenter |
-| 8 | Checkbox d'association avec toggle AJAX immédiat | ≤ 3 | Essentielle | ✅ À implémenter |
-| 9 | Badge visuel "Associée" / "Non associée" par ligne | ≤ 3 | Utile | ✅ À implémenter |
-| 10 | Compteur en entête du nombre de journées associées | ≤ 3 | Utile | ✅ À implémenter |
-| 11 | Toast de confirmation sur chaque toggle | ≤ 3 | Essentielle | ✅ À implémenter |
-| 12 | Pagination via `AdminPagination` (limit 25 par défaut) | ≤ 3 | Essentielle | ✅ À implémenter |
-| 13 | Vue mobile en cartes | ≤ 3 | Utile | ✅ À implémenter |
-| 14 | Bouton "Tout associer / Tout dissocier" sur la page courante | ≤ 3 | Amélioration | ⏳ Différé (phase 2) |
+| 1 | Affichage de l'entête de l'événement (libellé, dates, lieu) | ≤ 2 | Essentielle | ✅ À implémenter |
+| 2 | Bouton retour vers `/events` | ≤ 2 | Essentielle | ✅ À implémenter |
+| 3 | Liste paginée de toutes les journées de la saison | ≤ 2 | Essentielle | ✅ À implémenter |
+| 4 | Filtre saison (par défaut celle du workContext) | ≤ 2 | Essentielle | ✅ À implémenter |
+| 5 | Filtre compétition (multi-select via `AdminCompetitionMultiSelect`) | ≤ 2 | Essentielle | ✅ À implémenter |
+| 6 | Filtre état (Toutes / Associées / Non associées) | ≤ 2 | Essentielle | ✅ À implémenter |
+| 7 | Recherche texte (Phase, Nom, Lieu, Id) | ≤ 2 | Utile | ✅ À implémenter |
+| 8 | Checkbox d'association avec toggle AJAX immédiat | ≤ 2 | Essentielle | ✅ À implémenter |
+| 9 | Badge visuel "Associée" / "Non associée" par ligne | ≤ 2 | Utile | ✅ À implémenter |
+| 10 | Compteur en entête du nombre de journées associées | ≤ 2 | Utile | ✅ À implémenter |
+| 11 | Toast de confirmation sur chaque toggle | ≤ 2 | Essentielle | ✅ À implémenter |
+| 12 | Pagination via `AdminPagination` (limit 25 par défaut) | ≤ 2 | Essentielle | ✅ À implémenter |
+| 13 | Vue mobile en cartes | ≤ 2 | Utile | ✅ À implémenter |
+| 14 | Bouton "Tout associer / Tout dissocier" sur la page courante | ≤ 2 | Amélioration | ⏳ Différé (phase 2) |
 
 ---
 
@@ -208,7 +208,7 @@ Mise à jour du compteur en entête immédiate (computed sur `associatedIds.size
 | Propriété | Valeur |
 |-----------|--------|
 | Méthode HTTP | `PUT /admin/gamedays/{id}/event/{eventId}` |
-| Profil requis | ≤ 3 (ROLE_DIVISION) |
+| Profil requis | ≤ 2 (ROLE_ADMIN) |
 | Implémentation SQL | `REPLACE INTO kp_evenement_journee (Id_evenement, Id_journee) VALUES (?, ?)` |
 | Feedback UI | Toast succès + badge passe à "Associée" + compteur incrémente |
 
@@ -217,7 +217,7 @@ Mise à jour du compteur en entête immédiate (computed sur `associatedIds.size
 | Propriété | Valeur |
 |-----------|--------|
 | Méthode HTTP | `DELETE /admin/gamedays/{id}/event/{eventId}` |
-| Profil requis | ≤ 3 (ROLE_DIVISION) |
+| Profil requis | ≤ 2 (ROLE_ADMIN) |
 | Implémentation SQL | `DELETE FROM kp_evenement_journee WHERE Id_evenement = ? AND Id_journee = ?` |
 | Feedback UI | Toast succès + badge passe à "Non associée" + compteur décrémente |
 
@@ -235,8 +235,8 @@ Aucun nouvel endpoint à créer. Les endpoints existants sont :
 |---------|----------|-------------|--------|
 | GET | `/admin/gamedays` | Liste paginée des journées (avec filtres `season`, `competitions`, `event`, `search`, `page`, `limit`) | ≤ 10 |
 | GET | `/admin/events/{id}` | Détail d'un événement (à confirmer — sinon fallback `/admin/events?search=...`) | ≤ 10 |
-| PUT | `/admin/gamedays/{id}/event/{eventId}` | Associer une journée à un événement | ≤ 3 |
-| DELETE | `/admin/gamedays/{id}/event/{eventId}` | Dissocier une journée d'un événement | ≤ 3 |
+| PUT | `/admin/gamedays/{id}/event/{eventId}` | Associer une journée à un événement | ≤ 2 |
+| DELETE | `/admin/gamedays/{id}/event/{eventId}` | Dissocier une journée d'un événement | ≤ 2 |
 
 **Contrôleur concerné** : `sources/api2/src/Controller/AdminGamedaysController.php`
 
@@ -250,7 +250,7 @@ Dans `sources/app4/pages/events/index.vue`, ajouter une icône 🔗 dans la cell
 
 ```vue
 <button
-  v-if="authStore.profile <= 3"
+  v-if="authStore.can('events.associate')"
   class="p-1.5 text-purple-600 hover:text-purple-800"
   :title="t('events.manage_gameday_associations')"
   @click="navigateTo(`/events/${event.id}/gamedays`)"
@@ -276,10 +276,10 @@ Ordre recommandé dans la cellule actions (desktop) :
 
 | Opération | Profil requis | Rôle Symfony |
 |-----------|--------------|--------------|
-| Accéder à la page `/events/{id}/gamedays` | ≤ 3 | ROLE_DIVISION |
-| Voir l'icône 🔗 dans `/events` | ≤ 3 | ROLE_DIVISION |
-| Associer une journée | ≤ 3 | ROLE_DIVISION |
-| Dissocier une journée | ≤ 3 | ROLE_DIVISION |
+| Accéder à la page `/events/{id}/gamedays` | ≤ 2 | ROLE_ADMIN |
+| Voir l'icône 🔗 dans `/events` | ≤ 2 | ROLE_ADMIN |
+| Associer une journée | ≤ 2 | ROLE_ADMIN |
+| Dissocier une journée | ≤ 2 | ROLE_ADMIN |
 
 ### 10.2 Autorisation par journée
 
@@ -432,7 +432,7 @@ Les éléments suivants sont **supprimés** :
 11. Changer de saison dans le filtre → liste et compteur se rafraîchissent.
 12. Revenir sur `/events` via le bouton retour → tableau des événements à jour.
 13. Vérifier que `/gamedays` ne propose plus le bouton "Gérer les associations" dans le dropdown Actions.
-14. Profil 4 : l'icône 🔗 n'est pas visible dans `/events` et l'URL `/events/{id}/gamedays` retourne une erreur 403.
+14. Profil 3 : l'icône 🔗 n'est pas visible dans `/events` et l'URL `/events/{id}/gamedays` retourne une erreur 403.
 
 ---
 
@@ -443,7 +443,7 @@ Les éléments suivants sont **supprimés** :
 | Q1 | Modal vs page dédiée ? | ✅ Page dédiée `/events/{id}/gamedays` (ergonomie, gros volumes, URL partageable) |
 | Q2 | Entry-point ? | ✅ Icône 🔗 dans le tableau `/events` (flux naturel depuis l'événement) |
 | Q3 | Retirer le flux de `/gamedays` ? | ✅ Oui, suppression complète pour éviter les doublons et code cassé |
-| Q4 | Profil requis ? | ✅ ≤ 3 (cohérent avec `canAssociateEvents` actuel) |
+| Q4 | Profil requis ? | ✅ ≤ 2 (cohérent avec `canAssociateEvents` actuel) |
 | Q5 | Filtre "état" côté client ou serveur ? | ✅ Client sur la page courante. Serveur (`?onlyLinked=true`) différé à une phase 2 si besoin |
 | Q6 | Nouvel endpoint consolidé ? | ❌ Non — 2 requêtes existantes suffisent, pas de duplication de logique |
 

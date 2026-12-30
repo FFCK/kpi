@@ -32,6 +32,7 @@ interface ClubResult {
 }
 
 const { t } = useI18n()
+const authStore = useAuthStore()
 const api = useApi()
 
 const expanded = ref(false)
@@ -364,7 +365,7 @@ function handleSave() {
       </div>
 
       <!-- Events (profile <= 2 only) -->
-      <div v-if="adminNiveau <= 2 && events.length > 0">
+      <div v-if="authStore.can('users.events') && events.length > 0">
         <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_events') }}</label>
         <div class="border border-header-300 dark:border-header-700 rounded max-h-38 overflow-y-auto p-1.5 bg-white dark:bg-header-900">
           <label

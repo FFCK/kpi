@@ -171,16 +171,16 @@ const terrainMinInterval = ref(DEFAULT_PITCH_MIN_INTERVAL)
 const legacyBase = computed(() => useRuntimeConfig().public.legacyBaseUrl || 'https://kpi.localhost')
 
 // ─── Permissions ───
-const canEdit = computed(() => authStore.profile <= 6)
-const canEditScores = computed(() => authStore.profile <= 6 || authStore.profile === 9)
-const canEditStatut = computed(() => authStore.profile <= 6 || authStore.profile === 9)
+const canEdit = computed(() => authStore.can('games.edit'))
+const canEditScores = computed(() => authStore.can('games.score'))
+const canEditStatut = computed(() => authStore.can('games.score'))
 // Scoring console (new in-app match console): profiles 1 to 6 and 9 (Table de marque).
 // See DOC/specs/PAGE_SCORING.md §6.3.
 const canScoring = computed(() => canEditScores.value)
-const canLock = computed(() => authStore.profile <= 6)
-const canSelect = computed(() => authStore.profile <= 6)
-const showPublicationColumn = computed(() => authStore.profile !== 7)
-const showPrintedColumn = computed(() => authStore.profile !== 7)
+const canLock = computed(() => authStore.can('games.lock'))
+const canSelect = computed(() => authStore.can('games.select'))
+const showPublicationColumn = computed(() => authStore.can('games.publicationColumns'))
+const showPrintedColumn = computed(() => authStore.can('games.publicationColumns'))
 // ─── Default form data ───
 function getDefaultFormData(): GameFormData {
   return {
@@ -2014,6 +2014,7 @@ const openScoring = (gameId: number) => {
       v-model:search="searchQuery"
       :search-placeholder="t('games.search_placeholder')"
       :add-label="t('games.add')"
+      add-perm="games.edit"
       :show-add="canEdit && hasContextFilter && !isAllCompetitionsEnded"
       :selected-count="selectedIds.length"
       @add="openAddModal"
@@ -2040,6 +2041,7 @@ const openScoring = (gameId: number) => {
         </button>
 
         <!-- Bulk actions dropdown -->
+        <RightsBadge v-if="canSelect && selectedIds.length > 0" perm="games.select" />
         <div v-if="canSelect && selectedIds.length > 0" ref="bulkActionsRef" class="relative">
           <button
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-200 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-800"
@@ -2532,7 +2534,7 @@ const openScoring = (gameId: number) => {
                 >
               </th>
               <!-- Publication -->
-              <th v-if="showPublicationColumn" class="w-8 px-1 py-2 text-center"><UIcon name="heroicons:eye" class="w-6 h-6" /></th>
+              <th v-if="showPublicationColumn" class="w-8 px-1 py-2 text-center"><UIcon name="heroicons:eye" class="w-6 h-6" /><RightsBadge perm="games.publicationColumns" /></th>
               <!-- N° -->
               <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.number') }}</th>
               <!-- Actions -->
@@ -2558,9 +2560,9 @@ const openScoring = (gameId: number) => {
               <!-- Team A -->
               <th class="px-1 py-2 text-right text-header-900 dark:text-header-50 font-medium">{{ t('games.field.team_a') }}</th>
               <!-- Score A -->
-              <th class="w-8 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.score_a') }}</th>
+              <th class="w-8 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.score_a') }} <RightsBadge perm="games.score" /></th>
               <!-- Lock -->
-              <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.lock') }}</th>
+              <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.lock') }} <RightsBadge perm="games.lock" /></th>
               <!-- Score B -->
               <th class="w-8 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.score_b') }}</th>
               <!-- Team B -->

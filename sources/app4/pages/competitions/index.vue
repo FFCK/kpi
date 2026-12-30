@@ -298,13 +298,13 @@ const toggleSelect = (code: string) => {
 }
 
 // Permission checks
-const canCreate = computed(() => authStore.profile <= 2)
-const canEdit = computed(() => authStore.profile <= 3)
-const canDelete = computed(() => authStore.profile <= 2)
-const canTogglePublish = computed(() => authStore.profile <= 4)
-const canToggleLock = computed(() => authStore.profile <= 4)
+const canCreate = computed(() => authStore.can('competitions.create'))
+const canEdit = computed(() => authStore.can('competitions.edit'))
+const canDelete = computed(() => authStore.can('competitions.delete'))
+const canTogglePublish = computed(() => authStore.can('competitions.publish'))
+const canToggleLock = computed(() => authStore.can('competitions.lock'))
 // Désignations of the competition (RC and officials) are written by profiles <= 2 (FEATURE_DESIGNATIONS.md DES-06)
-const canManageRc = computed(() => authStore.profile <= 2)
+const canManageRc = computed(() => authStore.can('competitions.designations'))
 // Whether the Actions column has anything to show at all for the current profile
 const showActionsColumn = computed(() => canManageRc.value || canDelete.value)
 
@@ -322,8 +322,8 @@ const canToggleLockCompetition = (c: AdminCompetition) => canToggleLock.value &&
 // lock-toggle right applies.
 const canCycleStatus = (_c: AdminCompetition) =>
   isPastSeason.value
-    ? authStore.profile <= 2
-    : canToggleLock.value
+    ? authStore.can('competitions.statusPastSeason')
+    : authStore.can('competitions.status')
 
 // Modal handlers
 const openAddModal = () => {
@@ -428,7 +428,7 @@ const canEditCode = computed(() => {
 })
 
 // Check if user can change code (profile <= 2)
-const canChangeImportedCode = computed(() => authStore.profile <= 2)
+const canChangeImportedCode = computed(() => authStore.can('competitions.importedCode'))
 
 // Form is read-only when editing an ended competition
 const isFormReadOnly = computed(() => editingCompetition.value?.statut === 'END')
@@ -770,6 +770,8 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
       v-model:search="search"
       :search-placeholder="t('common.search')"
       :add-label="t('competitions.add')"
+      add-perm="competitions.create"
+      bulk-delete-perm="competitions.delete"
       :show-add="canCreate"
       :show-bulk-delete="canDelete"
       :bulk-delete-label="t('competitions.delete_selected')"
@@ -852,12 +854,14 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
                   </th> -->
                   <th class="px-3 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.publication') }}
+                    <RightsBadge perm="competitions.publish" />
                   </th>
                   <th class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.code') }}
                   </th>
                   <th class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.edit') }}
+                    <RightsBadge perm="competitions.edit" />
                   </th>
                   <th class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.libelle') }}
@@ -879,12 +883,14 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
                   </th>
                   <th class="px-3 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.statut') }}
+                    <RightsBadge perm="competitions.status" />
                   </th>
                   <th class="px-3 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.equipes') }}
                   </th>
                   <th class="px-3 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.verrou') }}
+                    <RightsBadge perm="competitions.lock" />
                   </th>
                   <th class="px-3 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.journees') }}
@@ -894,6 +900,7 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
                   </th>
                   <th v-if="showActionsColumn" class="px-3 py-2 text-right text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
                     {{ t('competitions.columns.actions') }}
+                    <RightsBadge perm="competitions.designations" /><RightsBadge perm="competitions.delete" />
                   </th>
                 </tr>
               </thead>
@@ -1637,6 +1644,7 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
 
           <!-- Images (profile <= 3 only) -->
           <div v-if="canEdit" class="border-t border-header-200 dark:border-header-700 pt-4">
+            <RightsBadge perm="competitions.images" />
             <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-3">
               {{ t('competitions.form.images_section') }}
             </label>

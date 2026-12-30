@@ -21,12 +21,12 @@ const toast = useToast()
 const authStore = useAuthStore()
 const workContext = useWorkContextStore()
 
-if (authStore.profile > 3) {
+if (!authStore.can('designations.view')) {
   navigateTo('/')
 }
 
 /** Récapitulatif, relevé des faits et copie des RC : profils 1 et 2 seulement (le profil 3 a le suivi). */
-const canSeeStatements = computed(() => authStore.profile <= 2)
+const canSeeStatements = computed(() => authStore.can('designations.statements'))
 const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'cna', 'summary', 'facts'] : ['matrix', 'cna']))
 const tab = ref<Tab>('matrix')
 /** Colonnes et tableaux masqués par le menu Affichage (rien de masqué par défaut). */
@@ -89,7 +89,7 @@ const contextCodes = computed(() => workContext.competitionCodes)
 const hasContext = computed(() => contextCodes.value.length > 0)
 const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, noEmail: 0 }))
 /** Verrou d'une ligne : compétition terminée, ou rôle que le profil connecté ne peut pas désigner (consultation seule). */
-const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.profile)
+const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.can)
 /** Libellé du rôle dans la langue de l'interface ; sans niveau (menus, récapitulatif), ceux des deux niveaux (DES-12). */
 const roleLabel = (code: string, national?: boolean) => roleLabelOf(roles.value[code], locale.value, national, code)
 const summaryRoles = computed(() => Object.keys(roles.value))

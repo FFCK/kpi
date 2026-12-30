@@ -183,7 +183,7 @@ v-for="category in categories" :key="category.id" :model-value="article.categori
           <p v-if="errors.links" class="text-sm text-danger-600">{{ t('cms.errors.links_invalid') }}</p>
           <UButton size="sm" variant="outline" icon="heroicons:plus" @click="article.links.push({ kind: 'competition', ref: '' })">{{ t('cms.articles.add_link') }}</UButton>
         </fieldset>
-        <UButton v-if="article.id && authStore.canAdministerContent" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
+        <UButton v-if="article.id && authStore.can('cms.delete')" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
       </aside>
     </div>
 

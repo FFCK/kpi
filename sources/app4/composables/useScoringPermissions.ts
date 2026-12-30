@@ -9,16 +9,11 @@ import type { Ref, ComputedRef } from 'vue'
  * See DOC/specs/PAGE_SCORING.md §6.3.
  */
 
-/** Highest profile of the management hierarchy allowed on Scoring */
-const SCORING_MANAGER_MAX_PROFILE = 6
-/** "Table de marque" profile, outside the linear hierarchy */
-const SCORING_TABLE_PROFILE = 9
-
 export function useScoringPermissions(isLocked: Ref<boolean> | ComputedRef<boolean>) {
   const authStore = useAuthStore()
 
-  const isManager = computed(() => authStore.profile <= SCORING_MANAGER_MAX_PROFILE)
-  const hasAccess = computed(() => isManager.value || authStore.profile === SCORING_TABLE_PROFILE)
+  const isManager = computed(() => authStore.can('scoring.validate'))
+  const hasAccess = computed(() => authStore.can('scoring.access'))
 
   // View console + see the "Scoring" link in /games
   const canView = computed(() => hasAccess.value)

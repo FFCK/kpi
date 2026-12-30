@@ -108,7 +108,8 @@
     "reports": "Rapports",
     "club_ranking": "Classement des clubs",
     "surclassements": "Surclassements",
-    "card_suspensions": "Suspensions"
+    "card_suspensions": "Suspensions",
+    "access_rights": "Matrice des droits"
   },
   "profile": "Profil",
   "logout": "Déconnexion",
@@ -4513,5 +4514,258 @@
       "title": "Règles de la saison",
       "none": "Aucune règle pour cette saison."
     }
+  },
+  "rights": {
+    "show": "Afficher les droits",
+    "page_access": "Accès à cette page :",
+    "editor": "Rédacteur",
+    "main_profile": "Profil principal (le mandat est ignoré)",
+    "matrix_title": "Matrice des droits",
+    "matrix_notice": "Cette matrice décrit l’interface d’administration. api2 applique ses propres contrôles et le périmètre de chaque utilisateur.",
+    "search": "Rechercher",
+    "profile": "Profil",
+    "all_profiles": "Tous les profils",
+    "right": "Droit",
+    "condition_title": "Condition",
+    "allowed": "autorisé",
+    "no_result": "Aucun droit ne correspond.",
+    "perm": {
+      "competitions": {
+        "view": "Consulter les compétitions",
+        "create": "Créer une compétition",
+        "edit": "Modifier une compétition",
+        "delete": "Supprimer une compétition",
+        "publish": "Publier ou dépublier",
+        "lock": "Verrouiller",
+        "status": "Changer le statut (liste des compétitions)",
+        "statusPastSeason": "Changer le statut en saison passée (liste)",
+        "designations": "Désigner RC et officiels",
+        "importedCode": "Modifier un code importé",
+        "images": "Choisir une image",
+        "imageUpload": "Ajouter une image"
+      },
+      "documents": {
+        "view": "Consulter les documents",
+        "events": "Documents d’événement",
+        "control": "Documents de contrôle",
+        "birthdateSheet": "Feuille de présence avec dates de naissance",
+        "schema": "Schéma de compétition"
+      },
+      "teams": {
+        "view": "Consulter les équipes",
+        "edit": "Modifier les équipes en ligne",
+        "specialOps": "Opérations spéciales sur les équipes",
+        "addDelete": "Ajouter ou retirer une équipe",
+        "properties": "Couleurs, logo et club de l’équipe",
+        "poolDraw": "Voir les colonnes Poule et Tirage"
+      },
+      "gamedays": {
+        "view": "Consulter les journées et phases",
+        "edit": "Créer ou modifier une journée",
+        "select": "Sélection et actions en masse sur les journées",
+        "designations": "Désignations d’une journée"
+      },
+      "games": {
+        "view": "Consulter les matchs",
+        "edit": "Modifier les matchs",
+        "score": "Saisir scores et statut",
+        "lock": "Verrouiller un match",
+        "select": "Sélection et actions en masse sur les matchs",
+        "publicationColumns": "Voir les colonnes Publié et Imprimé"
+      },
+      "rankings": {
+        "view": "Consulter les classements",
+        "computed": "Voir et calculer le classement calculé",
+        "edit": "Modifier le classement en ligne",
+        "removePhaseTeam": "Retirer une équipe sans match d'une phase",
+        "publish": "Publier le classement",
+        "unpublish": "Dépublier le classement",
+        "consolidate": "Consolider le classement",
+        "transfer": "Transférer le classement",
+        "changeType": "Changer le type de compétition",
+        "changeStatus": "Changer le statut (classement)",
+        "changeStatusPastSeason": "Changer le statut en saison passée (classement)",
+        "initial": "Consulter le classement initial",
+        "initialEdit": "Modifier le classement initial"
+      },
+      "stats": {
+        "view": "Consulter les statistiques",
+        "restricted": "Statistiques restreintes"
+      },
+      "groups": {
+        "view": "Gérer les groupes",
+        "delete": "Supprimer un groupe"
+      },
+      "events": {
+        "view": "Gérer les événements",
+        "associate": "Associer des journées à un événement",
+        "designations": "Désignations d’un événement",
+        "delete": "Supprimer un événement"
+      },
+      "clubs": {
+        "view": "Consulter les clubs",
+        "edit": "Modifier les clubs"
+      },
+      "athletes": {
+        "view": "Consulter les athlètes",
+        "edit": "Modifier un athlète",
+        "filter": "Filtres avancés des athlètes"
+      },
+      "surclassements": {
+        "view": "Consulter les surclassements",
+        "manage": "Gérer les surclassements",
+        "editPce": "Modifier un surclassement PCE",
+        "categories": "Administrer les catégories de surclassement"
+      },
+      "refereesPool": {
+        "view": "Consulter le pool d’arbitres",
+        "manage": "Gérer le pool d’arbitres"
+      },
+      "designations": {
+        "view": "Suivre les désignations",
+        "statements": "Récapitulatif et relevé des faits",
+        "designate": "Désigner les rôles courants",
+        "designateRc": "Désigner les responsables de compétition",
+        "designateCna": "Désigner la CNA (bureau et chargés de mission)"
+      },
+      "reports": {
+        "view": "Consulter les rapports officiels"
+      },
+      "cardSuspensions": {
+        "view": "Consulter les suspensions",
+        "manage": "Gérer les suspensions"
+      },
+      "presence": {
+        "teamView": "Consulter la feuille de présence d’une équipe",
+        "matchView": "Consulter la feuille de présence d’un match",
+        "teamWrite": "Modifier la feuille de présence d’une équipe",
+        "matchWrite": "Modifier la feuille de présence d’un match",
+        "copyMatchDay": "Copier la composition vers les matchs du jour",
+        "copyMatchCompetition": "Copier la composition vers la compétition",
+        "createPlayer": "Créer un joueur",
+        "searchLicense": "Rechercher par licence",
+        "override": "Forcer l’ajout d’un joueur non conforme",
+        "initStarters": "Initialiser les titulaires"
+      },
+      "scoring": {
+        "access": "Console de scoring",
+        "validate": "Valider et verrouiller depuis le scoring"
+      },
+      "scrutineering": {
+        "manage": "Contrôle équipement"
+      },
+      "copy": {
+        "view": "Copier un système de jeu"
+      },
+      "operations": {
+        "view": "Opérations",
+        "mercure": "Banc de test Mercure"
+      },
+      "medals": {
+        "view": "Médailles de match"
+      },
+      "clubRanking": {
+        "view": "Classement national des clubs"
+      },
+      "tv": {
+        "view": "Configuration TV"
+      },
+      "eventCache": {
+        "view": "Gestionnaire de cache des événements"
+      },
+      "users": {
+        "view": "Consulter les utilisateurs",
+        "edit": "Créer ou modifier un utilisateur",
+        "mandates": "Gérer les mandats",
+        "delete": "Supprimer un utilisateur",
+        "export": "Exporter les utilisateurs",
+        "anyTarget": "Agir sur tout compte, quel que soit son profil",
+        "events": "Limiter un utilisateur à des événements",
+        "editorCapability": "Attribuer la capacité Rédacteur",
+        "forcedPassword": "Forcer un mot de passe"
+      },
+      "journal": {
+        "view": "Consulter le journal"
+      },
+      "cms": {
+        "view": "Contenus du site public",
+        "delete": "Supprimer définitivement un contenu",
+        "photoOfDay": "Choisir la photo du jour de l’accueil",
+        "site": "Structure du site public"
+      },
+      "rights": {
+        "view": "Mode droits et matrice des droits"
+      },
+      "pdf": {
+        "teams-groups": "PDF équipes engagées",
+        "presence": "PDF feuille de présence",
+        "scrutineering-control": "PDF feuille de contrôle",
+        "referees-pool": "PDF pool d’arbitres",
+        "instances": "PDF feuille jury",
+        "games-list": "PDF liste des matchs",
+        "scoresheet": "PDF feuille de marque",
+        "ranking": "PDF classement",
+        "ranking-team-detail": "PDF classement détaillé par équipe",
+        "ranking-gameday-detail": "PDF classement détaillé par journée",
+        "ranking-phases": "PDF classement par phases",
+        "ranking-tiebreak": "PDF justification de départage",
+        "stats": "PDF statistiques",
+        "cards": "PDF cartons cumulés",
+        "schema": "PDF schéma",
+        "club-ranking": "PDF classement national des clubs",
+        "rules-catalog": "PDF règles métier"
+      },
+      "pdfOption": {
+        "visa": "PDF présence avec visa",
+        "u21": "PDF présence U21",
+        "birthdate": "PDF présence avec dates de naissance"
+      }
+    },
+    "group": {
+      "competitions": "Compétitions",
+      "documents": "Documents",
+      "teams": "Équipes",
+      "gamedays": "Journées / Phases",
+      "games": "Matchs",
+      "rankings": "Classements",
+      "stats": "Statistiques",
+      "groups": "Groupes",
+      "events": "Événements",
+      "clubs": "Clubs",
+      "athletes": "Athlètes",
+      "surclassements": "Surclassements",
+      "refereesPool": "Pool arbitres",
+      "designations": "Désignations",
+      "reports": "Rapports officiels",
+      "cardSuspensions": "Suspensions",
+      "presence": "Feuilles de présence",
+      "scoring": "Scoring",
+      "scrutineering": "Contrôle équipement",
+      "copy": "Copie",
+      "operations": "Opérations",
+      "medals": "Médailles",
+      "clubRanking": "Classement des clubs",
+      "tv": "TV",
+      "eventCache": "Cache événements",
+      "users": "Utilisateurs",
+      "journal": "Journal",
+      "cms": "Éditorial",
+      "rights": "Droits",
+      "pdf": "Documents PDF",
+      "pdfOption": "Options de la feuille de présence"
+    },
+    "condition": {
+      "notLocked": "Non verrouillé",
+      "statusOn": "Compétition au statut ON",
+      "statusEnd": "Compétition terminée (END)",
+      "statusPending": "Seulement quand la compétition est en attente (ATT)",
+      "notEnded": "Compétition non terminée",
+      "pastSeason": "Saison antérieure à la saison active",
+      "emptyGroup": "Groupe sans compétition",
+      "perimeter": "Équipe du périmètre, compétition non verrouillée",
+      "serverThreshold": "Seuil que api2 peut modifier",
+      "publishedOnly": "Éléments publiés uniquement"
+    },
+    "page_rights": "Droits de cette page ({count})"
   }
 }

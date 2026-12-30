@@ -109,15 +109,15 @@ const editingValue = ref('')
 const editingOriginalValue = ref('')
 
 // ─── Permissions ───
-const canEdit = computed(() => authStore.profile <= 4)
-const canSelect = computed(() => authStore.profile <= 3)
+const canEdit = computed(() => authStore.can('gamedays.edit'))
+const canSelect = computed(() => authStore.can('gamedays.select'))
 
 // A gameday is read-only when its competition is ended (statut END), which also
 // locks the competition. The list can mix competitions, so this is per-row.
 const isEnded = (g: Gameday) => isCompetitionEnded({ statut: g.competitionStatut ?? '' })
 const canEditGameday = (g: Gameday) => canEdit.value && !isEnded(g)
 /** La page Désignations est réservée aux profils 1 à 3. */
-const canOpenDesignations = computed(() => authStore.profile <= 3)
+const canOpenDesignations = computed(() => authStore.can('designations.view'))
 
 // ─── Views (§ 5.3): gameday list, or schema of the competition selected in the header ───
 const route = useRoute()
@@ -752,12 +752,14 @@ const instancesPrintOpen = ref(false)
       v-model:search="searchQuery"
       :search-placeholder="t('gamedays.search_placeholder')"
       :add-label="t('gamedays.add')"
+      add-perm="gamedays.edit"
       :show-add="canEdit && hasContextFilter"
       :selected-count="selectedIds.length"
       @add="openAddModal"
     >
       <template #left>
         <!-- Bulk actions dropdown -->
+        <RightsBadge v-if="canSelect && selectedIds.length > 0" perm="gamedays.select" />
         <div v-if="canSelect && selectedIds.length > 0" ref="bulkActionsRef" class="relative">
           <button
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-800"
@@ -844,7 +846,7 @@ const instancesPrintOpen = ref(false)
               <!-- Actions -->
               <th v-if="canEdit" class="w-20 px-2 py-3" />
               <!-- Competition / Phase -->
-              <th class="px-2 py-3 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('gamedays.field.competition') }} / {{ t('gamedays.field.phase') }}</th>
+              <th class="px-2 py-3 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('gamedays.field.competition') }} / {{ t('gamedays.field.phase') }} <RightsBadge perm="gamedays.edit" /></th>
               <!-- CP columns -->
               <th v-if="showCPColumns" class="px-2 py-3 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('gamedays.field.niveau') }}</th>
               <th v-if="showCPColumns" class="px-2 py-3 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('gamedays.field.etape') }}</th>
@@ -1560,7 +1562,7 @@ const instancesPrintOpen = ref(false)
         />
 
         <DesignationsScopePanel
-          v-if="authStore.profile <= 5"
+          v-if="authStore.can('gamedays.designations')"
           :season="officialsGameday.codeSaison"
           scope-type="JOURNEE"
           :scope-id="officialsGameday.id"

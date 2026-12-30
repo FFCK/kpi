@@ -1,3 +1,5 @@
+import type { PermissionKey } from '~/utils/permissions'
+
 // Suivi des Désignations (DOC/specs/FEATURE_DESIGNATIONS.md § 4, SUI-01 à SUI-06) : règles d'affichage pures.
 // Les états, exigences et titulaires viennent de api2 (GET /admin/designations/coverage) : rien n'est recalculé ici.
 
@@ -136,8 +138,14 @@ export const canAddHolder = (cell: CoverageCell, kind: RowKind, role: RoleDefini
   return role.maxPerScope === null || own < role.maxPerScope
 }
 
-/** Un rôle se modifie (ajout, retrait) si le profil de l'utilisateur le permet ; sinon il se consulte seulement. */
-export const canEditRole = (role: RoleDefinition | undefined, profile: number): boolean => !!role && profile <= role.designableByMaxProfile
+/** Droit (table des permissions) qui permet de désigner un rôle : les rôles de la CNA et les RC ont un droit propre. */
+export const designationRight = (role: RoleDefinition): PermissionKey => {
+  if (role.code === 'BUREAU_CNA' || role.code === 'MEMBRE_CNA') return 'designations.designateCna'
+  return role.code === 'RC' ? 'designations.designateRc' : 'designations.designate'
+}
+
+/** Un rôle se modifie (ajout, retrait) si l'utilisateur en a le droit ; sinon il se consulte seulement. */
+export const canEditRole = (role: RoleDefinition | undefined, can: (key: PermissionKey) => boolean): boolean => !!role && can(designationRight(role))
 
 /**
  * Libellé d'un rôle (DES-12) dans la langue de l'interface : celui des nationales ou des autres sections ; niveau

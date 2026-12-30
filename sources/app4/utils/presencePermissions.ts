@@ -1,14 +1,11 @@
 /**
  * Pure permission rules of the presence sheet (DOC/specs/PAGE_PRESENCE.md § 1.2). No Nuxt import: unit-tested with Vitest.
  */
+import { allowsProfile } from './permissions'
 import { canWriteTeamPresence } from './scrutineering'
 
 /** Profile 9 "Table de marque": score sheets and match presence sheets. */
 export const SCORER_PROFILE = 9
-const MATCH_PRESENCE_WRITE_MAX_PROFILE = 7
-/** Copies of a match composition to the other matches of the team: the day, the competition. */
-const MATCH_COPY_TO_DAY_MAX_PROFILE = 6
-const MATCH_COPY_TO_COMPETITION_MAX_PROFILE = 4
 
 /** State of the team presence sheet that conditions the writes. */
 export interface TeamSheetAccess {
@@ -31,15 +28,15 @@ export function canCopyTeamComposition(profile: number, sheet: TeamSheetAccess):
  * profile 10 has no access to the match sheets.
  */
 export function canWriteMatchPresence(profile: number): boolean {
-  return profile <= MATCH_PRESENCE_WRITE_MAX_PROFILE || profile === SCORER_PROFILE
+  return allowsProfile('presence.matchWrite', profile)
 }
 
 /** Copy of a match composition to the matches of the same day: profiles ≤ 6 (api2 applies the same limit). */
 export function canCopyMatchToDay(profile: number): boolean {
-  return profile <= MATCH_COPY_TO_DAY_MAX_PROFILE
+  return allowsProfile('presence.copyMatchDay', profile)
 }
 
 /** Copy of a match composition to the matches of the competition: profiles ≤ 4 (api2 applies the same limit). */
 export function canCopyMatchToCompetition(profile: number): boolean {
-  return profile <= MATCH_COPY_TO_COMPETITION_MAX_PROFILE
+  return allowsProfile('presence.copyMatchCompetition', profile)
 }

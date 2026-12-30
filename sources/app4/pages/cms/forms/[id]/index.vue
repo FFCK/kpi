@@ -193,7 +193,7 @@ onMounted(async () => {
           <UButton :loading="saving" @click="save">{{ t('common.save') }}</UButton>
         </div>
         <CmsRevisionInfo v-if="form.id" :updated-at="form.updated_at" :updated-by="form.updated_by_name" />
-        <UButton v-if="form.id && authStore.canAdministerContent" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
+        <UButton v-if="form.id && authStore.can('cms.delete')" color="error" variant="ghost" icon="heroicons:trash" @click="deleteOpen = true">{{ t('common.delete') }}</UButton>
       </aside>
     </div>
     <AdminConfirmModal :open="deleteOpen" :title="t('common.delete')" :message="t('cms.forms.delete_confirm', { title: form.title_fr })" @close="deleteOpen = false" @confirm="remove" />

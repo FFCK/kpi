@@ -49,7 +49,8 @@ La page détecte automatiquement le mode en fonction des paramètres d'URL et ad
 | ≤ 2 et 10 | Recherche licence avancée | - |
 
 Le profil 9 (Table de marque) n'a pas accès à la feuille de présence équipe (api2 : `ROLE_PRESENCE_VIEWER` = profils
-≤ 8 et 10). « Équipe du périmètre » : compétition dans le filtre de l'utilisateur et, si son compte est limité à des
+≤ 8 et 10 ; app4 : droit `presence.teamView`). Il recharge une composition de match depuis la feuille d'équipe par
+les routes de match (`available-players`, `players/initialize`), sans lire la feuille d'équipe elle-même. « Équipe du périmètre » : compétition dans le filtre de l'utilisateur et, si son compte est limité à des
 clubs (`Limit_clubs`), club de l'équipe dans cette liste ; api2 le renvoie dans `canEdit` de
 `GET /admin/teams/{teamId}/players` et le vérifie à chaque écriture (`denyTeamCompositionWrite()`).
 
@@ -1829,7 +1830,7 @@ périmètre (clubs, compétitions, verrou) renvoyé par api2.
 
 | Computed | Mode team | Mode match |
 |----------|-----------|------------|
-| `canView` | ≤ 10 (l'API refuse le profil 9) | ≤ 10 (l'API refuse le profil 10) |
+| `canView` | `presence.teamView` : ≤ 8 et 10 | `presence.matchView` : ≤ 9 |
 | `canEdit` / `canDelete` | non verrouillée, `presenceStore.canEdit`, ≤ 7 ou 10 | non verrouillée, `canWriteMatchPresence()` : ≤ 7 ou 9 |
 | `canCopy` | `canCopyTeamComposition()` : non verrouillée, `presenceStore.canEdit`, ≤ 7 ou 10 | non verrouillée, `canCopyMatchToDay()` : ≤ 6 |
 | `canCopyToCompetition` | - | non verrouillée, `canCopyMatchToCompetition()` : ≤ 4 |

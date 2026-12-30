@@ -10,7 +10,10 @@ import { bodyButton, track } from './modal-helpers'
 
 const api = vi.hoisted(() => ({ bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn(), mediaKeywords: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
-const authStore = vi.hoisted(() => ({ canAdministerContent: true }))
+const authStore = vi.hoisted(() => {
+  const store = { mayDelete: true, can: (key: string) => key === 'cms.delete' && store.mayDelete }
+  return store
+})
 mockNuxtImport('useAuthStore', () => () => authStore)
 
 const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
@@ -28,7 +31,7 @@ const saveButton = (wrapper: Awaited<ReturnType<typeof mount>>) => wrapper.findA
 beforeEach(() => {
   api.bulkUpdateMedia.mockReset().mockResolvedValue({ updated: 2 })
   api.bulkDeleteMedia.mockReset().mockResolvedValue({ deleted: 2, in_use: [] })
-  authStore.canAdministerContent = true
+  authStore.mayDelete = true
 })
 
 describe('CmsMediaBulkPanel', () => {
@@ -91,7 +94,7 @@ describe('CmsMediaBulkPanel', () => {
   })
 
   it('offers no bulk delete to a profile that cannot administer content', async () => {
-    authStore.canAdministerContent = false
+    authStore.mayDelete = false
     expect(deleteButton(await mount())).toBeUndefined()
   })
 

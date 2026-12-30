@@ -9,7 +9,7 @@ const api = useApi()
 const authStore = useAuthStore()
 const toast = useToast()
 
-if (authStore.profile > 2) navigateTo('/')
+if (!authStore.can('eventCache.view')) navigateTo('/')
 
 // ─── State ───
 const events = ref<WorkerEvent[]>([])

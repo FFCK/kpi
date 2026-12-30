@@ -10,7 +10,7 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 // Redirect if not admin (profile <= 2)
-if (!authStore.hasProfile(2)) {
+if (!authStore.can('operations.view')) {
   navigateTo('/')
 }
 
@@ -18,7 +18,7 @@ if (!authStore.hasProfile(2)) {
 const activeTab = ref<OperationsTab>('seasons')
 
 // Banc de test Mercure : profil 1 uniquement (l'endpoint api2 est ROLE_SUPER_ADMIN).
-const canTestMercure = computed(() => authStore.hasProfile(1))
+const canTestMercure = computed(() => authStore.can('operations.mercure'))
 
 // Tab definitions
 const tabs = computed(() => [

@@ -65,6 +65,8 @@ Une PR est terminée quand :
 - [ ] le **lint** et le **typecheck** passent ; la CI est verte ;
 - [ ] aucune **duplication** introduite (ou duplication temporaire tracée, avec l'étape qui la supprime) ;
 - [ ] aucun texte visible en dur, aucune couleur ou URL en dur ;
+- [ ] app4 : tout droit nouveau ou modifié est dans la table `utils/permissions.ts` (pastille comprise) et
+      **concorde avec le contrôle d'api2** ([spec](../../specs/FEATURE_ACCESS_RIGHTS_DISPLAY.md)) ;
 - [ ] la **doc** concernée est mise à jour (spec, README de la brique, runbook si l'exploitation change) ;
 - [ ] le changement est **déployable seul** sans régression sur les autres briques.
 

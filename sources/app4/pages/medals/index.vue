@@ -26,7 +26,7 @@ const authStore = useAuthStore()
 const workContext = useWorkContextStore()
 
 // Profile guard: profile 1 only (MED-40, § 13.13), api2 refuses the others anyway
-if (authStore.profile > 1) {
+if (!authStore.can('medals.view')) {
   navigateTo('/')
 }
 

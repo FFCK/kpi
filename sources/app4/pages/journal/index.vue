@@ -36,7 +36,7 @@ const api = useApi()
 const authStore = useAuthStore()
 
 // Profile guard: only profiles <= 2
-if (authStore.profile > 2) {
+if (!authStore.can('journal.view')) {
   navigateTo('/')
 }
 

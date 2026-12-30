@@ -644,7 +644,7 @@ class AdminCompetitionsController extends AbstractController
      * Delete a competition (profile <= 2, Super Admin)
      */
     #[Route('/{code}', name: 'admin_competitions_delete', methods: ['DELETE'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
+    #[IsGranted('ROLE_ADMIN')]
     public function delete(string $code, Request $request): JsonResponse
     {
         /** @var User|null $user */
@@ -707,10 +707,10 @@ class AdminCompetitionsController extends AbstractController
     }
 
     /**
-     * Delete multiple competitions (profile <= 2, Super Admin)
+     * Delete multiple competitions (profile <= 2)
      */
     #[Route('/bulk-delete', name: 'admin_competitions_bulk_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
+    #[IsGranted('ROLE_ADMIN')]
     public function bulkDelete(Request $request): JsonResponse
     {
         /** @var User|null $user */

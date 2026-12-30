@@ -206,17 +206,17 @@ const specialOpLoading = ref(false)
 // A competition is read-only when locked or ended (statut END). Ending a
 // competition also sets the lock, so the teams can no longer be modified.
 const isReadOnly = computed(() => !!competitionInfo.value?.verrou || competitionInfo.value?.statut === 'END')
-const canEditInline = computed(() => authStore.profile <= 6 && !isReadOnly.value)
-const canManageSpecialOps = computed(() => authStore.profile <= 4 && !isReadOnly.value)
-const canAddDelete = computed(() => authStore.profile <= 3 && !isReadOnly.value)
-const canEditProperties = computed(() => authStore.profile <= 2 && !isReadOnly.value)
+const canEditInline = computed(() => authStore.can('teams.edit') && !isReadOnly.value)
+const canManageSpecialOps = computed(() => authStore.can('teams.specialOps') && !isReadOnly.value)
+const canAddDelete = computed(() => authStore.can('teams.addDelete') && !isReadOnly.value)
+const canEditProperties = computed(() => authStore.can('teams.properties') && !isReadOnly.value)
 // Profiles 1–2 and 10 (PAGE_SCRUTINEERING.md § 1.1); the profile 10 only reads the teams (no club, no competition PDF)
 const canScrutineer = computed(() => canManageScrutineering(authStore.profile))
 // PDF links shown to the profiles api2 allows (PDF_GOTENBERG.md § 7, I1, I2)
 const canPrintVisa = computed(() => canGetAdminPdf(authStore.profile, 'presence', 'visa'))
 const canPrintControl = computed(() => canGetAdminPdf(authStore.profile, 'scrutineering-control'))
 const isScrutineer = computed(() => isScrutineerProfile(authStore.profile))
-const showPoolDrawColumns = computed(() => !(authStore.profile === 7 && competitionInfo.value?.statut === 'ATT'))
+const showPoolDrawColumns = computed(() => authStore.can('teams.poolDraw') || competitionInfo.value?.statut !== 'ATT')
 
 // Computed: teams grouped by pool
 const teamsByPool = computed(() => {
@@ -1119,6 +1119,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           <!-- Common actions (right) -->
 
           <!-- Init starters (all teams) -->
+          <RightsBadge v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0" perm="teams.specialOps" />
           <button
             v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0"
             class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm flex items-center gap-1"
@@ -1129,6 +1130,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Update logos -->
+          <RightsBadge v-if="canEditProperties" perm="teams.properties" />
           <button
             v-if="canEditProperties"
             class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm"
@@ -1138,6 +1140,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Scrutineering overview of the event -->
+          <RightsBadge v-if="canScrutineer" perm="scrutineering.manage" />
           <NuxtLink
             v-if="canScrutineer"
             to="/scrutineering"
@@ -1160,6 +1163,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Duplicate button -->
+          <RightsBadge v-if="canAddDelete" perm="teams.addDelete" />
           <button
             v-if="canAddDelete"
             class="px-3 py-2 bg-header-600 text-white rounded-lg hover:bg-header-700 transition-colors text-sm flex items-center gap-1"
@@ -1170,6 +1174,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Add button -->
+          <RightsBadge v-if="canAddDelete" perm="teams.addDelete" />
           <button
             v-if="canAddDelete"
             class="px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm flex items-center gap-1"
@@ -1212,6 +1217,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
                   </th>
                   <th v-if="showPoolDrawColumns" class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">
                     {{ t('teams_page.columns.poule') }}
+                    <RightsBadge perm="teams.poolDraw" />
                   </th>
                   <th v-if="showPoolDrawColumns" class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">
                     {{ t('teams_page.columns.tirage') }}
@@ -1370,7 +1376,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
                         <UIcon name="heroicons:clipboard-document-check" class="w-6 h-6" />
                       </NuxtLink>
                       <button
-                        v-if="authStore.profile <= 2"
+                        v-if="authStore.can('teams.properties')"
                         type="button"
                         class="p-1 text-primary-600 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-950 rounded"
                         :title="t('designations.block.button')"
@@ -1530,7 +1536,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
                     <UIcon name="heroicons:clipboard-document-check" class="w-6 h-6" />
                   </NuxtLink>
                   <button
-                    v-if="authStore.profile <= 2"
+                    v-if="authStore.can('teams.properties')"
                     type="button"
                     class="p-1 text-primary-600 dark:text-primary-300"
                     :aria-label="t('designations.block.title', { line: team.libelle })"

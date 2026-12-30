@@ -11,6 +11,9 @@ definePageMeta({
 const { t, locale } = useI18n()
 const api = useApi()
 const authStore = useAuthStore()
+if (!authStore.can('events.view')) {
+  navigateTo('/')
+}
 // Désignations de l'événement : officiels de toutes ses journées (FEATURE_DESIGNATIONS.md D9, ticket 08)
 const designationsTarget = ref<ScopeModalTarget | null>(null)
 // Saison de l'événement = année civile de sa date de début (la saison commence en janvier) ; le contexte de travail
@@ -375,7 +378,8 @@ const formatDate = (date: string | null) => {
       v-model:search="search"
       :search-placeholder="t('common.search')"
       :add-label="t('events.add')"
-      :show-bulk-delete="authStore.isSuperAdmin"
+      bulk-delete-perm="events.delete"
+      :show-bulk-delete="authStore.can('events.delete')"
       :bulk-delete-label="t('events.delete_selected')"
       :selected-count="selectedIds.length"
       @add="openAddModal"
@@ -389,7 +393,7 @@ const formatDate = (date: string | null) => {
           <thead class="bg-header-50 dark:bg-header-900">
             <tr>
               <!-- Checkbox column -->
-              <th v-if="authStore.isSuperAdmin" class="px-4 py-3 w-10">
+              <th v-if="authStore.can('events.delete')" class="px-4 py-3 w-10">
                 <input
                   v-model="selectAll"
                   type="checkbox"
@@ -476,6 +480,7 @@ const formatDate = (date: string | null) => {
 
               <!-- Actions -->
               <th class="px-4 py-3 text-right text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
+                <RightsBadge perm="events.associate" /><RightsBadge perm="events.designations" /><RightsBadge perm="events.delete" />
                 {{ t('events.columns.actions') }}
               </th>
             </tr>
@@ -484,7 +489,7 @@ const formatDate = (date: string | null) => {
           <tbody class="bg-white dark:bg-header-900 divide-y divide-header-200 dark:divide-header-700">
             <!-- Loading state -->
             <tr v-if="loading && events.length === 0">
-              <td :colspan="authStore.isSuperAdmin ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
+              <td :colspan="authStore.can('events.delete') ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
                 <UIcon name="heroicons:arrow-path" class="w-6 h-6 animate-spin mx-auto mb-2" />
                 {{ t('common.loading') }}
               </td>
@@ -492,7 +497,7 @@ const formatDate = (date: string | null) => {
 
             <!-- Empty state -->
             <tr v-else-if="events.length === 0">
-              <td :colspan="authStore.isSuperAdmin ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
+              <td :colspan="authStore.can('events.delete') ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
                 {{ t('events.empty') }}
               </td>
             </tr>
@@ -505,7 +510,7 @@ const formatDate = (date: string | null) => {
               :class="{ 'bg-primary-50 dark:bg-primary-950': isSelected(event.id) }"
             >
               <!-- Checkbox -->
-              <td v-if="authStore.isSuperAdmin" class="px-4 py-3">
+              <td v-if="authStore.can('events.delete')" class="px-4 py-3">
                 <input
                   :checked="isSelected(event.id)"
                   type="checkbox"
@@ -587,7 +592,7 @@ const formatDate = (date: string | null) => {
               <!-- Associate -->
               <td class="px-4 py-3 text-center">
                 <button
-                  v-if="authStore.profile <= 3"
+                  v-if="authStore.can('events.associate')"
                   class="p-1.5 text-purple-600 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-200"
                   :title="t('events.manage_gameday_associations')"
                   @click="navigateTo(`/events/${event.id}/gamedays`)"
@@ -595,7 +600,7 @@ const formatDate = (date: string | null) => {
                   <UIcon name="heroicons:link" class="w-6 h-6" />
                 </button>
                 <button
-                  v-if="authStore.profile <= 2"
+                  v-if="authStore.can('events.designations')"
                   type="button"
                   class="p-1.5 text-primary-600 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200"
                   :title="t('designations.block.button')"
@@ -615,7 +620,7 @@ const formatDate = (date: string | null) => {
               <td class="px-4 py-3">
                 <div class="flex items-center justify-end gap-1">
                   <button
-                    v-if="authStore.isSuperAdmin"
+                    v-if="authStore.can('events.delete')"
                     class="p-1.5 text-danger-600 dark:text-danger-300"
                     :title="t('common.delete')"
                     @click="openDeleteModal(event)"
@@ -651,7 +656,7 @@ const formatDate = (date: string | null) => {
         v-for="event in events"
         :key="event.id"
         :selected="isSelected(event.id)"
-        :show-checkbox="authStore.isSuperAdmin"
+        :show-checkbox="authStore.can('events.delete')"
         :checked="isSelected(event.id)"
         @toggle-select="toggleSelect(event.id)"
       >
@@ -719,21 +724,21 @@ const formatDate = (date: string | null) => {
             {{ t('common.edit') }}
           </AdminActionButton>
           <AdminActionButton
-            v-if="authStore.profile <= 3"
+            v-if="authStore.can('events.associate')"
             icon="heroicons:link"
             @click="navigateTo(`/events/${event.id}/gamedays`)"
           >
             {{ t('events.manage_gameday_associations') }}
           </AdminActionButton>
           <AdminActionButton
-            v-if="authStore.profile <= 2"
+            v-if="authStore.can('events.designations')"
             icon="heroicons:users-solid"
             @click="openDesignations(event)"
           >
             {{ t('designations.block.button') }}
           </AdminActionButton>
           <AdminActionButton
-            v-if="authStore.isSuperAdmin"
+            v-if="authStore.can('events.delete')"
             variant="danger"
             icon="heroicons:trash-solid"
             @click="openDeleteModal(event)"

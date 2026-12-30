@@ -108,7 +108,8 @@
     "reports": "Reports",
     "club_ranking": "Club ranking",
     "surclassements": "Age-group waivers",
-    "card_suspensions": "Suspensions"
+    "card_suspensions": "Suspensions",
+    "access_rights": "Access rights matrix"
   },
   "profile": "Profile",
   "logout": "Logout",
@@ -4501,5 +4502,258 @@
       "title": "Rules of the season",
       "none": "No rule for this season."
     }
+  },
+  "rights": {
+    "show": "Show access rights",
+    "page_access": "Access to this page:",
+    "editor": "Editor",
+    "main_profile": "Main profile (mandate ignored)",
+    "matrix_title": "Access rights matrix",
+    "matrix_notice": "This matrix describes the administration interface. api2 applies its own checks and the perimeter of each user.",
+    "search": "Search",
+    "profile": "Profile",
+    "all_profiles": "All profiles",
+    "right": "Right",
+    "condition_title": "Condition",
+    "allowed": "allowed",
+    "no_result": "No right matches.",
+    "perm": {
+      "competitions": {
+        "view": "View competitions",
+        "create": "Create a competition",
+        "edit": "Edit a competition",
+        "delete": "Delete a competition",
+        "publish": "Publish or unpublish",
+        "lock": "Lock",
+        "status": "Change the status (competition list)",
+        "statusPastSeason": "Change the status of a past season (list)",
+        "designations": "Appoint RC and officials",
+        "importedCode": "Change an imported code",
+        "images": "Choose an image",
+        "imageUpload": "Add an image"
+      },
+      "documents": {
+        "view": "View documents",
+        "events": "Event documents",
+        "control": "Control documents",
+        "birthdateSheet": "Presence sheet with birth dates",
+        "schema": "Competition schema"
+      },
+      "teams": {
+        "view": "View teams",
+        "edit": "Edit teams inline",
+        "specialOps": "Special team operations",
+        "addDelete": "Add or remove a team",
+        "properties": "Team colours, logo and club",
+        "poolDraw": "View the Pool and Draw columns"
+      },
+      "gamedays": {
+        "view": "View gamedays and phases",
+        "edit": "Create or edit a gameday",
+        "select": "Gameday selection and bulk actions",
+        "designations": "Gameday appointments"
+      },
+      "games": {
+        "view": "View games",
+        "edit": "Edit games",
+        "score": "Enter scores and status",
+        "lock": "Lock a game",
+        "select": "Game selection and bulk actions",
+        "publicationColumns": "View the Published and Printed columns"
+      },
+      "rankings": {
+        "view": "View rankings",
+        "computed": "View and compute the computed ranking",
+        "edit": "Edit the ranking inline",
+        "removePhaseTeam": "Remove a team without any match from a phase",
+        "publish": "Publish the ranking",
+        "unpublish": "Unpublish the ranking",
+        "consolidate": "Consolidate the ranking",
+        "transfer": "Transfer the ranking",
+        "changeType": "Change the competition type",
+        "changeStatus": "Change the status (ranking)",
+        "changeStatusPastSeason": "Change the status of a past season (ranking)",
+        "initial": "View the initial ranking",
+        "initialEdit": "Edit the initial ranking"
+      },
+      "stats": {
+        "view": "View statistics",
+        "restricted": "Restricted statistics"
+      },
+      "groups": {
+        "view": "Manage groups",
+        "delete": "Delete a group"
+      },
+      "events": {
+        "view": "Manage events",
+        "associate": "Link gamedays to an event",
+        "designations": "Event appointments",
+        "delete": "Delete an event"
+      },
+      "clubs": {
+        "view": "View clubs",
+        "edit": "Edit clubs"
+      },
+      "athletes": {
+        "view": "View athletes",
+        "edit": "Edit an athlete",
+        "filter": "Advanced athlete filters"
+      },
+      "surclassements": {
+        "view": "View upgrades",
+        "manage": "Manage upgrades",
+        "editPce": "Edit a PCE upgrade",
+        "categories": "Manage upgrade categories"
+      },
+      "refereesPool": {
+        "view": "View the referee pool",
+        "manage": "Manage the referee pool"
+      },
+      "designations": {
+        "view": "Follow appointments",
+        "statements": "Summary and statement of facts",
+        "designate": "Designate the usual roles",
+        "designateRc": "Designate competition managers",
+        "designateCna": "Designate the CNA (board and project officers)"
+      },
+      "reports": {
+        "view": "View official reports"
+      },
+      "cardSuspensions": {
+        "view": "View suspensions",
+        "manage": "Manage suspensions"
+      },
+      "presence": {
+        "teamView": "View a team presence sheet",
+        "matchView": "View a match presence sheet",
+        "teamWrite": "Edit a team presence sheet",
+        "matchWrite": "Edit a game presence sheet",
+        "copyMatchDay": "Copy the line-up to the games of the day",
+        "copyMatchCompetition": "Copy the line-up to the competition",
+        "createPlayer": "Create a player",
+        "searchLicense": "Search by licence",
+        "override": "Force a non compliant player",
+        "initStarters": "Initialise the starters"
+      },
+      "scoring": {
+        "access": "Scoring console",
+        "validate": "Validate and lock from scoring"
+      },
+      "scrutineering": {
+        "manage": "Scrutineering"
+      },
+      "copy": {
+        "view": "Copy a game system"
+      },
+      "operations": {
+        "view": "Operations",
+        "mercure": "Mercure test bench"
+      },
+      "medals": {
+        "view": "Game medals"
+      },
+      "clubRanking": {
+        "view": "National club ranking"
+      },
+      "tv": {
+        "view": "TV configuration"
+      },
+      "eventCache": {
+        "view": "Event cache manager"
+      },
+      "users": {
+        "view": "View users",
+        "edit": "Create or edit a user",
+        "mandates": "Manage mandates",
+        "delete": "Delete a user",
+        "export": "Export users",
+        "anyTarget": "Act on any account, whatever its profile",
+        "events": "Restrict a user to events",
+        "editorCapability": "Grant the Editor capability",
+        "forcedPassword": "Force a password"
+      },
+      "journal": {
+        "view": "View the log"
+      },
+      "cms": {
+        "view": "Public website content",
+        "delete": "Delete content for good",
+        "photoOfDay": "Choose the home page photo of the day",
+        "site": "Public website structure"
+      },
+      "rights": {
+        "view": "Rights mode and rights matrix"
+      },
+      "pdf": {
+        "teams-groups": "PDF entered teams",
+        "presence": "PDF presence sheet",
+        "scrutineering-control": "PDF control sheet",
+        "referees-pool": "PDF referee pool",
+        "instances": "PDF jury sheet",
+        "games-list": "PDF game list",
+        "scoresheet": "PDF score sheet",
+        "ranking": "PDF ranking",
+        "ranking-team-detail": "PDF ranking detail by team",
+        "ranking-gameday-detail": "PDF ranking detail by gameday",
+        "ranking-phases": "PDF ranking by phase",
+        "ranking-tiebreak": "PDF tiebreak statement",
+        "stats": "PDF statistics",
+        "cards": "PDF accumulated cards",
+        "schema": "PDF schema",
+        "club-ranking": "PDF national club ranking",
+        "rules-catalog": "PDF business rules"
+      },
+      "pdfOption": {
+        "visa": "PDF presence with signature",
+        "u21": "PDF U21 presence",
+        "birthdate": "PDF presence with birth dates"
+      }
+    },
+    "group": {
+      "competitions": "Competitions",
+      "documents": "Documents",
+      "teams": "Teams",
+      "gamedays": "Gamedays / Phases",
+      "games": "Games",
+      "rankings": "Rankings",
+      "stats": "Statistics",
+      "groups": "Groups",
+      "events": "Events",
+      "clubs": "Clubs",
+      "athletes": "Athletes",
+      "surclassements": "Upgrades",
+      "refereesPool": "Referee pool",
+      "designations": "Appointments",
+      "reports": "Official reports",
+      "cardSuspensions": "Suspensions",
+      "presence": "Presence sheets",
+      "scoring": "Scoring",
+      "scrutineering": "Scrutineering",
+      "copy": "Copy",
+      "operations": "Operations",
+      "medals": "Medals",
+      "clubRanking": "Club ranking",
+      "tv": "TV",
+      "eventCache": "Event cache",
+      "users": "Users",
+      "journal": "Log",
+      "cms": "Editorial",
+      "rights": "Access rights",
+      "pdf": "PDF documents",
+      "pdfOption": "Presence sheet options"
+    },
+    "condition": {
+      "notLocked": "Not locked",
+      "statusOn": "Competition status ON",
+      "statusEnd": "Competition ended (END)",
+      "statusPending": "Only while the competition is pending (ATT)",
+      "notEnded": "Competition not ended",
+      "pastSeason": "Season older than the active one",
+      "emptyGroup": "Group without competition",
+      "perimeter": "Team of the perimeter, competition not locked",
+      "serverThreshold": "Threshold that api2 may change",
+      "publishedOnly": "Published items only"
+    },
+    "page_rights": "Rights of this page ({count})"
   }
 }

@@ -62,7 +62,7 @@ Convention de nommage des fichiers : [NAMING_CONVENTION.md](NAMING_CONVENTION.md
 ## 📐 [Spécifications app4](specs/)
 
 Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
-[COMMON_ADMIN_SPECS.md](specs/COMMON_ADMIN_SPECS.md), [DROITS_PAR_PROFIL.md](specs/DROITS_PAR_PROFIL.md),
+[COMMON_ADMIN_SPECS.md](specs/COMMON_ADMIN_SPECS.md), [DROITS_PAR_PROFIL.md](specs/DROITS_PAR_PROFIL.md), [FEATURE_ACCESS_RIGHTS_DISPLAY.md](specs/FEATURE_ACCESS_RIGHTS_DISPLAY.md),
 [MENU_REORGANIZATION.md](specs/MENU_REORGANIZATION.md), [DARK_MODE.md](specs/DARK_MODE.md),
 [PWA_AUTO_UPDATE.md](specs/PWA_AUTO_UPDATE.md), [TUTORIEL_ADMIN2.md](specs/TUTORIEL_ADMIN2.md),
 [PDF_GOTENBERG.md](specs/PDF_GOTENBERG.md) (génération PDF modernisée, api2 + Gotenberg),
@@ -132,6 +132,7 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - Index détaillé : [infrastructure/README.md](developer/infrastructure/README.md)
 
 ### [Travaux en cours](developer/in-progress/)
+- **[ACCESS_RIGHTS_USER_TESTS.md](developer/in-progress/ACCESS_RIGHTS_USER_TESTS.md)** - Affichage des droits admin2 : tests utilisateurs à passer
 - **[TARGET_ARCHITECTURE.md](developer/in-progress/TARGET_ARCHITECTURE.md)** - ⭐ Architecture cible et schéma fonctionnel de tous les chantiers (app2, app3, app4, scoring, incrustations, PDF, auth, infra) sur une page
 - **[PUBLIC_SITE_REDESIGN_STRATEGY.md](developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)** - Refonte du site public (WordPress + kp*.php → app3) : phases 1 à 4 livrées sur `beta.*` (17/10/2026), prochaine étape la bascule de `www`
 - **[PUBLIC_SITE_ROLLOUT_CHECKLIST.md](developer/in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md)** - Site public : tests et déploiement de chaque phase (commandes, résultats attendus)

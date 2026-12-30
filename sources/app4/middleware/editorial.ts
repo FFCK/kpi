@@ -4,7 +4,7 @@
  */
 export default defineNuxtRouteMiddleware((to) => {
   const authStore = useAuthStore()
-  const allowed = to.meta.editorialSuperAdmin ? authStore.isSuperAdmin : authStore.canEditContent
+  const allowed = authStore.can(to.meta.editorialSuperAdmin ? 'cms.site' : 'cms.view')
   if (!allowed) {
     return navigateTo('/')
   }

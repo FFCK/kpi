@@ -11,6 +11,7 @@ const { t } = useI18n()
 const api = useApi()
 const toast = useToast()
 const presenceStore = usePresenceStore()
+const authStore = useAuthStore()
 
 // Extract params from route
 const matchId = computed(() => parseInt(route.params.matchId as string))
@@ -681,7 +682,8 @@ const formatDate = (dateStr: string) => {
     </div>
 
     <!-- Link to team presence sheet -->
-    <div v-if="presenceStore.team" class="mt-4">
+    <div v-if="presenceStore.team && authStore.can('presence.teamView')" class="mt-4 flex items-center gap-2">
+      <RightsBadge perm="presence.teamView" />
       <NuxtLink
         :to="`/presence/team/${presenceStore.team.id}`"
         class="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200"

@@ -221,6 +221,7 @@ const statusClass = (statut: SurclassementStatus) => ({
       </span>
     </div>
 
+    <RightsBadge v-if="canCreate" perm="surclassements.manage" />
     <form v-if="canCreate" class="flex flex-wrap items-center gap-2 mb-4 text-sm" @submit.prevent="create">
       <AdminPlayerAutocomplete v-model="player" :placeholder="t('surclassements.player_placeholder')" class="w-72" />
       <select v-model="newStatus" :aria-label="t('athletes.surclassements.status')" :class="FIELD_CLASS">
@@ -289,7 +290,7 @@ const statusClass = (statut: SurclassementStatus) => ({
       </table>
     </div>
 
-    <AdminSurclassementCategoriesManager v-if="authStore.profile === 1" :categories="categories" @changed="Promise.all([load(), loadCategories()])" />
+    <AdminSurclassementCategoriesManager v-if="authStore.can('surclassements.categories')" :categories="categories" @changed="Promise.all([load(), loadCategories()])" />
 
     <AdminConfirmModal
       :open="pending !== null"

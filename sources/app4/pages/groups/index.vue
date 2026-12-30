@@ -415,6 +415,7 @@ const isLastInSection = (group: Group, sectionGroups: Group[]) => {
                   {{ t('groups.columns.competitions') }}
                 </th>
                 <th class="px-4 py-2 text-right text-sm font-medium text-header-600 dark:text-header-300 uppercase tracking-wider w-36">
+                  <RightsBadge perm="groups.delete" />
                   {{ t('groups.columns.actions') }}
                 </th>
               </tr>
@@ -505,7 +506,7 @@ const isLastInSection = (group: Group, sectionGroups: Group[]) => {
                       <UIcon name="heroicons:pencil-solid" class="w-6 h-6" />
                     </button>
                     <button
-                      v-if="authStore.isSuperAdmin && group.competitionCount === 0"
+                      v-if="authStore.can('groups.delete') && group.competitionCount === 0"
                       class="p-1.5 text-danger-600 dark:text-danger-300"
                       :title="t('common.delete')"
                       @click="openDeleteModal(group)"
@@ -609,7 +610,7 @@ const isLastInSection = (group: Group, sectionGroups: Group[]) => {
               {{ t('common.edit') }}
             </AdminActionButton>
             <AdminActionButton
-              v-if="authStore.isSuperAdmin && group.competitionCount === 0"
+              v-if="authStore.can('groups.delete') && group.competitionCount === 0"
               variant="danger"
               icon="heroicons:trash-solid"
               @click="openDeleteModal(group)"

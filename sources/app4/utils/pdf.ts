@@ -2,9 +2,10 @@
  * PDF documents (DOC/specs/PDF_GOTENBERG.md). Pure helpers, no Nuxt import: unit-tested with Vitest.
  *
  * The rights are checked by api2 (§ 6.4); these helpers only decide which links app4 shows (PDF-FRONT-04) and
- * build the URLs. Keep ADMIN_PDF_MAX_PROFILE in step with sources/api2/src/Pdf/PdfCatalog.php.
+ * build the URLs.
  */
-import { canManageScrutineering, isScrutineerProfile } from './scrutineering'
+import { allowsProfile } from './permissions'
+import { isScrutineerProfile } from './scrutineering'
 
 export type AdminPdfDocument =
   | 'teams-groups' | 'presence' | 'scrutineering-control' | 'referees-pool' | 'instances'
@@ -13,54 +14,22 @@ export type AdminPdfDocument =
 
 export type PdfOption = 'visa' | 'birthdate' | 'u21'
 
-/** Highest profile allowed for each admin document (§ 7: ROLE_ADMIN 2, ROLE_ORGANIZER 6, ROLE_VIEWER 8, ROLE_SCORER 9). */
-const ADMIN_PDF_MAX_PROFILE: Record<AdminPdfDocument, number> = {
-  'teams-groups': 8,
-  'presence': 8,
-  'scrutineering-control': 2,
-  'referees-pool': 2,
-  'instances': 8,
-  'games-list': 9,
-  'scoresheet': 9,
-  'ranking': 6,
-  'ranking-team-detail': 6,
-  'ranking-gameday-detail': 6,
-  'ranking-phases': 6,
-  'ranking-tiebreak': 6,
-  'stats': 8,
-  'cards': 6,
-  'schema': 8,
-  // National club ranking: profile 1 only (PAGE_CLASSEMENT_NATIONAL_CLUBS.md Q-1)
-  'club-ranking': 1,
-  // Values of the business rule catalogues: profile 1 only (FEATURE_RULES_CATALOG_PDF.md RCAT-12)
-  'rules-catalog': 1,
-}
-
 /** Catalogues of the `rules-catalog` document, in its order. Keep in step with the describers of api2 (RuleCatalogs). */
 export const RULE_CATALOGS = ['player-eligibility', 'surclassements', 'age-categories', 'scoring', 'card-suspensions', 'fair-play', 'event-natures', 'appeal-jury', 'medals', 'equipment', 'pdf-documents'] as const
 
 export type RuleCatalog = typeof RULE_CATALOGS[number]
 
-/** Options adding data to the presence sheet, with their own highest profile (§ 7.2, I2). */
-const OPTION_MAX_PROFILE: Record<PdfOption, number> = { visa: 6, u21: 6, birthdate: 2 }
-
-/** Documents the profile 10 gets on top of the linear hierarchy (presence and control of every team, I1). */
-const SCRUTINEER_DOCUMENTS: readonly AdminPdfDocument[] = ['presence', 'scrutineering-control']
-
+/** Rights of the access table (utils/permissions.ts, keys `pdf.*` and `pdfOption.*`). */
 export function canGetAdminPdf(profile: number, document: AdminPdfDocument, option?: PdfOption): boolean {
-  if (option && profile > OPTION_MAX_PROFILE[option]) {
+  if (option && !allowsProfile(`pdfOption.${option}`, profile)) {
     return false
   }
-  if (isScrutineerProfile(profile)) {
-    return SCRUTINEER_DOCUMENTS.includes(document) && !option
+  // The profile 10 gets the plain documents only (I1)
+  if (option && isScrutineerProfile(profile)) {
+    return false
   }
 
-  // ROLE_SCRUTINEER is outside the linear hierarchy: profiles 1–2 and 5 (and 10, above)
-  if (document === 'scrutineering-control') {
-    return canManageScrutineering(profile)
-  }
-
-  return profile <= ADMIN_PDF_MAX_PROFILE[document]
+  return allowsProfile(`pdf.${document}`, profile)
 }
 
 const LEGACY_ADMIN_PDF = /\/admin\/(Feuille[A-Za-z0-9]+\.php)$/

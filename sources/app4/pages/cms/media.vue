@@ -286,7 +286,7 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
           <UButton size="sm" @click="saveDetails">{{ t('common.save') }}</UButton>
           <UButton size="sm" variant="outline" icon="heroicons:arrow-path" @click="replaceInput?.click()">{{ t('cms.media.replace') }}</UButton>
           <input ref="replaceInput" type="file" class="sr-only" :accept="selected.mime" @change="replace">
-          <UButton v-if="authStore.canAdministerContent" size="sm" color="error" variant="ghost" icon="heroicons:trash" @click="remove">{{ t('common.delete') }}</UButton>
+          <UButton v-if="authStore.can('cms.delete')" size="sm" color="error" variant="ghost" icon="heroicons:trash" @click="remove">{{ t('common.delete') }}</UButton>
         </div>
         <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.media.replace_help') }}</p>
       </aside>

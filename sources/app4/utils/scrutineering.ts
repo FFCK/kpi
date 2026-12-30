@@ -1,15 +1,11 @@
 /**
  * Pure helpers of the scrutineering (DOC/specs/PAGE_SCRUTINEERING.md). No Nuxt import: unit-tested with Vitest.
  */
+import { allowsProfile } from './permissions'
 import type { EquipmentParameter, ScrutineeringContext, ScrutineeringPlayer, ScrutineeringTeam } from '~/types/scrutineering'
 
 /** Profile 10 "Contrôle équipement": scrutineering and presence sheets of every team of its competitions. */
 export const SCRUTINEER_PROFILE = 10
-const ADMIN_MAX_PROFILE = 2
-/** Profile 5 (CNA representative, referee manager) also manages the scrutineering (ADM-SCR-02, 2026-12-11). */
-const DELEGATE_PROFILE = 5
-const TEAMS_VIEW_MAX_PROFILE = 8
-const TEAM_PRESENCE_WRITE_MAX_PROFILE = 7
 
 export const EQUIPMENT_PARAMETERS: readonly EquipmentParameter[] = ['kayak_status', 'vest_status', 'helmet_status', 'paddle_count']
 const EQUIPMENT_MAX: Record<EquipmentParameter, number> = { kayak_status: 4, vest_status: 4, helmet_status: 4, paddle_count: 6 }
@@ -23,17 +19,17 @@ export function isScrutineerProfile(profile: number): boolean {
 
 /** Scrutineering screens: profiles 1–2, 5 and the profile 10 (ADM-SCR-02). */
 export function canManageScrutineering(profile: number): boolean {
-  return profile <= ADMIN_MAX_PROFILE || profile === DELEGATE_PROFILE || isScrutineerProfile(profile)
+  return allowsProfile('scrutineering.manage', profile)
 }
 
 /** Teams page (read only for the profile 10, its entry to the scrutineering) (ADM-SCR-01). */
 export function canViewTeams(profile: number): boolean {
-  return profile <= TEAMS_VIEW_MAX_PROFILE || isScrutineerProfile(profile)
+  return allowsProfile('teams.view', profile)
 }
 
 /** Team presence sheet edition: profiles ≤ 7 and the profile 10 (ADM-SCR-05). */
 export function canWriteTeamPresence(profile: number): boolean {
-  return profile <= TEAM_PRESENCE_WRITE_MAX_PROFILE || isScrutineerProfile(profile)
+  return allowsProfile('presence.teamWrite', profile)
 }
 
 /** Value after a click: statuses cycle 0 → 4 → 0, paddles 0 → 6 → 0 (ADM-SCR-08). */
