@@ -34,6 +34,14 @@ class AdminGamesController extends AbstractController
     /** Équipe affichée entre parenthèses pour un officiel désigné proposé dans le pool (ARB-POOL-01). */
     private const DESIGNATED_POOL_LABEL = 'Pool';
 
+    /**
+     * A match scored at the console lives in scoring_live_state until its closure writes
+     * kp_match (PAGE_SCORING.md §0.2): every read of its status must overlay that state.
+     */
+    private const LIVE_STATE_JOIN = 'LEFT JOIN scoring_live_state s ON s.id_match = m.Id';
+    private const LIVE_STATE_COLUMNS = 's.statut AS live_Statut, s.periode AS live_Periode,
+        s.score_a AS live_ScoreDetailA, s.score_b AS live_ScoreDetailB';
+
     public function __construct(
         private readonly Connection $connection,
         private readonly EventCacheService $eventCache,
@@ -43,6 +51,24 @@ class AdminGamesController extends AbstractController
         private readonly GamedayRefereeOfficials $gamedayRefereeOfficials,
         private readonly RenumberedMatches $renumberedMatches,
     ) {
+    }
+
+    /**
+     * @param array<string,mixed> $row kp_match row selected with LIVE_STATE_COLUMNS
+     *
+     * @return array<string,mixed>
+     */
+    private static function withLiveState(array $row): array
+    {
+        if ($row['live_Statut'] === null) {
+            return $row;
+        }
+
+        foreach (['Statut', 'Periode', 'ScoreDetailA', 'ScoreDetailB'] as $column) {
+            $row[$column] = (string) $row["live_$column"];
+        }
+
+        return $row;
     }
 
     /**
@@ -237,6 +263,7 @@ class AdminGamesController extends AbstractController
                        m.Arbitre_principal, m.Matric_arbitre_principal,
                        m.Arbitre_secondaire, m.Matric_arbitre_secondaire,
                        m.Timeshoot,
+                       " . self::LIVE_STATE_COLUMNS . ",
                        j.Code_competition, j.Phase, j.Niveau, j.Etape, j.Lieu,
                        j.Libelle AS LibelleJournee,
                        c.Soustitre2, c.Code_typeclt, c.Statut AS CompetitionStatut,
@@ -247,12 +274,16 @@ class AdminGamesController extends AbstractController
                 LEFT JOIN kp_competition c ON j.Code_competition = c.Code AND j.Code_saison = c.Code_saison
                 LEFT JOIN kp_competition_equipe cea ON m.Id_equipeA = cea.Id
                 LEFT JOIN kp_competition_equipe ceb ON m.Id_equipeB = ceb.Id
+                " . self::LIVE_STATE_JOIN . "
                 $joinEvent
                 $whereClause
                 ORDER BY $orderBy"
                 . ($limit > 0 ? " LIMIT " . (int) $limit . " OFFSET " . (int) $offset : '');
 
-        $rows = $this->connection->prepare($sql)->executeQuery($params)->fetchAllAssociative();
+        $rows = array_map(
+            self::withLiveState(...),
+            $this->connection->prepare($sql)->executeQuery($params)->fetchAllAssociative()
+        );
 
         // Check user authorization per match (based on journee filter)
         $allowedJournees = $user?->getAllowedJournees();
@@ -350,18 +381,22 @@ class AdminGamesController extends AbstractController
         $sql = "SELECT m.*, j.Code_competition, j.Phase, j.Niveau, j.Etape, j.Lieu,
                        j.Libelle AS LibelleJournee, j.Code_saison, j.Type AS JourneeType,
                        c.Soustitre2, c.Code_typeclt, c.Statut AS CompetitionStatut,
-                       cea.Libelle AS equipeA, ceb.Libelle AS equipeB
+                       cea.Libelle AS equipeA, ceb.Libelle AS equipeB,
+                       " . self::LIVE_STATE_COLUMNS . "
                 FROM kp_match m
                 INNER JOIN kp_journee j ON m.Id_journee = j.Id
                 LEFT JOIN kp_competition c ON j.Code_competition = c.Code AND j.Code_saison = c.Code_saison
                 LEFT JOIN kp_competition_equipe cea ON m.Id_equipeA = cea.Id
                 LEFT JOIN kp_competition_equipe ceb ON m.Id_equipeB = ceb.Id
+                " . self::LIVE_STATE_JOIN . "
                 WHERE m.Id = ?";
         $row = $this->connection->prepare($sql)->executeQuery([$id])->fetchAssociative();
 
         if (!$row) {
             return $this->json(['message' => 'Game not found'], Response::HTTP_NOT_FOUND);
         }
+
+        $row = self::withLiveState($row);
 
         return $this->json([
             'id' => (int) $row['Id'],
@@ -850,7 +885,12 @@ class AdminGamesController extends AbstractController
         }
 
         $row = $this->connection->prepare(
-            "SELECT m.Id, m.Id_journee, m.Statut, m.Periode, j.Code_saison, j.Code_competition FROM kp_match m INNER JOIN kp_journee j ON m.Id_journee = j.Id WHERE m.Id = ?"
+            "SELECT m.Id, m.Id_journee, m.Statut, m.Periode, m.ScoreDetailA, m.ScoreDetailB,
+                    j.Code_saison, j.Code_competition, " . self::LIVE_STATE_COLUMNS . "
+             FROM kp_match m
+             INNER JOIN kp_journee j ON m.Id_journee = j.Id
+             " . self::LIVE_STATE_JOIN . "
+             WHERE m.Id = ?"
         )->executeQuery([$id])->fetchAssociative();
 
         if (!$row) {
@@ -860,6 +900,7 @@ class AdminGamesController extends AbstractController
         if ($err = $this->assertJourneeAuthorized((int) $row['Id_journee'], $user)) return $err;
         if ($err = $this->assertCompetitionNotEnded($row['Code_competition'], $row['Code_saison'])) return $err;
 
+        $row = self::withLiveState($row);
         $newValue = match ($row['Statut'] ?? 'ATT') {
             'ATT' => 'ON',
             'ON' => 'END',

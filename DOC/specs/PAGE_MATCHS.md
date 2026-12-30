@@ -730,6 +730,12 @@ Après l'enregistrement, le formulaire est réinitialisé avec les valeurs suiva
 | Données liées | Affiche `Periode` et `ScoreDetailA - ScoreDetailB` quand ON ou END |
 | Endpoint API2 | `PATCH /admin/games/{id}/statut` |
 
+**Match saisi à la console de scoring** ([PAGE_SCORING.md](PAGE_SCORING.md) §0.2) : `kp_match` n'est écrit qu'à la clôture.
+
+- [ ] La liste et le détail affichent le statut, la période et le score de `scoring_live_state`.
+- [ ] Un match jamais saisi à la console affiche les valeurs de `kp_match`.
+- [ ] Le clic sur le badge part du statut affiché (En cours → Terminé).
+
 ### 8.5 Imprimé
 
 | Propriété | Valeur |
