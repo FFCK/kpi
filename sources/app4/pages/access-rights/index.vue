@@ -28,7 +28,7 @@ const groups = computed(() => {
 
 const has = (key: PermissionKey, level: number) => permissionRule(key).profiles.includes(level)
 const conditionText = (key: PermissionKey) =>
-  [conditionLabel(key), permissionRule(key).mainProfile ? t('rights.main_profile') : ''].filter(Boolean).join(' — ')
+  conditionLabel(key)
 </script>
 
 <template>

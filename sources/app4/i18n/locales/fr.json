@@ -4519,7 +4519,6 @@
     "show": "Afficher les droits",
     "page_access": "Accès à cette page :",
     "editor": "Rédacteur",
-    "main_profile": "Profil principal (le mandat est ignoré)",
     "matrix_title": "Matrice des droits",
     "matrix_notice": "Cette matrice décrit l’interface d’administration. api2 applique ses propres contrôles et le périmètre de chaque utilisateur.",
     "search": "Rechercher",

@@ -508,7 +508,10 @@ onMounted(() => {
                   role="switch"
                   :aria-checked="rightsMode.active.value"
                   data-testid="rights-mode-toggle"
-                  class="w-full flex items-center gap-3 px-4 py-3 text-base text-header-900 dark:text-header-200 hover:bg-header-50 dark:hover:bg-header-800 border-b border-header-200 dark:border-header-800"
+                  class="w-full flex items-center gap-3 px-4 py-3 text-base border-b border-header-200 dark:border-header-800"
+                  :class="rightsMode.active.value
+                    ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200'
+                    : 'text-header-900 dark:text-header-200 hover:bg-header-50 dark:hover:bg-header-800'"
                   @click="rightsMode.toggle()"
                 >
                   <UIcon name="heroicons:key" class="w-6 h-6" />
@@ -723,7 +726,8 @@ onMounted(() => {
             type="button"
             role="switch"
             :aria-checked="rightsMode.active.value"
-            class="mt-3 w-full flex items-center gap-2 py-2 text-sm text-header-200"
+            class="mt-3 w-full flex items-center gap-2 py-2 text-sm"
+            :class="rightsMode.active.value ? 'rounded px-2 bg-purple-950 text-purple-200 ring-1 ring-purple-700' : 'text-header-200'"
             @click="rightsMode.toggle()"
           >
             <UIcon name="heroicons:key" class="w-5 h-5" />

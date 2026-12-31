@@ -4507,7 +4507,6 @@
     "show": "Show access rights",
     "page_access": "Access to this page:",
     "editor": "Editor",
-    "main_profile": "Main profile (mandate ignored)",
     "matrix_title": "Access rights matrix",
     "matrix_notice": "This matrix describes the administration interface. api2 applies its own checks and the perimeter of each user.",
     "search": "Search",

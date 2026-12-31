@@ -40,8 +40,8 @@ describe('rights mode', () => {
     return wrapper
   }
 
-  it('ADM-RGT-10: the switch is offered to a main profile 1 only, with or without a mandate', async () => {
-    for (const [main, effective, offered] of [[1, null, true], [1, 5, true], [2, null, false], [3, 1, false]] as const) {
+  it('ADM-RGT-10: the switch is offered to an effective profile 1 only', async () => {
+    for (const [main, effective, offered] of [[1, null, true], [1, 2, false], [2, null, false], [3, 1, true]] as const) {
       signIn(main, effective)
       const wrapper = await openUserMenu()
       expect([main, effective, wrapper.find('[data-testid="rights-mode-toggle"]').exists()]).toEqual([main, effective, offered])
@@ -72,6 +72,13 @@ describe('rights mode', () => {
     expect(wrapper.find('[data-testid="rights-badge"]').exists()).toBe(false)
   })
 
+  it('ADM-RGT-13: a mandate below 1 hides the badges of a remembered choice', async () => {
+    setMode(true)
+    signIn(1, 2)
+    const wrapper = await mountHeader()
+    expect(wrapper.find('[data-testid="rights-badge"]').exists()).toBe(false)
+  })
+
   it('ADM-RGT-14: a badge names the right and its profiles, and keeps the click to itself', async () => {
     setMode(true)
     signIn(1)
@@ -91,8 +98,8 @@ describe('rights mode', () => {
 })
 
 describe('rights matrix', () => {
-  it('ADM-RGT-20: sends another main profile back to the home page, without menu entry', async () => {
-    signIn(2)
+  it.each([[2, null], [1, 2]])('ADM-RGT-20: sends the profile %s (mandate %s) back to the home page, without menu entry', async (main, mandate) => {
+    signIn(main, mandate)
     await mountSuspended(MatrixPage, { global })
     expect(navigateTo).toHaveBeenCalledWith('/')
     const header = await mountHeader()

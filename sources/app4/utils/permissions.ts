@@ -18,8 +18,6 @@ export interface PermissionRule {
   profiles: readonly number[]
   /** Capability that also opens the right, whatever the profile. */
   capability?: 'editor'
-  /** Read on the main profile, ignoring the active mandate. */
-  mainProfile?: boolean
   condition?: RuleCondition
 }
 
@@ -156,7 +154,7 @@ export const PERMISSIONS = {
   'cms.photoOfDay': rule(ADMINS),
   'cms.site': rule(SUPER_ADMIN),
 
-  'rights.view': rule(SUPER_ADMIN, { mainProfile: true }),
+  'rights.view': rule(SUPER_ADMIN),
 
   // Admin PDF documents. Keep in step with sources/api2/src/Pdf/PdfCatalog.php (PDF_GOTENBERG.md § 7).
   'pdf.teams-groups': rule(upTo(8)),
@@ -192,7 +190,6 @@ export interface PermissionSubject {
   /** Effective profile (active mandate, else main profile) */
   profile: number
   /** Main profile of the account */
-  mainProfile: number
   capabilities?: readonly string[]
 }
 
@@ -202,9 +199,9 @@ export function allowsProfile(key: PermissionKey, profile: number): boolean {
 }
 
 export function isAllowed(key: PermissionKey, subject: PermissionSubject): boolean {
-  const { profiles, capability, mainProfile } = permissionRule(key)
+  const { profiles, capability } = permissionRule(key)
   if (capability && subject.capabilities?.includes(capability)) return true
-  return profiles.includes(mainProfile ? subject.mainProfile : subject.profile)
+  return profiles.includes(subject.profile)
 }
 
 /** Highest level of the hierarchy that has the right, for the thresholds that api2 may override. */
@@ -212,11 +209,25 @@ export const maxProfileOf = (key: PermissionKey): number => Math.max(...permissi
 
 /** Short text of a badge: « 1 », « ≤3 », « ≤8 −7 », « ≤2 +5 +10 », « ≤2 +R* » (§ 4.1 of the spec). */
 export function profilesLabel(key: PermissionKey): string {
-  const { profiles, capability, mainProfile, condition } = permissionRule(key)
-  const parts = hierarchyLabel(profiles.filter(level => level <= HIERARCHY_MAX))
-  parts.push(...profiles.filter(level => level > HIERARCHY_MAX).map(level => `+${level}`))
+  const { profiles, capability, condition } = permissionRule(key)
+  const parts = levelsLabel(profiles)
   if (capability === 'editor') parts.push('+R')
-  return `${parts.join(' ')}${condition ? '*' : ''}${mainProfile ? 'P' : ''}`
+  return `${parts.join(' ')}${condition ? '*' : ''}`
+}
+
+/**
+ * Shortest reading of a list of profiles: « ≤9 » for every level up to 9, « ≠7 » for all of them but one, otherwise
+ * the range of the hierarchy followed by the levels outside it.
+ */
+function levelsLabel(levels: readonly number[]): string[] {
+  const max = Math.max(...levels)
+  if (levels.length === max) return [max === 1 ? '1' : `≤${max}`]
+  const excluded = PROFILE_LEVELS.filter(level => !levels.includes(level))
+  if (excluded.length === 1) return [`≠${excluded[0]}`]
+  return [
+    ...hierarchyLabel(levels.filter(level => level <= HIERARCHY_MAX)),
+    ...levels.filter(level => level > HIERARCHY_MAX).map(level => `+${level}`)
+  ]
 }
 
 function hierarchyLabel(levels: readonly number[]): string[] {

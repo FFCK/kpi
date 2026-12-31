@@ -47,7 +47,6 @@ Chaque entrée a :
 | clé | `<page>.<action>`, ex. `rankings.unpublish` |
 | `profiles` | liste explicite des niveaux (1 à 10) |
 | `capability` | capacité qui ouvre aussi le droit (`editor`), facultatif |
-| `mainProfile` | `true` si le droit se lit sur le profil **principal** et non sur le mandat actif (cas actuel de `isSuperAdmin`) |
 | `condition` | clé i18n d'une condition d'état (ex. « compétition au statut ON »), facultatif |
 
 Le libellé (`rights.perm.<clé>`) et la page (`rights.group.<page>`) se déduisent de la clé.
@@ -61,8 +60,11 @@ valeur par défaut (2).
 
 ## 4. Mode droits
 
-- Interrupteur « Afficher les droits » dans le menu utilisateur, visible du seul profil principal 1. Il reste visible
-  sous un mandat de niveau inférieur, pour vérifier les droits en « simulant » ce profil.
+- Interrupteur « Afficher les droits » dans le menu utilisateur, visible du seul profil 1 **effectif** : sous un
+  mandat d'un autre niveau, ni interrupteur, ni pastille, ni matrice (retour de recette du 2026-12-30 ; ils restaient
+  auparavant disponibles pour le profil principal 1).
+- Les blocs « Accès à cette page » et « Droits de cette page » reprennent la couleur violette des pastilles, comme
+  l'interrupteur « Afficher les droits » quand il est activé (bureau et mobile).
 - Désactivé par défaut ; le choix est mémorisé sur l'appareil (`localStorage`).
 - Activé : une pastille accompagne chaque élément protégé affiché (entrées de menu, tuiles d'accueil, titres de
   page, boutons, actions en masse, en-têtes de colonne, blocs). Une seule pastille par colonne, pas une par ligne.
@@ -78,12 +80,12 @@ Calculé à partir de `profiles`, jamais saisi à la main.
 |---|---|
 | 1 | `1` |
 | 1 à 3 | `≤3` |
-| 1 à 8 sauf 7 | `≤8 −7` |
-| 1 à 8 et 10 | `≤8 +10` |
+| 1 à 9 (tous les niveaux jusqu'au dernier, sans trou) | `≤9` |
+| tous sauf un (ici 7) | `≠7` |
+| 1 à 6 et 8 | `≤8 −7` |
 | 1, 2, 5, 10 | `≤2 +5 +10` |
 | 1, 2 ou capacité Rédacteur | `≤2 +R` |
 | droit conditionnel | suffixe `*` |
-| droit lu sur le profil principal | suffixe `P` |
 
 ### 4.2 Détail
 
@@ -94,7 +96,7 @@ lien (la toucher ne déclenche pas l'action).
 ## 5. Page matrice des droits
 
 - Route `/access-rights`, menu **Administration > Droits > Matrice des droits**.
-- Réservée au profil principal 1 (menu et accès direct par URL), indépendamment du mode droits.
+- Réservée au profil 1 effectif (menu et accès direct par URL), indépendamment du mode droits.
 - Lignes : toutes les entrées de la table, groupées par page, dans l'ordre du menu.
 - Colonnes : libellé, profils 1 à 10 (✅ ou vide), Rédacteur, condition. En-têtes et première colonne fixes au
   défilement.
@@ -110,7 +112,7 @@ lien (la toucher ne déclenche pas l'action).
 | ID | Critère |
 |---|---|
 | ADM-RGT-01 | `can(clé)` est vrai si et seulement si le profil effectif est dans `profiles`, ou si l'utilisateur a la `capability` de l'entrée. |
-| ADM-RGT-02 | Une entrée `mainProfile` est évaluée sur le profil principal, même sous mandat. |
+| ADM-RGT-02 | Tout droit, mode droits compris, est évalué sur le profil effectif (mandat actif). |
 | ADM-RGT-03 | Le libellé respecte chaque ligne du § 4.1. |
 | ADM-RGT-04 | Toute entrée a un libellé et un groupe traduits en FR et EN, et toute condition a sa traduction. |
 | ADM-RGT-05 | Aucune comparaison de profil ne subsiste hors de la table (test qui parcourt les sources, avec liste d'exceptions justifiées : règles sur les valeurs). |
@@ -120,17 +122,17 @@ lien (la toucher ne déclenche pas l'action).
 
 | ID | Critère |
 |---|---|
-| ADM-RGT-10 | L'interrupteur n'apparaît que pour un profil principal 1, mandat actif ou non. |
+| ADM-RGT-10 | L'interrupteur n'apparaît que pour un profil effectif 1. |
 | ADM-RGT-11 | Mode désactivé (défaut) : aucune pastille dans le DOM. |
 | ADM-RGT-12 | Mode activé : les entrées de menu protégées portent la pastille de leur clé. |
-| ADM-RGT-13 | Le choix survit au rechargement ; il est sans effet pour un autre compte non profil 1 sur le même appareil. |
+| ADM-RGT-13 | Le choix survit au rechargement ; il est sans effet sous un mandat d'un autre niveau, et pour un autre compte non profil 1 sur le même appareil. |
 | ADM-RGT-14 | Le détail s'ouvre au survol, au focus et au toucher ; toucher la pastille ne déclenche pas l'action voisine. |
 
 ### Matrice (Vitest `nuxt`)
 
 | ID | Critère |
 |---|---|
-| ADM-RGT-20 | Un profil principal autre que 1 est redirigé vers l'accueil et ne voit pas l'entrée de menu. |
+| ADM-RGT-20 | Un profil effectif autre que 1 est redirigé vers l'accueil et ne voit pas l'entrée de menu. |
 | ADM-RGT-21 | La page affiche une ligne par entrée de la table. |
 | ADM-RGT-22 | Le filtre « profil 7 » ne garde que les entrées dont la liste contient 7. |
 | ADM-RGT-23 | La recherche filtre sur le libellé traduit, sans tenir compte de la casse ni des accents. |

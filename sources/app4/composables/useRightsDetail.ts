@@ -10,11 +10,10 @@ export function useRightsDetail() {
     return condition ? t(`rights.condition.${condition}`) : ''
   }
   const profileNames = (key: PermissionKey): string[] => {
-    const { profiles, capability, mainProfile } = permissionRule(key)
+    const { profiles, capability } = permissionRule(key)
     const names = PROFILE_LEVELS.filter(level => profiles.includes(level))
       .map(level => t(`users.profiles.${level}`))
     if (capability) names.push(t('rights.editor'))
-    if (mainProfile) names.push(t('rights.main_profile'))
     return names
   }
 

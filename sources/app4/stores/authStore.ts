@@ -35,15 +35,10 @@ export const useAuthStore = defineStore('auth', {
       return state.effectiveProfile ?? state.user?.profile ?? 99
     },
 
-    // Right of the access table (utils/permissions.ts), on the effective profile unless the rule says otherwise
+    // Right of the access table (utils/permissions.ts), on the effective profile
     can(): (key: PermissionKey) => boolean {
-      const subject = { profile: this.profile, mainProfile: this.user?.profile ?? 99, capabilities: this.user?.capabilities }
+      const subject = { profile: this.profile, capabilities: this.user?.capabilities }
       return key => isAllowed(key, subject)
-    },
-
-    // Account whose main profile is 1: rights mode and rights matrix, also under a mandate
-    isMainSuperAdmin(): boolean {
-      return this.can('rights.view')
     },
 
     // Whether user has mandates available
