@@ -57,22 +57,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Connexion et retry : scripts/deploy/ssh-deploy.sh (testé par `make ci_scripts_test`).
-  # Le `dial tcp: i/o timeout` récurrent vient de l'IP de la machine GitHub (plages Azure
-  # partagées) : rejouer sur la MÊME machine ne sert à rien, c'est pourquoi le retry est
-  # un JOB à part (nouvelle machine, autre IP). Le script sonde d'abord la connexion
-  # (`ssh … true`, 3 essais) et ne lance le wrapper qu'une fois connecté : un serveur
-  # injoignable (result=unreachable) n'a rien reçu, il ne déclenche donc PAS de revert.
-  # Le wrapper peut être rejoué sans risque (snapshot + reset --hard + rollback auto).
-  deploy:
+  resolve:
     runs-on: ubuntu-latest
-    # ← charge les secrets SSH_* + DEPLOY_PATH scopés à la préprod. Un job ne peut
-    #   PAS lire les secrets de l'environment `production`.
-    environment: preprod
-    timeout-minutes: 25
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
-      result: ${{ steps.ssh.outputs.result }}
     steps:
       - name: Résoudre le SHA à déployer
         id: sha
@@ -90,10 +78,43 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Déploiement préprod du SHA $sha"
 
+  # Lot L3 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 6.2) : app2, app3 et app4 sont construites ICI, une fois,
+  # sans valeur propre à un environnement ; le VPS ne fait plus que vérifier, ranger et basculer. La prod
+  # réutilise cet artifact (deploy-prod.yml). Un échec de build n'a rien touché sur le serveur : pas de revert.
+  build:
+    needs: resolve
+    uses: ./.github/workflows/build-releases.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  # Connexion et retry : scripts/deploy/ssh-deploy.sh (testé par `make ci_scripts_test`).
+  # Le `dial tcp: i/o timeout` récurrent vient de l'IP de la machine GitHub (plages Azure
+  # partagées) : rejouer sur la MÊME machine ne sert à rien, c'est pourquoi le retry est
+  # un JOB à part (nouvelle machine, autre IP). Le script sonde d'abord la connexion
+  # (`ssh … true`, 3 essais), copie les archives, et ne lance le wrapper qu'ensuite : un
+  # serveur injoignable ou une copie ratée (result=unreachable) n'a rien déployé, il ne
+  # déclenche donc PAS de revert.
+  # Le wrapper peut être rejoué sans risque (snapshot + reset --hard + rollback auto).
+  deploy:
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    # ← charge les secrets SSH_* + DEPLOY_PATH scopés à la préprod. Un job ne peut
+    #   PAS lire les secrets de l'environment `production`.
+    environment: preprod
+    timeout-minutes: 25
+    outputs:
+      result: ${{ steps.ssh.outputs.result }}
+    steps:
       - name: Récupérer le script de déploiement
         uses: actions/checkout@v4
         with:
           sparse-checkout: scripts/deploy
+
+      - name: Récupérer les builds
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
 
       # Injoignable : le job réussit quand même (avertissement), c'est `deploy-retry`
       # qui retente. Wrapper en échec : le job échoue → revert.
@@ -104,10 +125,10 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
-          SHA: ${{ steps.sha.outputs.sha }}
+          SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set +e
-          scripts/deploy/ssh-deploy.sh preprod "$SHA"
+          scripts/deploy/ssh-deploy.sh preprod "$SHA" --artifacts "$RUNNER_TEMP/releases"
           code=$?
           if [ "$code" -eq 1 ] && grep -qx 'result=unreachable' "$GITHUB_OUTPUT"; then
             echo "::warning::VPS injoignable depuis cette machine : nouvel essai depuis une autre machine (job deploy-retry)"
@@ -116,7 +137,7 @@ jobs:
           exit "$code"
 
   deploy-retry:
-    needs: deploy
+    needs: [resolve, build, deploy]
     if: needs.deploy.outputs.result == 'unreachable'
     runs-on: ubuntu-latest
     environment: preprod
@@ -129,6 +150,12 @@ jobs:
         with:
           sparse-checkout: scripts/deploy
 
+      - name: Récupérer les builds
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
+
       - name: Déployer via SSH (wrapper VPS) — nouvelle machine
         id: ssh
         env:
@@ -136,8 +163,8 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
-          SHA: ${{ needs.deploy.outputs.sha }}
-        run: scripts/deploy/ssh-deploy.sh preprod "$SHA"
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: scripts/deploy/ssh-deploy.sh preprod "$SHA" --artifacts "$RUNNER_TEMP/releases"
 
   # --- Revert automatique quand le déploiement a échoué --------------------
   #
@@ -160,7 +187,7 @@ jobs:
   # Le job de déploiement ne récupère que scripts/deploy : ce checkout complet est
   # nécessaire, avec `fetch-depth: 0` pour que `git revert` dispose de l'historique.
   revert:
-    needs: [deploy, deploy-retry]
+    needs: [resolve, deploy, deploy-retry]
     if: always() && (needs.deploy.outputs.result == 'failed' || needs.deploy-retry.outputs.result == 'failed')
     runs-on: ubuntu-latest
     steps:
@@ -176,7 +203,7 @@ jobs:
           # Le SHA est déjà validé `^[0-9a-f]{40}$` par l'étape « Résoudre le SHA »,
           # mais on le passe par l'environnement plutôt que de l'interpoler dans le
           # `run:` — règle du projet, sans exception (anti-injection).
-          BAD_SHA: ${{ needs.deploy.outputs.sha }}
+          BAD_SHA: ${{ needs.resolve.outputs.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail

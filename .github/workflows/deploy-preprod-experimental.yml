@@ -45,9 +45,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  resolve:
     runs-on: ubuntu-latest
-    environment: preprod
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      branch: ${{ steps.input.outputs.branch }}
+      ttl: ${{ steps.input.outputs.ttl }}
     steps:
       # Validation AVANT tout usage. Les entrées `workflow_dispatch` sont du
       # texte libre : sans ça, une valeur comme `x; rm -rf /` finirait dans une
@@ -115,35 +118,87 @@ jobs:
             echo "\`main\` automatiquement à expiration."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Même mécanique de retry que deploy-preprod.yml : l'aléa réseau connu
-      # (`dial tcp: i/o timeout`) frappe l'ÉTABLISSEMENT de la connexion, avant
-      # que le wrapper démarre. Le wrapper est rejouable (snapshot + reset --hard
-      # + rebuild + smoke + rollback), donc réessayer est sans risque.
+  # Lot L3 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 6.2) : builds faits ici, le VPS ne fait plus que vérifier,
+  # ranger, déposer le bandeau et basculer. Une branche antérieure au lot L3 est construite quand même : son
+  # wrapper ignore alors les archives et construit sur le VPS (repli).
+  build:
+    needs: resolve
+    uses: ./.github/workflows/build-releases.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  # Même mécanique que deploy-preprod.yml (scripts/deploy/ssh-deploy.sh) : l'aléa réseau connu
+  # (`dial tcp: i/o timeout`) frappe l'ÉTABLISSEMENT de la connexion, avant que le wrapper démarre ; le
+  # nouvel essai part d'une autre machine (job deploy-retry). Le wrapper est rejouable (snapshot + reset
+  # --hard + smoke + rollback), donc réessayer est sans risque. Branche et TTL sont revalidés par le script
+  # et par le wrapper.
+  deploy:
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    environment: preprod
+    timeout-minutes: 25
+    outputs:
+      result: ${{ steps.ssh.outputs.result }}
+    steps:
+      - name: Récupérer le script de déploiement (version de main)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy
+
+      - name: Récupérer les builds
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
+
       - name: Déployer via SSH (wrapper VPS) — tentative 1
-        id: deploy1
-        continue-on-error: true
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          timeout: 60s
-          command_timeout: 20m
-          script: /home/deploy/deploy-wrapper.sh preprod ${{ steps.sha.outputs.sha }} --experimental --branch ${{ steps.input.outputs.branch }} --ttl ${{ steps.input.outputs.ttl }}
+        id: ssh
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          BRANCH: ${{ needs.resolve.outputs.branch }}
+          TTL: ${{ needs.resolve.outputs.ttl }}
+        run: |
+          set +e
+          scripts/deploy/ssh-deploy.sh preprod "$SHA" --artifacts "$RUNNER_TEMP/releases" \
+            --experimental --branch "$BRANCH" --ttl "$TTL"
+          code=$?
+          if [ "$code" -eq 1 ] && grep -qx 'result=unreachable' "$GITHUB_OUTPUT"; then
+            echo "::warning::VPS injoignable depuis cette machine : nouvel essai depuis une autre machine (job deploy-retry)"
+            exit 0
+          fi
+          exit "$code"
 
-      - name: Pause avant retry
-        if: steps.deploy1.outcome == 'failure'
-        run: sleep 20
-
-      - name: Déployer via SSH (wrapper VPS) — retry
-        if: steps.deploy1.outcome == 'failure'
-        uses: appleboy/ssh-action@v1
+  deploy-retry:
+    needs: [resolve, build, deploy]
+    if: needs.deploy.outputs.result == 'unreachable'
+    runs-on: ubuntu-latest
+    environment: preprod
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le script de déploiement (version de main)
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          timeout: 60s
-          command_timeout: 20m
-          script: /home/deploy/deploy-wrapper.sh preprod ${{ steps.sha.outputs.sha }} --experimental --branch ${{ steps.input.outputs.branch }} --ttl ${{ steps.input.outputs.ttl }}
+          sparse-checkout: scripts/deploy
+
+      - name: Récupérer les builds
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
+
+      - name: Déployer via SSH (wrapper VPS) — nouvelle machine
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          BRANCH: ${{ needs.resolve.outputs.branch }}
+          TTL: ${{ needs.resolve.outputs.ttl }}
+        run: |
+          scripts/deploy/ssh-deploy.sh preprod "$SHA" --artifacts "$RUNNER_TEMP/releases" \
+            --experimental --branch "$BRANCH" --ttl "$TTL"

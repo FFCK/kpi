@@ -148,7 +148,7 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
 - **[DEPLOYMENT_DOWNTIME_STUDY.md](developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md)** - Étude : supprimer la coupure de service des déploiements (ordre des opérations, build sur GitHub, images GHCR, blue/green) et retrait de WordPress
-- **[DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md)** - Déploiement sans coupure, lot L2 : config d'exécution d'app2 et app4 (docker/.env guidé, préprod puis prod)
+- **[DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md)** - Déploiement sans coupure, lot L3 : builds faits sur GitHub, vérifiés et installés par le VPS (préprod, promotion en prod, clôture)
 - **[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](developer/in-progress/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md)** - Retrait de WordPress : checklist de mise en service (versement des médias en préprod puis en prod, archive, coupure, nettoyage)
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
 - **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision

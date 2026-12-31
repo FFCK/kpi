@@ -2,8 +2,10 @@
 
 > **Statut** : ✅ Lot L1 en prod depuis le 2026-12-20 (v3.0.6 ; KPI #509, #512, #513, #517 ; `vps-manager` #4),
 > bilans au § 7, checklist close : [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
-> Lot L2 : codé le 2026-12-20 (branche `feat/runtime-config-l2`, `vps-manager` `feat/runtime-config-l2`), checklist :
-> [DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](../developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md). Lot L3 : à faire.
+> ✅ Lot L2 en prod depuis le 2026-12-21 (KPI #526, #527 ; `vps-manager` #7, #8), RTC-01 à RTC-07 vérifiés, checklist
+> close : [DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md).
+> Lot L3 : codé le 2026-12-30 (branche `feat/github-builds-l3`, `vps-manager` `feat/github-builds-l3`), checklist :
+> [DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](../developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md).
 > **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md](../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md), pistes 1 et 2 avec
 > l'option B (config lue au démarrage pour app2 et app4).
 > **Périmètre** : dépôt KPI (Makefile, `scripts/deploy/`, `docker/`, app2, app4, app3, workflows) et dépôt
@@ -261,7 +263,8 @@ Nouveau **`.github/workflows/build-releases.yml`** (`on: workflow_call`, entrée
   environnement** (seulement `NODE_ENV=production`) ;
 - contrôles existants rejoués : `check-sw-prompt.mjs`, `check-html-shell.mjs` ;
 - archive `<app>-<sha>.tar.gz` du contenu de `.output/`, avec un fichier `RELEASE` (`app`, `sha`, date) et sa
-  somme SHA-256 ;
+  somme SHA-256 (`release.sh package`). L'outil d'archive est pris dans le commit du **workflow** (`main`), pas
+  dans celui qu'on construit : une branche expérimentale ou un tag antérieurs au lot L3 n'ont pas `package` ;
 - publication en *artifact* GitHub `releases-<sha>` (une archive par app + `SHA256SUMS`), **rétention 30 jours**.
 
 Les trois apps sont construites **à chaque fois**, qu'elles aient changé ou non : l'archive d'un SHA est complète
@@ -274,7 +277,10 @@ et ne dépend pas du diff.
 1. job `build` = appel de `build-releases.yml` avec le SHA à déployer ;
 2. job `deploy` (`needs: build`) : télécharge l'artifact, le copie sur le VPS par `scp` dans
    `/home/deploy/incoming/<sha>/`, avec la clé SSH déjà utilisée, puis lance
-   `deploy-wrapper.sh preprod <sha> --artifacts /home/deploy/incoming/<sha>`.
+   `deploy-wrapper.sh preprod <sha> --artifacts /home/deploy/incoming/<sha>`
+   (`scripts/deploy/ssh-deploy.sh … --artifacts <dossier>`, qui transmet aussi `--experimental --branch --ttl`).
+   Une copie ratée vaut `result=unreachable` : le wrapper n'a pas tourné, le job `deploy-retry` retente depuis une
+   autre machine et aucune PR de revert n'est ouverte. Un build en échec ne touche pas le serveur (pas de revert).
 
 Le VPS ne contacte jamais GitHub : **aucun jeton GitHub n'est stocké sur le serveur**.
 
@@ -290,11 +296,16 @@ Le VPS ne contacte jamais GitHub : **aucun jeton GitHub n'est stocké sur le ser
 
 ### 6.4 Côté VPS
 
-- `deploy-wrapper.sh` accepte `--artifacts <dossier>`. Il vérifie `SHA256SUMS`, puis, pour chaque archive, que le
-  `RELEASE` contenu porte **le même SHA** que celui demandé. Toute anomalie arrête le déploiement avant la moindre
-  modification, avec un message explicite.
-- Avec `--artifacts`, l'étape « builds » appelle `release_install` pour chacune des apps à mettre à jour.
-  Sans `--artifacts` (cron `--check-expiry`, appel manuel), elle appelle `release_build` (L1).
+- `deploy-wrapper.sh` accepte `--artifacts <dossier>`, et seulement `/home/deploy/incoming/<sha>`. Avant le
+  `git reset`, il lit `scripts/deploy/release.sh` dans le SHA cible (`git show`) et lance `release.sh verify` :
+  `SHA256SUMS` juste, les trois archives présentes, et le `RELEASE` de chacune porte **la même app et le même SHA**
+  que ceux demandés. Toute anomalie arrête le déploiement avant la moindre modification, avec un message explicite.
+- Un SHA dont `release.sh` ne sait pas installer (antérieur au lot L3, par exemple un retour à un vieux tag) ignore
+  les archives, avec un avertissement, et construit sur le VPS.
+- Avec `--artifacts`, l'étape « builds » appelle `release.sh install <app> <archive> <sha>` pour chacune des apps à
+  mettre à jour : extraction dans `.releases/.build-<id>/`, `installed_at` ajouté au `RELEASE`, `ASSETS` écrit,
+  puis renommage en `.releases/<id>/`. Sans `--artifacts` (cron `--check-expiry`, appel manuel), elle appelle
+  `release.sh build` (L1).
 - La sélection des apps reste celle du diff actuel. Une app inchangée n'est ni installée ni basculée.
 - Le mode expérimental dépose `experimental-flag.json` dans la version **après installation et avant bascule**.
 - `/home/deploy/incoming/<sha>/` est supprimé en fin de déploiement, qu'il réussisse ou non.
@@ -365,11 +376,13 @@ d'api2 (500 pendant le redémarrage de MariaDB).
 ### Lot L3
 
 - **ART-01** — Pour un SHA donné, `build-releases.yml` publie trois archives et un `SHA256SUMS`, chaque archive
-  contenant un `RELEASE` au bon SHA.
+  contenant un `RELEASE` au bon SHA (format testé par `release.test.mjs`, `package` ; artifact vérifié au premier
+  déploiement préprod).
 - **ART-02** — Un déploiement préprod avec `--artifacts` ne lance **aucun** `npm` ni `nuxt` sur le VPS
   (`ps -u deploy` pendant le déploiement, journal du wrapper).
 - **ART-03** — Un `SHA256SUMS` faux, ou une archive dont le `RELEASE` porte un autre SHA, arrête le déploiement
-  avant toute modification (code, versions actives et conteneurs inchangés).
+  avant toute modification (code, versions actives et conteneurs inchangés). Tests `release.test.mjs` (`verify`,
+  `install`) ; wrapper rejoué en préprod avec un `SHA256SUMS` faux.
 - **ART-04** — Un déploiement prod d'un SHA déjà déployé en préprod réutilise son artifact (le journal du run
   l'indique, aucun job de build). Sans artifact disponible, le build est relancé et le journal l'indique.
 - **ART-05** — Durée totale d'un déploiement préprod qui touche app2, app4 et app3 : **< 2 min** côté VPS

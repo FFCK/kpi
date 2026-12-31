@@ -14,6 +14,12 @@
 #   release.sh current  <app>              affiche l'<id> actif (vide si .output n'est pas un lien)
 #   release.sh prune    <app>              garde la version active et les 2 plus récentes autres
 #
+# Lot L3 (§ 6), builds faits sur GitHub :
+#   release.sh package  <app> <sha> <dir>     archive sources/<app>/.output dans <dir>/<app>-<sha>.tar.gz, avec un
+#                                             RELEASE (app, sha, date) ; affiche le chemin de l'archive
+#   release.sh verify   <dir> <sha>           contrôle SHA256SUMS et le RELEASE des trois archives ; ne touche à rien
+#   release.sh install  <app> <archive> <sha> range l'archive dans .releases/ (sans bascule) ; affiche l'<id>
+#
 # <id> = <AAAAMMJJHHMMSS>-<sha12> : l'ordre alphabétique est l'ordre chronologique.
 # Journal sur stderr, résultat (id) sur stdout. Variables : KPI_ROOT (racine du dépôt, défaut : celle du script),
 # RELEASE_KEEP (défaut 3), NODE_IMAGE (défaut node:22-alpine).
@@ -24,6 +30,9 @@ KPI_ROOT="${KPI_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"
 RELEASE_KEEP="${RELEASE_KEEP:-3}"
 NODE_IMAGE="${NODE_IMAGE:-node:22-alpine}"
 ASSETS_FILE="ASSETS"
+RELEASE_FILE="RELEASE"
+SUMS_FILE="SHA256SUMS"
+PACKAGED_APPS=(app2 app3 app4)
 
 log() { echo "[release] $*" >&2; }
 die() { echo "[release] ❌ $*" >&2; exit 1; }
@@ -60,6 +69,34 @@ ensure_owned() {
     log "reprise de propriété de $path (uid $uid)"
     docker run --rm -v "$(dirname "$path"):/w" alpine chown -R "$uid:$gid" "/w/$(basename "$path")" >&2
   fi
+}
+
+valid_full_sha() {
+  printf '%s' "$1" | grep -qE '^[0-9a-f]{40}$' || die "SHA invalide : '$1' (attendu : 40 caractères hexadécimaux)"
+}
+
+new_id() {
+  echo "$(date +%Y%m%d%H%M%S)-${1:0:12}"
+}
+
+archive_name() {
+  echo "$1-$2.tar.gz"
+}
+
+# Valeur d'une clé du RELEASE contenu dans une archive (vide si absente).
+archive_release_value() {
+  local archive="$1" key="$2"
+  tar -xzOf "$archive" "./$RELEASE_FILE" 2>/dev/null | sed -n "s/^$key=//p" | head -n 1
+}
+
+# L'archive est bien celle de <app> au commit <sha> : sinon arrêt, rien n'est modifié.
+check_archive() {
+  local app="$1" archive="$2" sha="$3" found
+  [ -f "$archive" ] || die "$app : archive introuvable : $archive"
+  found="$(archive_release_value "$archive" app)"
+  [ "$found" = "$app" ] || die "$app : l'archive $(basename "$archive") est celle de '${found:-?}'"
+  found="$(archive_release_value "$archive" sha)"
+  [ "$found" = "$sha" ] || die "$app : l'archive $(basename "$archive") porte le SHA '${found:-?}', pas $sha"
 }
 
 current_id() {
@@ -136,6 +173,56 @@ cmd_prune() {
   done < <(find "$dir/.releases" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\n' | LC_ALL=C sort -r)
 }
 
+cmd_package() {
+  local app="$1" sha="$2" out="$3" dir archive stage
+  dir="$(app_dir "$app")"
+  valid_full_sha "$sha"
+  [ -d "$dir/.output/public" ] || die "$app : pas de build dans $dir/.output (lancer nuxt generate / build)"
+  mkdir -p "$out"
+  archive="$(cd "$out" && pwd)/$(archive_name "$app" "$sha")"
+  stage="$(mktemp -d)"
+  # shellcheck disable=SC2064 # le chemin est figé maintenant, c'est voulu
+  trap "rm -rf '$stage'" EXIT
+  printf 'app=%s\nsha=%s\nbuilt_at=%s\n' "$app" "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$stage/$RELEASE_FILE"
+  # -h : .output peut être un lien (préprod/prod) ; l'archive contient toujours de vrais fichiers.
+  tar -czf "$archive" -h -C "$dir/.output" . -C "$stage" "./$RELEASE_FILE"
+  log "$app : archive $(basename "$archive") prête"
+  echo "$archive"
+}
+
+cmd_verify() {
+  local dir="$1" sha="$2" app
+  valid_full_sha "$sha"
+  [ -f "$dir/$SUMS_FILE" ] || die "$SUMS_FILE absent de $dir"
+  (cd "$dir" && sha256sum --check --strict --quiet "$SUMS_FILE" >&2) \
+    || die "$SUMS_FILE ne correspond pas aux archives de $dir"
+  for app in "${PACKAGED_APPS[@]}"; do
+    grep -qE "^[0-9a-f]{64} [ *]$(archive_name "$app" "$sha")\$" "$dir/$SUMS_FILE" \
+      || die "$app : $(archive_name "$app" "$sha") absente de $SUMS_FILE"
+    check_archive "$app" "$dir/$(archive_name "$app" "$sha")" "$sha"
+  done
+  log "archives de ${sha:0:12} vérifiées (${PACKAGED_APPS[*]})"
+}
+
+cmd_install() {
+  local app="$1" archive="$2" sha="$3" dir id work
+  dir="$(app_dir "$app")"
+  valid_full_sha "$sha"
+  check_archive "$app" "$archive" "$sha"
+  id="$(new_id "$sha")"
+  work="$dir/.releases/.build-$id"
+  mkdir -p "$work"
+  # shellcheck disable=SC2064 # le chemin est figé maintenant, c'est voulu
+  trap "rm -rf '$work'" EXIT
+  tar -xzf "$archive" -C "$work" --no-same-owner
+  [ -d "$work/public" ] || die "$app : l'archive ne contient pas public/"
+  printf 'installed_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$work/$RELEASE_FILE"
+  write_assets "$work"
+  mv "$work" "$dir/.releases/$id"
+  log "$app : version $id installée depuis $(basename "$archive")"
+  echo "$id"
+}
+
 # Commande de build, identique à celle des anciennes cibles app*_generate_<env>.
 build_command() {
   local app="$1" env="$2"
@@ -151,7 +238,7 @@ cmd_build() {
   dir="$(app_dir "$app")"
   case "$env" in preprod|production) ;; *) die "environnement inconnu : '$env' (preprod | production)" ;; esac
   printf '%s' "$sha" | grep -qE '^[0-9a-f]{7,40}$' || die "SHA invalide : '$sha'"
-  id="$(date +%Y%m%d%H%M%S)-${sha:0:12}"
+  id="$(new_id "$sha")"
   work="$dir/.releases/.build-$id"
   mkdir -p "$work"
   # shellcheck disable=SC2064 # le chemin est figé maintenant, c'est voulu
@@ -191,7 +278,10 @@ main() {
     activate) [ $# -eq 2 ] || die "usage : release.sh activate <app> <id>"; cmd_activate "$@" ;;
     current)  [ $# -eq 1 ] || die "usage : release.sh current <app>"; current_id "$@" ;;
     prune)    [ $# -eq 1 ] || die "usage : release.sh prune <app>"; cmd_prune "$@" ;;
-    *) die "commande inconnue : '$cmd' (build | adopt | activate | current | prune)" ;;
+    package)  [ $# -eq 3 ] || die "usage : release.sh package <app> <sha> <dir>"; cmd_package "$@" ;;
+    verify)   [ $# -eq 2 ] || die "usage : release.sh verify <dir> <sha>"; cmd_verify "$@" ;;
+    install)  [ $# -eq 3 ] || die "usage : release.sh install <app> <archive> <sha>"; cmd_install "$@" ;;
+    *) die "commande inconnue : '$cmd' (build | adopt | activate | current | prune | package | verify | install)" ;;
   esac
 }
 

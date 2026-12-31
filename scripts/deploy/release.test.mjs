@@ -1,7 +1,8 @@
 // DPL-04 à DPL-07 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 7) — `make ci_scripts_test`, job CI `tests-ci-scripts`.
 //
 // Exerce scripts/deploy/release.sh sur une arborescence temporaire (KPI_ROOT), sans Docker : adopt, activate,
-// current et prune. `build` n'est testé que pour ses refus (il lance un conteneur).
+// current, prune et, pour le lot L3 (ART-01, ART-03), package, verify et install. `build` n'est testé que pour
+// ses refus (il lance un conteneur).
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
@@ -195,5 +196,103 @@ describe('build : refus avant tout effet', () => {
     releaseFails('build', 'app9', 'preprod', 'abcdef1234567')
     releaseFails('build', 'app2', 'preprod')
     assert.equal(existsSync(join(appDir(), '.releases')), false)
+  })
+})
+
+// Lot L3 (§ 6) : archive construite sur GitHub (package), contrôlée (verify) puis rangée (install) sur le VPS.
+describe('package, verify, install (ART-01, ART-03)', () => {
+  const SHA = 'abcdef0123456789abcdef0123456789abcdef01'
+  const OTHER = '0'.repeat(40)
+  const APPS = ['app2', 'app3', 'app4']
+  let incoming
+
+  beforeEach(() => { incoming = join(root, 'incoming') })
+
+  // Un build tel que `nuxt generate` / `nuxt build` le laisse dans sources/<app>/.output.
+  const makeBuild = (app, files = { 'public/index.html': app, 'public/_nuxt/v1/e.js': 'e' }) =>
+    writeTree(join(appDir(app), '.output'), files)
+  const sums = () => execFileSync('bash', ['-c', 'sha256sum *.tar.gz > SHA256SUMS'], { cwd: incoming })
+  const packageAll = (sha = SHA) => {
+    for (const app of APPS) {
+      makeBuild(app)
+      release('package', app, sha, incoming)
+    }
+    sums()
+  }
+  const archiveFile = (archive, member) =>
+    execFileSync('tar', ['-xzOf', archive, member], { encoding: 'utf8' })
+
+  test('package : archive <app>-<sha>.tar.gz du contenu de .output, avec un RELEASE au bon SHA', () => {
+    makeBuild('app2')
+
+    const archive = release('package', 'app2', SHA, incoming)
+
+    assert.equal(archive, join(incoming, `app2-${SHA}.tar.gz`))
+    assert.match(archiveFile(archive, './RELEASE'), new RegExp(`^app=app2\nsha=${SHA}\nbuilt_at=\\d{4}-`))
+    assert.equal(archiveFile(archive, './public/index.html'), 'app2')
+  })
+
+  test('package : refuse un SHA incomplet, une app inconnue ou un build absent', () => {
+    makeBuild('app2')
+    releaseFails('package', 'app2', 'abcdef1', incoming)
+    releaseFails('package', 'app9', SHA, incoming)
+    releaseFails('package', 'app4', SHA, incoming)
+    assert.equal(existsSync(join(incoming, `app4-${SHA}.tar.gz`)), false)
+  })
+
+  test('verify : trois archives au bon SHA et SHA256SUMS juste → accepté', () => {
+    packageAll()
+    assert.doesNotThrow(() => release('verify', incoming, SHA))
+  })
+
+  test('verify : SHA256SUMS absent ou faux → refus', () => {
+    packageAll()
+    writeFileSync(join(incoming, `app4-${SHA}.tar.gz`), 'altérée')
+    releaseFails('verify', incoming, SHA)
+
+    rmSync(join(incoming, 'SHA256SUMS'))
+    releaseFails('verify', incoming, SHA)
+  })
+
+  test('verify : archive d\'un autre SHA (somme juste) ou archive manquante → refus', () => {
+    packageAll(OTHER)
+    for (const app of APPS) {
+      execFileSync('mv', [join(incoming, `${app}-${OTHER}.tar.gz`), join(incoming, `${app}-${SHA}.tar.gz`)])
+    }
+    sums()
+    releaseFails('verify', incoming, SHA)
+
+    rmSync(incoming, { recursive: true })
+    packageAll()
+    rmSync(join(incoming, `app3-${SHA}.tar.gz`))
+    sums()
+    releaseFails('verify', incoming, SHA)
+  })
+
+  test('install : range l\'archive dans .releases/<id> sans toucher la version active', () => {
+    makeRelease('20261220100000-aaaaaaaaaaaa', { 'index.html': 'A' })
+    release('activate', 'app2', '20261220100000-aaaaaaaaaaaa')
+    packageAll()
+    rmSync(join(appDir('app2'), '.output'))
+    release('activate', 'app2', '20261220100000-aaaaaaaaaaaa')
+
+    const id = release('install', 'app2', join(incoming, `app2-${SHA}.tar.gz`), SHA)
+
+    assert.match(id, new RegExp(`^\\d{14}-${SHA.slice(0, 12)}$`))
+    const dir = join(appDir('app2'), '.releases', id)
+    assert.equal(readFileSync(join(dir, 'public/index.html'), 'utf8'), 'app2')
+    assert.match(readFileSync(join(dir, 'RELEASE'), 'utf8'), new RegExp(`^app=app2\nsha=${SHA}\n`))
+    assert.equal(readFileSync(join(dir, 'ASSETS'), 'utf8'), '_nuxt/v1/e.js\n')
+    assert.equal(release('current', 'app2'), '20261220100000-aaaaaaaaaaaa')
+    assert.deepEqual(readdirSync(join(appDir('app2'), '.releases')).filter(n => n.startsWith('.')), [])
+  })
+
+  test('install : refuse l\'archive d\'une autre app ou d\'un autre SHA', () => {
+    packageAll()
+    const archive = join(incoming, `app2-${SHA}.tar.gz`)
+    releaseFails('install', 'app4', archive, SHA)
+    releaseFails('install', 'app2', archive, OTHER)
+    releaseFails('install', 'app2', join(incoming, 'absente.tar.gz'), SHA)
+    assert.equal(existsSync(join(appDir('app4'), '.releases')) ? releases('app4').length : 0, 0)
   })
 })

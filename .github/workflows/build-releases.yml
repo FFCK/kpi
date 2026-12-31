@@ -1,0 +1,147 @@
+name: Build releases
+
+# Lot L3 du déploiement sans coupure (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 6.1, critère ART-01).
+#
+# Construit app2, app3 et app4 pour UN commit, sans aucune variable propre à un environnement : depuis le lot L2,
+# app2 et app4 lisent leurs URL et leur site Matomo dans `runtime-config.json`, écrit sur chaque serveur. Le même
+# build sert donc à la préprod puis à la prod (RTC-08). Les trois apps sont construites à chaque fois, qu'elles
+# aient changé ou non : l'archive d'un SHA est complète et ne dépend pas du diff.
+#
+# Résultat : un artifact `releases-<sha>` (une archive `<app>-<sha>.tar.gz` par app, avec un fichier RELEASE au
+# bon SHA, et `SHA256SUMS`), gardé 30 jours. Le VPS ne contacte jamais GitHub : le workflow appelant télécharge
+# l'artifact et le copie par scp (scripts/deploy/ssh-deploy.sh --artifacts), le wrapper le vérifie et l'installe
+# (scripts/deploy/release.sh verify / install).
+#
+# Appelé par deploy-preprod.yml, deploy-preprod-experimental.yml et, à défaut d'artifact de la préprod,
+# deploy-prod.yml. Aucun secret : ce workflow ne touche pas le serveur.
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: 'Commit à construire (40 caractères hexadécimaux)'
+        required: true
+        type: string
+    outputs:
+      artifact:
+        description: "Nom de l'artifact produit (releases-<sha>)"
+        value: ${{ jobs.bundle.outputs.artifact }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        app: [app2, app3, app4]
+    steps:
+      - name: Valider le SHA
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          printf '%s' "$SHA" | grep -qE '^[0-9a-f]{40}$' || { echo "::error::SHA invalide : '$SHA'"; exit 1; }
+
+      # Arbre complet du commit : app3 étend sources/kpi-layer, les scripts de contrôle sont dans scripts/.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+
+      # Outil d'archive pris dans le commit du WORKFLOW (main), pas dans celui qu'on construit : une branche
+      # expérimentale ou un tag antérieurs au lot L3 n'ont pas `release.sh package`.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .deploy-tools
+          sparse-checkout: scripts/deploy
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: sources/${{ matrix.app }}/package-lock.json
+
+      # postinstall = `nuxt prepare`. Pas de NODE_ENV ici : il retirerait les devDependencies.
+      - name: Install (npm ci)
+        working-directory: sources/${{ matrix.app }}
+        run: npm ci
+
+      # Seule variable : NODE_ENV. Ni APP_ENV ni URL : les valeurs du build ne servent plus que de repli, la
+      # config d'exécution du serveur fait foi (spec § 5.2).
+      - name: Build (nuxt generate / build)
+        working-directory: sources/${{ matrix.app }}
+        env:
+          NODE_ENV: production
+        run: npx nuxt ${{ matrix.app == 'app3' && 'build' || 'generate' }}
+
+      # Mêmes contrôles que le job build-nuxt de la CI (spec § 6.1), dans la version du commit construit : celle
+      # qui a validé sa PR.
+      - name: Service worker en prompt-to-update, sans domaine ni runtime-config.json
+        if: matrix.app != 'app3'
+        run: node scripts/ci/check-sw-prompt.mjs sources/${{ matrix.app }}/.output/public/sw.js
+
+      - name: Coquilles HTML terminées par </html>
+        if: matrix.app != 'app3' && hashFiles('scripts/ci/check-html-shell.mjs') != ''
+        run: node scripts/ci/check-html-shell.mjs sources/${{ matrix.app }}/.output/public
+
+      - name: Archive
+        env:
+          APP: ${{ matrix.app }}
+          SHA: ${{ inputs.sha }}
+        run: .deploy-tools/scripts/deploy/release.sh package "$APP" "$SHA" "$RUNNER_TEMP/release"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-part-${{ inputs.sha }}-${{ matrix.app }}
+          path: ${{ runner.temp }}/release/${{ matrix.app }}-${{ inputs.sha }}.tar.gz
+          # Archive déjà compressée.
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  # Regroupe les trois archives en un seul artifact, avec leur somme de contrôle (vérifiée par le wrapper).
+  bundle:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      artifact: releases-${{ inputs.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-part-${{ inputs.sha }}-*
+          merge-multiple: true
+          path: releases
+
+      - name: SHA256SUMS
+        working-directory: releases
+        run: |
+          sha256sum -- *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          test "$(grep -c . SHA256SUMS)" -eq 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: releases-${{ inputs.sha }}
+          path: releases/
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Récapitulatif
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          {
+            echo "### 📦 Builds de \`${SHA:0:12}\`"
+            echo ""
+            echo '```'
+            ls -l releases/
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

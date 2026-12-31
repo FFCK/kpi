@@ -23,6 +23,12 @@ name: Deploy production
 #
 # Toute la logique de déploiement vit dans `deploy-wrapper.sh` (repo PRIVÉ
 # vps-manager), symlinké en `/home/deploy/deploy-wrapper.sh`. Voir deploy-preprod.yml.
+#
+# Lot L3 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 6.3, ART-04) : la prod installe les MÊMES builds que la
+# préprod. Le job `resolve` cherche un run réussi de « Deploy preprod » sur ce SHA dont l'artifact
+# `releases-<sha>` n'a pas expiré ; à défaut (artifact expiré, SHA jamais passé par la préprod, commit de bump
+# ignoré par `paths-ignore`), `build` le reconstruit (même commit, même résultat hors horodatage). Le journal
+# et le récapitulatif du run disent lequel des deux chemins a été pris.
 
 on:
   workflow_dispatch:
@@ -39,9 +45,10 @@ on:
         # résout le tag, et `git merge-base --is-ancestor HEAD origin/main`
         # valide un tag exactement comme un SHA.
 
-# Least privilege : lecture seule du repo (checkout de vérification uniquement).
+# Least privilege : lecture seule du repo (checkout de vérification) et des runs (artifact de la préprod).
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   # Un seul déploiement prod à la fois ; on n'annule jamais celui en cours (un
@@ -50,17 +57,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  resolve:
     runs-on: ubuntu-latest
-    # ← charge les secrets SSH_* + DEPLOY_PATH scopés à la PRODUCTION et DÉCLENCHE
-    #   l'approbation manuelle (required reviewer de l'environment production).
-    #   Un job ciblant `preprod` ne peut PAS lire ces secrets (isolation prouvée
-    #   en Phase 5, test-env-isolation.yml).
-    environment: production
-    timeout-minutes: 30
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
-      result: ${{ steps.ssh.outputs.result }}
+      artifact_run_id: ${{ steps.artifact.outputs.run_id }}
     steps:
       - name: Checkout (résolution + vérification du ref)
         uses: actions/checkout@v4
@@ -98,6 +99,53 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           printf '✅ %s est sur main → déploiement production du SHA %s\n' "$REQ_REF" "$sha"
 
+      - name: Chercher les builds de la préprod pour ce SHA
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          found=""
+          for run_id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-preprod.yml --commit "$SHA" \
+              --status success --limit 20 --json databaseId --jq '.[].databaseId'); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+                --jq ".artifacts[] | select(.name == \"releases-$SHA\" and (.expired | not)) | .id" | grep -q .; then
+              found="$run_id"
+              break
+            fi
+          done
+          echo "run_id=$found" >> "$GITHUB_OUTPUT"
+          if [ -n "$found" ]; then
+            msg="♻️ Builds repris de la préprod (run $found, artifact releases-$SHA) : aucun build"
+          else
+            msg="🔨 Aucun artifact de la préprod pour $SHA (expiré ou SHA non déployé en préprod) : nouveau build"
+          fi
+          echo "$msg"
+          echo "### $msg" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: resolve
+    if: needs.resolve.outputs.artifact_run_id == ''
+    uses: ./.github/workflows/build-releases.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  deploy:
+    needs: [resolve, build]
+    # `build` est sauté quand la préprod fournit l'artifact : le déploiement a lieu quand même.
+    if: >-
+      !cancelled() && needs.resolve.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    # ← charge les secrets SSH_* + DEPLOY_PATH scopés à la PRODUCTION et DÉCLENCHE
+    #   l'approbation manuelle (required reviewer de l'environment production).
+    #   Un job ciblant `preprod` ne peut PAS lire ces secrets (isolation prouvée
+    #   en Phase 5, test-env-isolation.yml).
+    environment: production
+    timeout-minutes: 30
+    outputs:
+      result: ${{ steps.ssh.outputs.result }}
+    steps:
       - name: Récupérer le script de déploiement (version de main)
         # Le script vient du commit du WORKFLOW (main), pas du ref déployé : un retour
         # à un tag antérieur à ce script doit rester possible.
@@ -106,11 +154,27 @@ jobs:
           path: .deploy-tools
           sparse-checkout: scripts/deploy
 
+      - name: Récupérer les builds de la préprod
+        if: needs.resolve.outputs.artifact_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: releases-${{ needs.resolve.outputs.sha }}
+          run-id: ${{ needs.resolve.outputs.artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/releases
+
+      - name: Récupérer les builds de ce run
+        if: needs.resolve.outputs.artifact_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
+
       # Connexion et retry : scripts/deploy/ssh-deploy.sh (voir deploy-preprod.yml).
-      # Injoignable (IP de la machine GitHub bloquée) : le job réussit avec un
-      # avertissement et `deploy-retry` retente depuis une autre machine. Le wrapper
-      # peut être rejoué sans risque (snapshot + reset --hard + backup DB rejouable +
-      # rollback auto).
+      # Injoignable (IP de la machine GitHub bloquée) ou archives non copiées : le job
+      # réussit avec un avertissement et `deploy-retry` retente depuis une autre machine.
+      # Le wrapper peut être rejoué sans risque (snapshot + reset --hard + backup DB
+      # rejouable + rollback auto).
       - name: Déployer via SSH (wrapper VPS) — tentative 1
         id: ssh
         env:
@@ -118,10 +182,10 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
-          SHA: ${{ steps.sha.outputs.sha }}
+          SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set +e
-          .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA"
+          .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA" --artifacts "$RUNNER_TEMP/releases"
           code=$?
           if [ "$code" -eq 1 ] && grep -qx 'result=unreachable' "$GITHUB_OUTPUT"; then
             echo "::warning::VPS injoignable depuis cette machine : nouvel essai depuis une autre machine (job deploy-retry, nouvelle approbation)"
@@ -132,8 +196,9 @@ jobs:
   # Nouvelle machine, donc autre IP. ⚠️ C'est un job de l'environment `production` :
   # GitHub redemande l'approbation avant de le lancer.
   deploy-retry:
-    needs: deploy
-    if: needs.deploy.outputs.result == 'unreachable'
+    needs: [resolve, build, deploy]
+    if: >-
+      !cancelled() && needs.deploy.outputs.result == 'unreachable'
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 30
@@ -144,11 +209,27 @@ jobs:
           path: .deploy-tools
           sparse-checkout: scripts/deploy
 
+      - name: Récupérer les builds de la préprod
+        if: needs.resolve.outputs.artifact_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: releases-${{ needs.resolve.outputs.sha }}
+          run-id: ${{ needs.resolve.outputs.artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/releases
+
+      - name: Récupérer les builds de ce run
+        if: needs.resolve.outputs.artifact_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/releases
+
       - name: Déployer via SSH (wrapper VPS) — nouvelle machine
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
-          SHA: ${{ needs.deploy.outputs.sha }}
-        run: .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA"
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA" --artifacts "$RUNNER_TEMP/releases"
